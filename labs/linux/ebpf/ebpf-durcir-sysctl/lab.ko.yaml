@@ -1,0 +1,4 @@
+id: ebpf-durcir-sysctl
+title: "sysctl로 eBPF 보안 강화: 비특권 접근 차단과 영구 적용"
+description: "보안 감사 결과 eBPF가 무방비로 열려 있는 상태가 확인되었습니다. 비특권 사용자가 bpf()를 호출할 수 있고, JIT 컴파일러도 보안 강화(하드닝)되지 않았습니다. kernel.unprivileged_bpf_disabled와 net.core.bpf_jit_harden을 2로 설정하고, 방치된 디버그 파일이 있더라도 sysctl 설정 재로드 후 두 값이 유지되도록 구성한 뒤, 비특권 사용자로 실제 bpf()를 호출해 커널이 이를 거부하는지 검증합니다."
+doc_url: https://www.stephane-robert.info/en/docs/linux/going-deeper/ebpf/hardening/harden-ebpf/

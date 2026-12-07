@@ -1,0 +1,4 @@
+id: drill-selinux
+title: "드릴 — SELinux 실전 (시험 조건)"
+description: "4개 과제, 100점, 20분, 힌트 없음: SELinux를 영구적으로 강제(enforcing) 모드로 되돌리고, 재레이블링 후에도 유지되도록 파일 컨텍스트를 수정하며, 불리언을 영구적으로 활성화하고, 비표준 포트에 레이블을 지정합니다. RHCSA 전용입니다(Debian은 AppArmor를 사용하므로 drill-apparmor 참고)."
+doc_url: "https://www.stephane-robert.info/en/docs/linux/secure/selinux/"

@@ -1,0 +1,165 @@
+{
+  "schema_version": 1,
+  "glossary_version": "1.0.0",
+  "upstream_commit": "4831af9f6de5d757fbf2b82982c7c4f873f94de6",
+  "updated_at": "2026-12-07T07:18:56Z",
+  "files": {
+    "meta.ko.yml": {
+      "kind": "meta",
+      "source_en": "meta.yml",
+      "en_sha256": "237c6a16da3873bc615910741d59d709b1089ddc1d4ddcf38594afb6c81c26a7",
+      "source_fr": "meta.fr.yml",
+      "fr_sha256": "5fdada0d7a87de0cc2d121bfb9973ba5eb5449d2bb4be0a810791814a3eaf219"
+    },
+    "labs/linux/drills/drill-selinux/lab.ko.yaml": {
+      "kind": "lab_meta",
+      "source_en": "labs/linux/drills/drill-selinux/lab.yaml",
+      "en_sha256": "812f576bd7518f4f86ae9fb434ce84c3fd427fb4e85ac7f5b5ca3bf52613d92c",
+      "source_fr": "labs/linux/drills/drill-selinux/lab.fr.yaml",
+      "fr_sha256": "219c7c31972037d040cc1761f249d7f96f36a2017bc9d5751b9b4b855c52aaa9"
+    },
+    "labs/linux/drills/drill-selinux/challenge/README.ko.md": {
+      "kind": "challenge",
+      "source_en": "labs/linux/drills/drill-selinux/challenge/README.md",
+      "en_sha256": "f30eb6ec02c55debeaf12ef71fd19e5f9b1bd9d89c014f4c1cbc97636cd7a5ca",
+      "source_fr": "labs/linux/drills/drill-selinux/challenge/README.fr.md",
+      "fr_sha256": "5c3452fa5f8a4a5fd31e1d6dbeea7c8e485316f2e3cdca566713874e97e17778"
+    },
+    "labs/linux/drills/drill-selinux/README.ko.md": {
+      "kind": "course",
+      "source_en": "labs/linux/drills/drill-selinux/README.md",
+      "en_sha256": "79509d8c86628ad30a6120fc7895bd013758e24ee876b003ab83f0bc26259303",
+      "source_fr": "labs/linux/drills/drill-selinux/README.fr.md",
+      "fr_sha256": "8cccad937b6df4da6947a297fbd0d40c0c6f023a3503475728227c06cc3cbe8f"
+    },
+    "labs/linux/drills/drill-selinux/challenge/tests/test_functional.py#ko": {
+      "kind": "test_messages",
+      "source_en": "labs/linux/drills/drill-selinux/challenge/tests/test_functional.py",
+      "en_sha256": "59270e5eedb9995ec1447cdef9024c0889754d34dd6ca4c6536250f83b002cb4"
+    },
+    "labs/linux/ebpf/ebpf-durcir-sysctl/lab.ko.yaml": {
+      "kind": "lab_meta",
+      "source_en": "labs/linux/ebpf/ebpf-durcir-sysctl/lab.yaml",
+      "en_sha256": "b8dad4daf62294811217d05e40a6c0c4300836e8deb3f463ce477f8321d9770e",
+      "source_fr": "labs/linux/ebpf/ebpf-durcir-sysctl/lab.fr.yaml",
+      "fr_sha256": "0b53f553ad4af607b0583b15be33faa1b69affa2a35f6abeb1887559dff928ea"
+    },
+    "labs/linux/ebpf/ebpf-durcir-sysctl/challenge/README.ko.md": {
+      "kind": "challenge",
+      "source_en": "labs/linux/ebpf/ebpf-durcir-sysctl/challenge/README.md",
+      "en_sha256": "4e497b167223e5932e9a3603166eece6b1d7f5873af7eafb4f63f5dd7ce772a5",
+      "source_fr": "labs/linux/ebpf/ebpf-durcir-sysctl/challenge/README.fr.md",
+      "fr_sha256": "ec09f9faaad254ce35a82971cdab44c98aa008967ff06141a921b677d6143229"
+    },
+    "labs/linux/ebpf/ebpf-durcir-sysctl/README.ko.md": {
+      "kind": "course",
+      "source_en": "labs/linux/ebpf/ebpf-durcir-sysctl/README.md",
+      "en_sha256": "aff0d6db0d40c87113541cfcef7e0872cb500f1c33381016423e1096bc54c54c",
+      "source_fr": "labs/linux/ebpf/ebpf-durcir-sysctl/README.fr.md",
+      "fr_sha256": "478f13c329224d3c38c7026da7632f2872f9d4d66a478b12d7a5c5ae27bef707"
+    },
+    "labs/linux/ebpf/ebpf-durcir-sysctl/challenge/hints.yaml#text_ko": {
+      "kind": "hints",
+      "source_en": "labs/linux/ebpf/ebpf-durcir-sysctl/challenge/hints.yaml",
+      "en_sha256": "e25fb20079c9c1d90f115ce03fa32520817496a401b5a326bb07719146cbfee5"
+    },
+    "labs/linux/ebpf/ebpf-durcir-sysctl/challenge/tests/test_functional.py#ko": {
+      "kind": "test_messages",
+      "source_en": "labs/linux/ebpf/ebpf-durcir-sysctl/challenge/tests/test_functional.py",
+      "en_sha256": "fdccfcafaa5c040e157a89ee1614a259cde3613f0de5a6945c737fdb259a8d89"
+    },
+    "labs/linux/l1/l1-first-terminal/lab.ko.yaml": {
+      "kind": "lab_meta",
+      "source_en": "labs/linux/l1/l1-first-terminal/lab.yaml",
+      "en_sha256": "33a713d8fccf10a0fbfb8f40f62fa6bcff1e492a6ffad9d95cae3c8449a3e8de",
+      "source_fr": "labs/linux/l1/l1-first-terminal/lab.fr.yaml",
+      "fr_sha256": "c2cc3f04d2ee28f343bced78c85762382a8a8e28cb9fb30d67078a8e03368729"
+    },
+    "labs/linux/l1/l1-first-terminal/challenge/README.ko.md": {
+      "kind": "challenge",
+      "source_en": "labs/linux/l1/l1-first-terminal/challenge/README.md",
+      "en_sha256": "e1b48f519f0af301e1639f5789200a9a99a5e793881dd44ee670a1caa057a009",
+      "source_fr": "labs/linux/l1/l1-first-terminal/challenge/README.fr.md",
+      "fr_sha256": "0703e7b8a1e18fc71e656a53b637e9161656fdfcebf1ed09b84fd6a05160815b"
+    },
+    "labs/linux/l1/l1-first-terminal/README.ko.md": {
+      "kind": "course",
+      "source_en": "labs/linux/l1/l1-first-terminal/README.md",
+      "en_sha256": "be9d8dc7f24afe6ddbccc4df2aa166b4bbf8a940c64002c11223248bc691d5c3",
+      "source_fr": "labs/linux/l1/l1-first-terminal/README.fr.md",
+      "fr_sha256": "f54729583224c6c75dab8fddbb1a47fd6bd8bbd9b2f47c6249eefcd4b62b7788"
+    },
+    "labs/linux/l1/l1-first-terminal/challenge/hints.yaml#text_ko": {
+      "kind": "hints",
+      "source_en": "labs/linux/l1/l1-first-terminal/challenge/hints.yaml",
+      "en_sha256": "65df0d43f47316014fee3ead80021ecd7ab8abf277559bc20033dcd4aa2ba635"
+    },
+    "labs/linux/l1/l1-first-terminal/challenge/tests/test_functional.py#ko": {
+      "kind": "test_messages",
+      "source_en": "labs/linux/l1/l1-first-terminal/challenge/tests/test_functional.py",
+      "en_sha256": "ba439bbf7140e144731141aa013c6fa514f11bfd781e57582772764361bc26d9"
+    },
+    "labs/linux/l2/l2-lvm-extend-persist/lab.ko.yaml": {
+      "kind": "lab_meta",
+      "source_en": "labs/linux/l2/l2-lvm-extend-persist/lab.yaml",
+      "en_sha256": "20a9218504a86d9333375f696044d539bb6e2e0bbc54faa5ac597fb78738f8d0",
+      "source_fr": "labs/linux/l2/l2-lvm-extend-persist/lab.fr.yaml",
+      "fr_sha256": "3a2ad328947a04f2aef198a61c5591eb47b5d9c66e9a797739aa7b44a058ddaa"
+    },
+    "labs/linux/l2/l2-lvm-extend-persist/challenge/README.ko.md": {
+      "kind": "challenge",
+      "source_en": "labs/linux/l2/l2-lvm-extend-persist/challenge/README.md",
+      "en_sha256": "9d700c5c859abd2261cac0164009a0bbc73ae9f82a1c3ddec564960c653f10e3",
+      "source_fr": "labs/linux/l2/l2-lvm-extend-persist/challenge/README.fr.md",
+      "fr_sha256": "a8df34887994ab21ba3bdd78ce66eeb33928ff74ba5da8de28f7bc80064ff710"
+    },
+    "labs/linux/l2/l2-lvm-extend-persist/README.ko.md": {
+      "kind": "course",
+      "source_en": "labs/linux/l2/l2-lvm-extend-persist/README.md",
+      "en_sha256": "cc4ec159abbc4f890ca81902d34799aa44b7360f18f9848025e3dff26294ef27",
+      "source_fr": "labs/linux/l2/l2-lvm-extend-persist/README.fr.md",
+      "fr_sha256": "852225f20db2c48274b221424da292626e16a3170e79600822114531bd499dac"
+    },
+    "labs/linux/l2/l2-lvm-extend-persist/challenge/hints.yaml#text_ko": {
+      "kind": "hints",
+      "source_en": "labs/linux/l2/l2-lvm-extend-persist/challenge/hints.yaml",
+      "en_sha256": "66cd497d1e1c84b8e7bb48d0b280460b4f536796d9cf42448c899860a9172161"
+    },
+    "labs/linux/l2/l2-lvm-extend-persist/challenge/tests/test_functional.py#ko": {
+      "kind": "test_messages",
+      "source_en": "labs/linux/l2/l2-lvm-extend-persist/challenge/tests/test_functional.py",
+      "en_sha256": "7701570d5b8e2d0196dc24960c4a6e12e45e8583d758182459d9defbd8489d63"
+    },
+    "labs/linux/l3/l3-service-diagnose/lab.ko.yaml": {
+      "kind": "lab_meta",
+      "source_en": "labs/linux/l3/l3-service-diagnose/lab.yaml",
+      "en_sha256": "a3320d04b4a198a5bcccf0873c65e848b6baa5023d87f5fcc3c54e09ee297ebd",
+      "source_fr": "labs/linux/l3/l3-service-diagnose/lab.fr.yaml",
+      "fr_sha256": "5cf26de8535fc8c676a814f0139f99de3feefd0cfbff1e3e3b046806efb0fe06"
+    },
+    "labs/linux/l3/l3-service-diagnose/challenge/README.ko.md": {
+      "kind": "challenge",
+      "source_en": "labs/linux/l3/l3-service-diagnose/challenge/README.md",
+      "en_sha256": "9e050e0a7da63c0d1df40936187dd9e0f137c83efb7e140f32e3b4ae17797da3",
+      "source_fr": "labs/linux/l3/l3-service-diagnose/challenge/README.fr.md",
+      "fr_sha256": "a9ad470f373671a4177fa1a5e665efbdf6a9029148eaf8af9da6441867da2b89"
+    },
+    "labs/linux/l3/l3-service-diagnose/README.ko.md": {
+      "kind": "course",
+      "source_en": "labs/linux/l3/l3-service-diagnose/README.md",
+      "en_sha256": "4505d11d5a04568825d17bc96d47c6d0120739bf410779f9ff54e81f0f26a396",
+      "source_fr": "labs/linux/l3/l3-service-diagnose/README.fr.md",
+      "fr_sha256": "532fedf9ca666cb8f4300a59523a3103ef11757b88b48f1b614ef4db97ecf6ca"
+    },
+    "labs/linux/l3/l3-service-diagnose/challenge/hints.yaml#text_ko": {
+      "kind": "hints",
+      "source_en": "labs/linux/l3/l3-service-diagnose/challenge/hints.yaml",
+      "en_sha256": "de3a0cdb7af2644fbdc1b210eeb499023e87767320da78ea34c1f97796433910"
+    },
+    "labs/linux/l3/l3-service-diagnose/challenge/tests/test_functional.py#ko": {
+      "kind": "test_messages",
+      "source_en": "labs/linux/l3/l3-service-diagnose/challenge/tests/test_functional.py",
+      "en_sha256": "8a1137a63e1b4ba597967b8fb57d88f1a1031d1151c8d80b4f48647ed8b6f477"
+    }
+  }
+}

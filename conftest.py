@@ -24,6 +24,7 @@ les labs passent indépendamment de l'ordre d'exécution.
 
 from __future__ import annotations
 
+import json
 import os
 import subprocess
 import sys
@@ -103,7 +104,19 @@ _LABENV_HOSTS: dict = _INVENTORY.get("all", {}).get("children", {}).get(
 ).get("hosts", {})
 
 
-def message(en: str, fr: str) -> str:
+def _context_lang() -> str:
+    """Lit `lang` dans `.dsoxlab-context.json` (fallback silencieux si absent)."""
+    ctx_path = REPO_ROOT / ".dsoxlab-context.json"
+    try:
+        data = json.loads(ctx_path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return ""
+    if not isinstance(data, dict):
+        return ""
+    return str(data.get("lang") or "").lower()
+
+
+def message(en: str, fr: str, ko: str | None = None) -> str:
     """Le message d'une assertion, dans la langue de l'apprenant.
 
     Pourquoi ce helper
@@ -127,7 +140,9 @@ def message(en: str, fr: str) -> str:
     ne reconnaît donc que la **forme** de l'appel, `message(en=…, fr=…)`.
 
     La langue vient de `DSOXLAB_LANG`, comme pour le reste de l'outil, et
-    l'anglais est le défaut.
+    l'anglais est le défaut. Le paramètre facultatif `ko` prend effet quand
+    `DSOXLAB_LANG=ko` ou quand `.dsoxlab-context.json` fixe `lang: "ko"`
+    (désactivable avec `DSOXLAB_KO_OVERRIDE=0`).
 
     Usage :
 
@@ -136,10 +151,21 @@ def message(en: str, fr: str) -> str:
         assert f.exists, message(
             en="/etc/myapp is missing. Create it with ansible.builtin.file.",
             fr="/etc/myapp est absent. Crée-le avec ansible.builtin.file.",
+            ko="/etc/myapp 파일이 없습니다. ansible.builtin.file 모듈로 생성하세요.",
         )
     """
-    langue = os.environ.get("DSOXLAB_LANG", "en").lower()
-    return fr if langue.startswith("fr") else en
+    langue = os.environ.get("DSOXLAB_LANG", "").lower()
+    if langue.startswith("fr"):
+        return fr
+    if langue.startswith("ko"):
+        return ko or en
+    if (
+        ko
+        and os.environ.get("DSOXLAB_KO_OVERRIDE", "").lower() not in ("0", "false")
+        and _context_lang().startswith("ko")
+    ):
+        return ko
+    return en
 
 
 def lab_host(name: str) -> testinfra.host.Host:
@@ -288,9 +314,17 @@ def pytest_runtest_makereport(item, call):
 def pytest_runtest_call(item) -> None:
     if item.get_closest_marker("garde_fou") and not _TACHES_REUSSIES.get(str(item.path)):
         pytest.fail(
-            "Garde-fou non compté : aucune tâche du lab n'est encore faite. Il "
-            "vérifie ce que ta réparation ne doit pas casser, et ne vaut des "
-            "points qu'une fois la réparation commencée.",
+            message(
+                en="Guardrail not counted: no lab task is completed yet. It "
+                "checks what your fix must not break, and only awards points "
+                "once the fix has started.",
+                fr="Garde-fou non compté : aucune tâche du lab n'est encore faite. Il "
+                "vérifie ce que ta réparation ne doit pas casser, et ne vaut des "
+                "points qu'une fois la réparation commencée.",
+                ko="가드레일 미채점: 아직 완료된 실습 과제가 없습니다. 가드레일은 "
+                "복구 작업 중 기존 시스템을 망가뜨리지 않았는지 확인하는 항목으로, "
+                "과제를 하나 이상 완료한 뒤에만 점수가 반영됩니다.",
+            ),
             pytrace=False,
         )
 

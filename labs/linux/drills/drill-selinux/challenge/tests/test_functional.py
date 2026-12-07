@@ -34,6 +34,7 @@ def test_task1_enforcing_and_persistent(host):
     assert mode == "Enforcing", message(
         en=f"SELinux must be Enforcing (seen: {mode!r}).",
         fr=f"SELinux doit être en Enforcing (vu : {mode!r}).",
+        ko=f"SELinux는 Enforcing 모드여야 합니다 (확인된 값: {mode!r}).",
     )
     conf = host.file("/etc/selinux/config").content_string
     ligne = next(
@@ -46,6 +47,8 @@ def test_task1_enforcing_and_persistent(host):
         f"declare SELINUX=enforcing. Seen: {ligne!r}",
         fr="setenforce 1 ne survit pas au reboot : /etc/selinux/config doit "
         f"déclarer SELINUX=enforcing. Vu : {ligne!r}",
+        ko="setenforce 1 설정은 재부팅 후 유지되지 않습니다. /etc/selinux/config에 "
+        f"SELINUX=enforcing이 선언되어 있어야 합니다. 확인된 값: {ligne!r}",
     )
 
 
@@ -62,6 +65,9 @@ def test_task2_context_survives_relabel(host):
         "APRÈS une relabellisation : un chcon a été posé à la main, il n'a pas "
         "survécu. Seule une règle dans la policy tient. "
         f"Vu : {ctx}",
+        ko="재레이블링 이후 /srv/web/index.html의 컨텍스트가 httpd_sys_content_t가 "
+        "아닙니다. 수동으로 적용한 chcon 설정은 유지되지 않으며, 정책에 등록된 "
+        f"규칙만 유지됩니다. 확인된 값: {ctx}",
     )
 
 
@@ -72,6 +78,8 @@ def test_task3_boolean_persistent(host):
     assert "--> on" in etat, message(
         en=f"The httpd_can_network_connect boolean must be on. Seen: {etat!r}",
         fr=f"Le booléen httpd_can_network_connect doit être on. Vu : {etat!r}",
+        ko="httpd_can_network_connect 불리언이 on 상태여야 합니다. "
+        f"확인된 값: {etat!r}",
     )
     # -P écrit la valeur dans la policy : sans lui, elle est perdue au reboot.
     persiste = host.check_output(
@@ -84,6 +92,8 @@ def test_task3_boolean_persistent(host):
         fr="Le booléen est actif mais PAS persistant : il faut l'écrire dans la "
         "policy (option -P), sinon il retombe au reboot. "
         f"Vu : {persiste!r}",
+        ko="불리언이 켜져 있지만 영구적이지 않습니다. 정책에 기록(-P 옵션)하지 "
+        f"않으면 재부팅 시 원래 상태로 되돌아갑니다. 확인된 값: {persiste!r}",
     )
 
 
@@ -100,4 +110,7 @@ def test_task4_port_labelled(host):
         fr="Le port 8888/tcp ne porte pas le label http_port_t : un service web "
         "ne pourrait pas s'y attacher, SELinux le refuserait. "
         f"Vu : {ports!r}",
+        ko="포트 8888/tcp에 http_port_t 레이블이 지정되어 있지 않습니다. "
+        "이 상태에서는 SELinux가 차단하여 웹 서비스가 바인딩할 수 없습니다. "
+        f"확인된 값: {ports!r}",
     )

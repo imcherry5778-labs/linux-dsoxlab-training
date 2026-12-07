@@ -36,10 +36,13 @@ def test_config_file_exists(host):
         "/etc/demo-crashloop/config.yml?",
         fr=f"{CONFIG_FILE} doit exister — votre solution a-t-elle créé "
         "/etc/demo-crashloop/config.yml ?",
+        ko=f"{CONFIG_FILE} 파일이 존재해야 합니다. "
+        "/etc/demo-crashloop/config.yml 파일을 생성했는지 확인하세요.",
     )
     assert f.is_file, message(
         en=f"{CONFIG_FILE} exists but is not a regular file.",
         fr=f"{CONFIG_FILE} existe mais n'est pas un fichier ordinaire.",
+        ko=f"{CONFIG_FILE} 경로가 존재하지만 일반 파일이 아닙니다.",
     )
 
 
@@ -50,16 +53,23 @@ def test_config_file_permissions(host):
         "On the VM, run: sudo chown root:root /etc/demo-crashloop/config.yml",
         fr=f"{CONFIG_FILE} doit appartenir à root (vu : {f.user}). "
         "Sur la VM, exécute : sudo chown root:root /etc/demo-crashloop/config.yml",
+        ko=f"{CONFIG_FILE} 파일의 소유자는 root여야 합니다(현재: {f.user}). "
+        "VM에서 다음 명령을 실행하세요: "
+        "sudo chown root:root /etc/demo-crashloop/config.yml",
     )
     assert f.group == "root", message(
         en=f"{CONFIG_FILE} must belong to the root group (seen: {f.group}).",
         fr=f"{CONFIG_FILE} doit appartenir au groupe root (vu : {f.group}).",
+        ko=f"{CONFIG_FILE} 파일의 소유 그룹은 root여야 합니다(현재: {f.group}).",
     )
     assert f.mode == 0o644, message(
         en=f"{CONFIG_FILE} must have mode 0o644 (seen: {oct(f.mode)}). "
         "On the VM, run: sudo chmod 0644 /etc/demo-crashloop/config.yml",
         fr=f"{CONFIG_FILE} doit avoir le mode 0o644 (vu : {oct(f.mode)}). "
         "Sur la VM, exécute : sudo chmod 0644 /etc/demo-crashloop/config.yml",
+        ko=f"{CONFIG_FILE} 파일의 권한 모드는 0o644여야 합니다(현재: {oct(f.mode)}). "
+        "VM에서 다음 명령을 실행하세요: "
+        "sudo chmod 0644 /etc/demo-crashloop/config.yml",
     )
 
 
@@ -70,6 +80,8 @@ def test_config_file_has_port(host):
         f"Seen: {content[:100]!r}",
         fr=f"{CONFIG_FILE} doit contenir une ligne `port: <numero>`. "
         f"Vu : {content[:100]!r}",
+        ko=f"{CONFIG_FILE} 파일에 `port: <number>` 형식의 줄이 포함되어야 합니다. "
+        f"현재 내용: {content[:100]!r}",
     )
 
 
@@ -80,6 +92,8 @@ def test_service_is_active(host):
         f"{SERVICE_NAME}` on the VM.",
         fr=f"{SERVICE_NAME} doit être actif. Vérifiez `systemctl status "
         f"{SERVICE_NAME}` sur la VM.",
+        ko=f"{SERVICE_NAME} 서비스가 active 상태여야 합니다. "
+        f"VM에서 `systemctl status {SERVICE_NAME}` 명령으로 확인하세요.",
     )
 
 
@@ -94,6 +108,10 @@ def test_service_is_enabled(host):
         fr=f"{SERVICE_NAME} doit être enabled (persistance reboot). "
         f"Sur la VM, exécute : sudo systemctl enable {SERVICE_NAME} "
         f"(ou bien `systemctl enable --now` qui combine enable + start).",
+        ko=f"{SERVICE_NAME} 서비스가 enabled 상태여야 합니다(재부팅 후 유지). "
+        f"VM에서 `sudo systemctl enable {SERVICE_NAME}` 명령을 실행하세요"
+        "(enable과 start를 함께 수행하는 `systemctl enable --now`도 "
+        "사용할 수 있습니다).",
     )
 
 
@@ -114,4 +132,7 @@ def test_service_not_crash_looping(host):
         fr=f"{SERVICE_NAME} doit être stable (SubState 'running'), vu : "
         f"{substate!r}. Un service en crash-loop affiche 'auto-restart' ou "
         "'failed' — corrige sa cause (la config manquante) et redémarre-le.",
+        ko=f"{SERVICE_NAME} 서비스가 안정 상태(SubState 'running')여야 합니다"
+        f"(현재: {substate!r}). 크래시 루프 상태의 서비스는 'auto-restart' 또는 "
+        "'failed'로 표시됩니다. 원인(누락된 설정)을 해결한 뒤 서비스를 재시작하세요.",
     )

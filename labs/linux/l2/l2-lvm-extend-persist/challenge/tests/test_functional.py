@@ -31,10 +31,12 @@ def test_data_mounted_xfs(host):
     assert mp.exists, message(
         en="/data is not a mount point.",
         fr="/data n'est pas un point de montage.",
+        ko="/data가 마운트 지점이 아닙니다.",
     )
     assert mp.filesystem == "xfs", message(
         en=f"Filesystem xfs expected, found {mp.filesystem}.",
         fr=f"FS attendu xfs, trouvé {mp.filesystem}.",
+        ko=f"파일 시스템은 xfs여야 합니다 (확인된 값: {mp.filesystem}).",
     )
 
 
@@ -44,6 +46,7 @@ def test_lv_extended_to_3g(host):
     assert out.rc == 0, message(
         en="LV vgdata/lvdata cannot be found.",
         fr="LV vgdata/lvdata introuvable.",
+        ko="논리 볼륨 vgdata/lvdata를 찾을 수 없습니다.",
     )
     size = float(out.stdout.strip().rstrip("gG").replace(",", "."))
     assert size >= 2.95, message(
@@ -51,6 +54,8 @@ def test_lv_extended_to_3g(host):
         "Extend it: lvextend -L 3G /dev/vgdata/lvdata",
         fr=f"lvdata doit faire au moins 3 GiB (vu {size} GiB). "
         "Étends-le : lvextend -L 3G /dev/vgdata/lvdata",
+        ko=f"lvdata 크기는 최소 3 GiB여야 합니다 (현재 크기: {size} GiB). "
+        "확장 명령어: lvextend -L 3G /dev/vgdata/lvdata",
     )
 
 
@@ -66,6 +71,8 @@ def test_xfs_reflects_extension(host):
         "After lvextend: xfs_growfs /data",
         fr=f"Le XFS sur /data ne reflète pas l'extension (vu {df_size}G). "
         "Après lvextend : xfs_growfs /data",
+        ko=f"/data의 XFS 파일 시스템에 확장이 반영되지 않았습니다 (현재 크기: {df_size}G). "
+        "lvextend 실행 후 다음 명령을 실행하세요: xfs_growfs /data",
     )
 
 
@@ -78,4 +85,6 @@ def test_mount_persistent_fstab_uuid(host):
         "(otherwise it does not survive a reboot).",
         fr="Le montage /data doit figurer dans /etc/fstab par UUID en xfs "
         "(sinon il ne survit pas au reboot).",
+        ko="/data 마운트가 /etc/fstab에 UUID 기준 xfs 유형으로 등록되어 있어야 합니다 "
+        "(그렇지 않으면 재부팅 후 유지되지 않습니다).",
     )

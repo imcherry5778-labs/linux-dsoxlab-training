@@ -1,0 +1,261 @@
+# Korean Localization Glossary & Terminology Policy for linux-dsoxlab-training
+# Version: 1.0.0
+# Scope: RHCSA (EX200 v10 / RHEL 10), LFCS 2026 (AlmaLinux 10 + Ubuntu 24.04), eBPF
+# Reusable across dsoxlab catalogs: replace or extend `terms` per domain.
+
+version: "1.0.0"
+catalog: "linux-dsoxlab-training"
+locale: "ko"
+
+# Standardized tone and typography rules enforced by tools/i18n/lint_ko.py
+style:
+  prose_ending: "합니다 / 하세요 (정중한 설명·안내체, '~봅시다' 대신 '~보겠습니다' 사용)"
+  title_ending: "명사형 종결 (목록 표 가독성 위해 35자 이내 권장)"
+  description_ending: "lab.ko.yaml의 description은 서술형('~합니다.')으로 통일"
+  course_h1_prefix: "일반 랩은 '# 실습 — <제목>', 드릴은 '# 드릴 — <제목>', 캡스톤은 '# 캡스톤 — <제목>'"
+  max_title_chars: 42
+  commonmark_rule: "닫는 ** 바로 앞에 문장부호/백틱(`)이 있고 바로 뒤에 한글 조사가 붙지 않도록 금지"
+  fstring_particle_rule: "동적 변수({var}) 바로 뒤에 받침 의존 조사(은/는/이/가/을/를)를 붙이지 않고 어순 조정"
+
+# Fixed 1:1 heading translations across all 89 labs
+headings:
+  "## Reminder": "## 핵심 복습"
+  "## The course": "## 개념 및 실습 강의"
+  "### The demonstration setup": "### 시연 환경 구성"
+  "### Troubleshooting": "### 문제 해결 (트러블슈팅)"
+  "### Undoing everything": "### 실습 환경 원복"
+  "### The proof by reboot": "### 재부팅으로 영속성 검증"
+  "## What a drill is": "## 드릴(실전 훈련)이란"
+  "## What you need to know before attempting it": "## 시작 전 알아둘 사항"
+  "## Getting into exam conditions": "## 시험 환경으로 들어가기"
+  "## Afterwards": "## 실습을 마친 뒤"
+  "## The situation": "## 상황"
+  "## What is asked": "## 과제 내용"
+  "### Mission": "### 미션"
+  "### Goal (expected state)": "### 목표 (기대 상태)"
+  "### Goal (files to produce)": "### 목표 (생성할 파일)"
+  "### Goal": "### 목표"
+  "### Constraints": "### 제약 조건"
+  "### Validation": "### 검증"
+  "## Validate": "## 검증"
+  "### Useful commands": "### 유용한 명령어"
+  "### Useful approach": "### 유용한 접근법"
+  "### Your machines": "### 실습 머신"
+  "### Method": "### 접근 방법"
+
+# Authoritative term mappings + banned inconsistent variants (checked by linter)
+terms:
+  # Fundamentals & Shell
+  - en: "filesystem"
+    ko: "파일 시스템"
+    avoid: ["파일시스템"]
+    note: "RHEL 공식 한국어 문서 띄어쓰기 표준"
+  - en: "prompt"
+    ko: "프롬프트"
+    avoid: ["명령 프롬프터"]
+  - en: "shell"
+    ko: "셸"
+    avoid: ["쉘"]
+    note: "국립국어원 외래어 표기법 준수"
+  - en: "terminal"
+    ko: "터미널"
+    avoid: []
+  - en: "home directory"
+    ko: "홈 디렉터리"
+    avoid: ["홈 디렉토리", "개인 디렉토리"]
+    note: "디렉터리로 통일 (국립국어원 외래어 표기법)"
+  - en: "directory"
+    ko: "디렉터리"
+    avoid: ["디렉토리"]
+  - en: "symbolic link"
+    ko: "심볼릭 링크"
+    avoid: ["소프트 링크"]
+  - en: "hard link"
+    ko: "하드 링크"
+    avoid: []
+  - en: "redirection"
+    ko: "리다이렉션"
+    avoid: ["재지향"]
+  - en: "placeholder"
+    ko: "플레이스홀더"
+    avoid: ["자리표시자"]
+  - en: "companion guide"
+    ko: "연계 가이드"
+    avoid: ["동반자 가이드"]
+
+  # Storage & LVM
+  - en: "mount"
+    ko: "마운트"
+    avoid: []
+  - en: "unmount"
+    ko: "마운트 해제"
+    avoid: ["언마운트"]
+    note: "RHEL 공식 문서 표준"
+  - en: "physical volume"
+    ko: "물리 볼륨(PV)"
+    avoid: []
+  - en: "volume group"
+    ko: "볼륨 그룹(VG)"
+    avoid: []
+  - en: "logical volume"
+    ko: "논리 볼륨(LV)"
+    avoid: ["가상 볼륨"]
+  - en: "swap space"
+    ko: "스왑 공간"
+    avoid: []
+  - en: "partition"
+    ko: "파티션"
+    avoid: []
+  - en: "mount point"
+    ko: "마운트 지점"
+    avoid: ["마운트포인트"]
+  - en: "online extension"
+    ko: "온라인 확장"
+    avoid: []
+
+  # Users, Permissions & Packages
+  - en: "permissions"
+    ko: "권한"
+    avoid: []
+  - en: "ownership"
+    ko: "소유권"
+    avoid: []
+  - en: "repository"
+    ko: "리포지토리"
+    avoid: []
+    note: "패키지(DNF/APT/Flatpak) 문맥은 리포지토리, Git 문맥은 저장소"
+  - en: "package manager"
+    ko: "패키지 관리자"
+    avoid: []
+  - en: "dependency"
+    ko: "종속성"
+    avoid: []
+
+  # Services, Processes & Scheduling
+  - en: "daemon"
+    ko: "데몬"
+    avoid: ["디먼"]
+    note: "RHEL 공식 한국어 문서 및 국내 Linux 실무 표준"
+  - en: "service"
+    ko: "서비스"
+    avoid: []
+  - en: "unit"
+    ko: "유닛"
+    avoid: []
+  - en: "target"
+    ko: "타깃"
+    avoid: ["타겟"]
+    note: "국립국어원 외래어 표기법 준수 (systemd target 및 dsoxlab target 공통)"
+  - en: "drop-in"
+    ko: "드롭인(drop-in)"
+    avoid: ["드랍인"]
+  - en: "crash loop"
+    ko: "크래시 루프"
+    avoid: ["충돌 루프"]
+  - en: "persistent"
+    ko: "영구적"
+    avoid: []
+  - en: "persistence after reboot"
+    ko: "재부팅 후 유지(영속성)"
+    avoid: []
+  - en: "enabled"
+    ko: "활성화(enabled)"
+    avoid: []
+  - en: "troubleshooting"
+    ko: "트러블슈팅"
+    avoid: []
+
+  # Networking, Security, SELinux, AppArmor, Containers, eBPF
+  - en: "firewall"
+    ko: "방화벽"
+    avoid: []
+  - en: "SELinux enforcing"
+    ko: "강제(`enforcing`)"
+    avoid: ["집행 모드"]
+  - en: "SELinux permissive"
+    ko: "허용(`permissive`)"
+    avoid: []
+  - en: "SELinux disabled"
+    ko: "비활성화(`disabled`)"
+    avoid: []
+  - en: "SELinux boolean"
+    ko: "SELinux 불리언(boolean)"
+    avoid: ["SELinux 부울"]
+    note: "불리언으로 일관 통일"
+  - en: "SELinux context"
+    ko: "SELinux 컨텍스트"
+    avoid: ["SELinux 문맥"]
+  - en: "relabel"
+    ko: "재레이블링(relabel)"
+    avoid: ["재라벨"]
+  - en: "AppArmor enforce"
+    ko: "`enforce` 모드(강제)"
+    avoid: []
+  - en: "AppArmor complain"
+    ko: "`complain` 모드(경고 기록)"
+    avoid: ["불평 모드"]
+  - en: "hardening"
+    ko: "보안 강화(하드닝)"
+    avoid: ["경화"]
+  - en: "unprivileged"
+    ko: "비특권"
+    avoid: ["무권한"]
+  - en: "rootless"
+    ko: "루트리스(rootless)"
+    avoid: []
+  - en: "kernel parameter"
+    ko: "커널 매개변수"
+    avoid: []
+  - en: "system call"
+    ko: "시스템 콜"
+    avoid: []
+  - en: "drill"
+    ko: "드릴"
+    avoid: []
+  - en: "capstone"
+    ko: "캡스톤"
+    avoid: []
+  - en: "mock exam"
+    ko: "모의시험"
+    avoid: ["모의고사"]
+
+# Strict Do-Not-Translate (DNT) patterns / literals
+do_not_translate:
+  hosts:
+    - "alma-rhcsa-1.lab"
+    - "alma-rhcsa-2.lab"
+    - "ubuntu-lfcs-1.lab"
+  placeholders:
+    - "<value>"
+  fixture_filenames:
+    - "premiers-pas.txt"
+    - "choix-distro.txt"
+    - "notions.md"
+    - "vm-info.txt"
+    - "fhs.txt"
+    - "puzzles.txt"
+    - "donnees.txt"
+    - "acces.log"
+    - "original.txt"
+    - "deploy.sh"
+    - "notes.txt"
+    - "secret.txt"
+    - "source.txt"
+    - "journal.log"
+    - "serveur.crt"
+    - "config.yaml"
+    - "rapport.txt"
+    - "ventes.csv"
+    - "serveurs.txt"
+    - "projet.tar.gz"
+  protected_sentinels:
+    - "N'efface pas ces lignes d'en-tête"
+  protected_units:
+    - "KiB"
+    - "MiB"
+    - "GiB"
+    - "TiB"
+    - "KB"
+    - "MB"
+    - "GB"
+    - "TB"
