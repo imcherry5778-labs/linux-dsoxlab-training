@@ -1,80 +1,80 @@
-# Drill — systemd, timers and scheduling
+# 드릴 — systemd, 타이머, 스케줄링
 
-**5 tasks, 100 points, 25 minutes. No hints.** Shared between RHCSA and LFCS:
-systemd behaves identically on AlmaLinux and on Ubuntu, so you pick whichever
-target suits you.
+**5개 과제, 100점, 25분. 힌트 없음.** RHCSA와 LFCS 공통 드릴입니다. systemd는
+AlmaLinux와 Ubuntu에서 동일하게 동작하므로 원하는 타깃을 선택해 진행하세요.
 
-## What a drill is
+## 드릴(실전 훈련)이란
 
-A drill is not a lab. There is no course here, and that is deliberate: you are
-in exam conditions. You are given a statement, a timer and a machine, and you
-must recall on your own the steps you have already practised.
+드릴은 일반 실습 랩이 아닙니다. 여기에는 강의 내용이 없으며, 이는 의도된 구성입니다.
+실제 시험 환경과 같은 조건이기 때문입니다. 과제 목록과 타이머, 그리고 머신 한 대만
+주어지며, 이미 연습해 둔 조작을 스스로 떠올려 수행해야 합니다.
 
-The difference with a lab comes down to three points:
+일반 실습 랩과의 차이는 세 가지로 요약됩니다.
 
-- **no hint is available**, not even for points;
-- **time counts**: 25 minutes for five tasks is the exam pace, not the learning
-  pace;
-- **the tasks are independent**. If one resists, move on to the next and come
-  back to it: an untouched task costs less than a timer burnt on the first one.
+- **힌트를 사용할 수 없습니다**. 점수를 차감하는 방식으로도 제공되지 않습니다.
+- **시간이 중요합니다**: 다섯 개 과제를 25분 안에 해결하는 것은 학습 속도가 아니라
+  실제 시험 속도입니다.
+- **각 과제는 서로 독립적입니다**. 한 과제가 잘 풀리지 않으면 다음 과제로 넘어갔다가
+  다시 돌아오세요. 손대지 못한 과제 하나보다 첫 번째 과제에서 시간을 모두 소진하는
+  쪽이 훨씬 큰 손실입니다.
 
-The pass mark is set at **70 points out of 100**.
+합격 기준은 **100점 만점에 70점**입니다.
 
-## What you need to know before attempting it
+## 시작 전 알아둘 사항
 
-The thread of this drill is the gap between the file you write and the state
-systemd keeps. If one of the subjects below is not familiar, play the matching
-lab **first**: there you will find the course, the hints and the right to be
-wrong that the drill will not give you.
+이 드릴을 관통하는 핵심 주제는 직접 작성한 파일과 systemd가 실제로 유지하고 있는
+상태 사이의 차이입니다. 아래 주제 가운데 아직 익숙하지 않은 내용이 있다면 해당하는
+실습 랩을 **먼저** 진행하세요. 드릴에서는 제공되지 않는 강의 설명과 힌트, 그리고
+마음껏 시행착오를 겪을 수 있는 환경이 그곳에 준비되어 있습니다.
 
-| What the drill exercises | The lab where it is taught |
+| 드릴에서 훈련하는 항목 | 학습할 수 있는 랩 |
 |---|---|
-| Write a service unit, load it, enable it and start it | `l3-service-create-unit` |
-| Restart policy, and reading why a service goes down | `l3-service-diagnose` |
-| `OnCalendar` timer, and the timer plus service pair | `l3-scheduling-timers` |
-| A user's cron table and the five-field syntax | `l3-scheduling-cron` |
-| Finding a past run in the journal | `l3-journald-persist` |
-| Default boot target, and the symbolic link it really is | `l3-boot-target` |
+| 서비스 유닛 작성, 불러오기, 활성화 및 시작 | `l3-service-create-unit` |
+| 재시작 정책 설정 및 서비스 중단 원인 분석 | `l3-service-diagnose` |
+| `OnCalendar` 타이머와 타이머-서비스 쌍 구성 | `l3-scheduling-timers` |
+| 사용자 cron 테이블과 5필드 구문 작성 | `l3-scheduling-cron` |
+| 저널에서 과거 실행 이력 조회 | `l3-journald-persist` |
+| 기본 부팅 타깃 변경과 그 실체인 심볼릭 링크 이해 | `l3-boot-target` |
 
-A single subject of the drill has no lab anywhere: **permanently masking a
-service**. Revise it in the guide before starting, keeping in mind the
-difference between disabling and masking.
+이 드릴에서 다루는 주제 중 딱 하나, **서비스를 영구적으로 마스킹하는 작업**만은
+별도의 랩이 없습니다. 시작하기 전에 비활성화(disable)와 마스킹(mask)의 차이를
+염두에 두고 가이드에서 미리 복습해 두세요.
 
-## Getting into exam conditions
+## 시험 환경으로 들어가기
 
-Start the timer before opening the statement, not after. Twenty-five minutes go
-fast, and the first exam reflex is to **read the five tasks first** to spot
-those that take a single command.
+과제 목록을 연 뒤가 아니라 열기 전에 타이머를 시작하세요. 25분은 금방 지나가므로,
+시험에서 가장 먼저 몸에 배어야 할 습관은 **다섯 개 과제를 먼저 끝까지 읽고** 명령
+한 줄로 끝낼 수 있는 과제부터 파악하는 것입니다.
 
-Three habits specific to systemd:
+systemd 영역에서 특히 몸에 익혀야 할 세 가지 습관입니다.
 
-- **check with `systemctl show`, not by re-reading your file**. Re-reading what
-  you have just written proves nothing: systemd only reads the disk on reload,
-  and it applies overrides on top that your file does not show. `systemctl cat`
-  shows the effective unit, overrides included, and `systemctl show -p
-  <Property>` gives the value systemd really keeps. That is the value being
-  marked;
-- **`enabled` and `active` are two distinct states**. A service can run without
-  being enabled at boot, or the other way round. Always check both, with
-  `systemctl is-enabled` and `systemctl is-active`, before considering a task
-  finished. For a timer, `systemctl list-timers` adds the next due time, which
-  also tells you whether your calendar expression is understood correctly;
-- **forgetting to reload the daemon skews everything else**. A new or modified
-  file that has not been taken into account gives inconsistent messages, and
-  you will lose more time suspecting your syntax than typing the command.
-  `systemd-analyze verify` on your unit also catches section and directive
-  mistakes.
+- **작성한 파일을 다시 읽지 말고 `systemctl show`로 확인하세요**. 방금 작성한
+  파일을 눈으로 다시 읽는 것만으로는 아무것도 증명되지 않습니다. systemd는 데몬을 다시
+  불러올 때만 디스크의 파일을 읽으며, 원본 파일에 나타나지 않는 재정의(override) 설정을
+  그 위에 덧씌우기 때문입니다. `systemctl cat`은 재정의 설정까지 모두 반영된 최종
+  유닛을 보여 주고, `systemctl show -p <Property>`는 systemd가 실제로 유지하는 속성
+  값을 알려 줍니다. 채점 대상이 되는 값도 바로 이 값입니다.
+- **`enabled`와 `active`는 서로 다른 두 상태입니다**. 서비스는 부팅 시 활성화되지
+  않은 채 실행 중일 수도 있고, 반대로 활성화만 되어 있고 실행 중이 아닐 수도 있습니다.
+  과제를 끝냈다고 판단하기 전에 항상 `systemctl is-enabled`와 `systemctl is-active`로
+  두 상태를 모두 확인하세요. 타이머의 경우 `systemctl list-timers`를 실행하면 다음
+  실행 예정 시각까지 함께 표시되므로, 작성한 일정 표현식이 올바르게 해석되었는지도
+  한 번에 알 수 있습니다.
+- **데몬 다시 불러오기를 빠뜨리면 이후 판단이 모두 어긋납니다**. 새로 작성하거나
+  수정한 파일이 반영되지 않으면 앞뒤가 맞지 않는 오류 메시지가 출력되며, 명령 한 줄
+  입력하는 것보다 구문을 의심하느라 훨씬 많은 시간을 허비하게 됩니다. 작성한 유닛에
+  `systemd-analyze verify`를 실행하면 섹션이나 지시문 오류도 함께 잡아낼 수 있습니다.
 
-For the scheduling part, remember that the name of the cron service is not the
-same everywhere: it is the user's table that matters, and it is read back with
-`crontab -l -u <user>`, never by opening a file by hand.
+스케줄링 영역에서는 배포판마다 cron 서비스 이름이 다르다는 점을 기억하세요. 중요한
+것은 사용자의 cron 테이블이며, 확인 역시 파일을 직접 여는 것이 아니라
+`crontab -l -u <user>` 명령으로 조회해야 합니다.
 
-## Afterwards
+## 실습을 마친 뒤
 
-The correction does not only say how many points you got: it says **which
-task** failed and **what the system contained** at check time. Read it before
-replaying.
+채점 결과는 획득한 점수만 알려 주지 않습니다. **어느 과제**에서 실패했는지, 그리고
+검증 시점에 **시스템에 실제로 어떤 상태가 기록되어 있었는지**까지 함께 보여 줍니다.
+다시 도전하기 전에 결과를 꼼꼼히 읽어 보세요.
 
-A drill can be replayed. The second attempt is there to measure what you have
-retained from your mistakes, not to memorise answers: the exact values matter
-less than the actions, which transpose to any statement.
+드릴은 반복해서 훈련하도록 설계되었습니다. 두 번째 시도는 정답을 외우기 위한 것이
+아니라 이전 실수에서 무엇을 체득했는지 확인하는 과정입니다. 구체적인 설정 값보다
+중요한 것은 어떤 문제 문구에도 그대로 적용할 수 있는 기본 조작과 절차입니다.

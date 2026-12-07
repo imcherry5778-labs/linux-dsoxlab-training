@@ -1,33 +1,20 @@
-# Lab — boot-persistent container with Quadlet
+# 실습 — Quadlet으로 컨테이너 systemd 서비스 영구 실행
 
-## Reminder
+## 핵심 복습
 
-[**Quadlet on the companion guide**](https://www.stephane-robert.info/docs/conteneurs/moteurs-conteneurs/podman/quadlet/) (in French)
+[**Quadlet 연계 가이드**](https://www.stephane-robert.info/docs/conteneurs/moteurs-conteneurs/podman/quadlet/) (프랑스어)
 
-Quadlet turns the `*.container` files dropped into a directory known to systemd
-into services, at `daemon-reload`. A `[Container]` section describes the image
-and the command; the `[Install] WantedBy=` section makes the generated service
-start at boot. The service name is the file name, followed by `.service`.
+Quadlet은 systemd가 인식하는 디렉터리에 놓인 `*.container` 파일을 `daemon-reload` 시점에 실제 서비스 유닛으로 변환합니다. `[Container]` 섹션에서 이미지와 실행 명령을 정의하고, `[Install] WantedBy=` 섹션을 통해 생성된 서비스가 부팅 시 자동으로 시작되도록 연결합니다. 생성되는 서비스 이름은 파일 이름 뒤에 `.service`를 붙인 형태가 됩니다.
 
-## The course
+## 개념 및 실습 강의
 
-The examples below set up a service named `veilleuse`, in **rootless** mode,
-from the `docker.io/library/alpine:3.21` image: the challenge will ask for
-another name, another image and the other mode. The point is to learn the move
-and to know how to transpose it, not to copy a line. Every output comes from an
-**AlmaLinux 10.2** VM running **Podman 5.8.2**, user `ansible` with **UID
-1001**.
+아래 예제에서는 **루트리스(rootless)** 모드로 `docker.io/library/alpine:3.21` 이미지를 사용해 `veilleuse`라는 서비스를 구성합니다. 실제 챌린지에서는 다른 이름, 다른 이미지, 그리고 반대 모드(루트풀)를 요구합니다. 목표는 명령어 한 줄을 그대로 복사하는 것이 아니라 동작 원리를 익혀 다른 조건에도 자유롭게 응용하는 것입니다. 모든 출력 결과는 **AlmaLinux 10.2** VM에서 **Podman 5.8.2**를 **UID 1001**의 `ansible` 사용자로 실행해 얻은 것입니다.
 
-Two neighbouring subjects are not covered here: how rootless works and the UID
-shift are handled in the `l4-podman-basic` lab, image management in
-`l4-podman-images`. We assume you already have `podman run`. As Podman is not
-installed on a minimal AlmaLinux, everything starts with
-`command -v podman || sudo dnf -y install podman`.
+인접한 두 주제는 여기서 다시 다루지 않습니다. 루트리스 동작 방식과 UID 매핑 오프셋은 `l4-podman-basic` 실습에서, 이미지 관리는 `l4-podman-images` 실습에서 다룹니다. 여기서는 `podman run`에 이미 익숙하다고 가정합니다. 최소 설치 AlmaLinux에는 Podman이 설치되어 있지 않으므로 모든 작업은 `command -v podman || sudo dnf -y install podman`으로 시작합니다.
 
-### Why Quadlet, and no longer `podman generate systemd`
+### 왜 `podman generate systemd` 대신 Quadlet을 쓰는가
 
-The old method consisted in starting the container by hand, then asking Podman
-to derive a systemd unit from it. It still exists, and it warns you:
+기존 방식은 컨테이너를 수동으로 먼저 띄운 뒤 Podman에 그 컨테이너로부터 systemd 유닛을 만들어 달라고 요청하는 것이었습니다. 명령어 자체는 아직 남아 있지만 실행하면 경고 메시지가 출력됩니다.
 
 ```bash
 podman run -d --name ancienne-methode docker.io/library/alpine:3.21 sleep 900
@@ -43,17 +30,11 @@ PIDFile=/run/user/1001/containers/overlay-containers/8cba58e44a0cdc30b09[...]/us
 Type=forking
 ```
 
-Look at the `PIDFile`: it contains the **identifier of the existing container**.
-The produced unit does not describe an intent, it photographs a container that
-already exists, and changing a port or a volume means redoing everything. This
-is what the guide sums up as "complete but frozen". Quadlet reverses the logic:
-you write a declarative file, and a **systemd generator** builds the unit from
-it at every `daemon-reload` and at every boot.
+`PIDFile`을 살펴보세요. **이미 존재하는 컨테이너의 고유 식별자**가 하드코딩되어 있습니다. 이렇게 생성된 유닛은 원하는 상태를 선언하는 것이 아니라 이미 만들어진 컨테이너의 스냅샷을 찍어 둔 것에 불과하므로, 포트나 볼륨 하나만 바꾸려 해도 처음부터 전부 다시 만들어야 합니다. 연계 가이드가 이를 "완전하지만 고정되어 있다"라고 요약하는 이유입니다. Quadlet은 이 사고방식을 정반대로 바꿉니다. 선언형 파일을 작성해 두면 **systemd 제너레이터**(generator)가 매 `daemon-reload`와 매 부팅 시점에 그 파일로부터 유닛을 자동으로 만들어 냅니다.
 
-### Writing the `.container` unit and looking at what systemd does with it
+### `.container` 유닛 작성과 systemd 처리 과정 살펴보기
 
-In rootless mode, the files live in `~/.config/containers/systemd/`, which does
-not exist by default:
+루트리스(rootless) 모드에서는 유닛 파일을 `~/.config/containers/systemd/`에 저장하며, 이 디렉터리는 기본적으로 존재하지 않으므로 직접 만들어야 합니다.
 
 ```bash
 mkdir -p ~/.config/containers/systemd
@@ -74,18 +55,16 @@ WantedBy=default.target
 EOF
 ```
 
-Four sections, four roles: `[Unit]` for metadata and dependencies,
-`[Container]` for what `podman run` would do, `[Service]` for the systemd
-behaviour, `[Install]` for hooking into startup.
+네 개의 섹션은 각각 분명한 역할을 맡습니다. `[Unit]`은 메타데이터와 종속성, `[Container]`는 `podman run`으로 지정할 컨테이너 설정, `[Service]`는 systemd의 서비스 동작 방식, `[Install]`은 부팅 시작 단계에 연결할 타깃을 정의합니다.
 
-At this stage, systemd still knows nothing about this file:
+이 시점에서는 systemd가 아직 이 파일의 존재를 전혀 알지 못합니다.
 
 ```bash
-systemctl --user list-unit-files 'veilleuse*'    # 0 unit files listed.
-ls /run/user/1001/systemd/generator/             # No such file or directory
+systemctl --user list-unit-files 'veilleuse*'    # 등록된 유닛 파일 0개 (0 unit files listed.)
+ls /run/user/1001/systemd/generator/             # 해당 파일이나 디렉터리 없음 (No such file or directory)
 ```
 
-It is the `daemon-reload` that triggers the generator:
+제너레이터를 깨워 유닛을 생성하게 하는 계기는 `daemon-reload`입니다.
 
 ```bash
 systemctl --user daemon-reload
@@ -101,8 +80,7 @@ UNIT FILE         STATE     PRESET
 veilleuse.service generated -
 ```
 
-**The unit is not in `~/.config/systemd/user/`, it is under `/run`**, so in
-memory, recreated at every reload. Hence its state: `generated`. To read it:
+**생성된 유닛은 `~/.config/systemd/user/`가 아니라 `/run` 아래에 놓이며**, 즉 메모리에 존재하고 리로드할 때마다 새로 만들어집니다. 상태가 `generated`로 표시되는 이유도 바로 이 때문입니다. 생성된 유닛의 실제 내용은 다음과 같이 읽어 볼 수 있습니다.
 
 ```bash
 systemctl --user cat veilleuse.service
@@ -121,11 +99,9 @@ ExecStart=/usr/bin/podman run --name veilleuse --replace --rm --cgroups=split \
 WantedBy=default.target
 ```
 
-The `podman run` you did not write is there, with `--replace` (the name is taken
-over even if an old container is lying around) and `--rm` (nothing survives the
-stop). `SourcePath=` designates your file: that is the source of truth.
+직접 쓰지 않았던 `podman run` 명령이 그대로 만들어져 있으며, `--replace`(이전 컨테이너가 남아 있더라도 이름을 넘겨받음)와 `--rm`(중지 후 잔여 컨테이너를 남기지 않음) 옵션까지 자동으로 붙어 있습니다. `SourcePath=`는 사용자가 작성한 파일을 가리키며, 바로 그 파일이 단일 원본(source of truth)입니다.
 
-All that is left is to start it:
+이제 서비스를 시작하기만 하면 됩니다.
 
 ```bash
 systemctl --user start veilleuse.service
@@ -141,10 +117,7 @@ systemctl --user status veilleuse.service
              ├─3539 /bin/sh -c "while true; do date -Iseconds; sleep 30; done"
 ```
 
-`Loaded:` points to the `.container`, not to the `.service`: systemd knows where
-the unit comes from. The container itself is called `veilleuse` because
-`ContainerName=` imposes it. Without that directive, Quadlet **prefixes the file
-name with `systemd-`**, which a second file `balise.container` confirms:
+`Loaded:` 항목이 `.service`가 아니라 `.container` 파일을 가리키는 점에 주목하세요. systemd가 이 유닛의 출처를 정확히 알고 있다는 뜻입니다. 컨테이너 자체의 이름은 `ContainerName=` 지시어로 지정했기 때문에 `veilleuse`가 됩니다. 이 지시어를 생략하면 Quadlet은 **파일 이름 앞에 `systemd-` 접두사를 붙입니다**. 두 번째 파일인 `balise.container`를 만들어 보면 이를 바로 확인할 수 있습니다.
 
 ```text
 NAMES           STATUS
@@ -152,34 +125,26 @@ systemd-balise  Up 2 seconds
 veilleuse       Up 2 seconds
 ```
 
-Remember that prefix: this is the name other containers will have to target to
-reach this one over a Podman network.
+이 접두사를 꼭 기억하세요. 같은 Podman 네트워크의 다른 컨테이너에서 이 컨테이너에 접근할 때 사용해야 하는 이름이기 때문입니다.
 
-### Rootless or rootful: two directories, two sets of commands
+### 루트리스(rootless)와 루트풀(rootful): 두 디렉터리, 두 명령어 세트
 
-This is the first source of error. The mechanism is identical, everything else
-differs:
+실무에서 가장 흔히 실수하는 지점입니다. 동작 원리는 완전히 같지만 나머지 세부 요소는 모두 다릅니다.
 
-| | Rootless (your account) | Rootful (system) |
+| | 루트리스(본인 계정) | 루트풀(시스템) |
 |---|---|---|
-| Directory | `~/.config/containers/systemd/` | `/etc/containers/systemd/` |
-| Reload | `systemctl --user daemon-reload` | `sudo systemctl daemon-reload` |
-| Start | `systemctl --user start <name>` | `sudo systemctl start <name>` |
-| Generated unit | `/run/user/<uid>/systemd/generator/` | `/run/systemd/generator/` |
+| 디렉터리 | `~/.config/containers/systemd/` | `/etc/containers/systemd/` |
+| 리로드 | `systemctl --user daemon-reload` | `sudo systemctl daemon-reload` |
+| 시작 | `systemctl --user start <name>` | `sudo systemctl start <name>` |
+| 생성된 유닛 경로 | `/run/user/<uid>/systemd/generator/` | `/run/systemd/generator/` |
 | `[Install] WantedBy=` | `default.target` | `multi-user.target` |
-| `enable-linger` | **indispensable** | not applicable |
+| `enable-linger` | **필수** | 해당 없음 |
 
-The system directory exists from installation onwards, empty, shipped by the
-`containers-common` package (`rpm -qf /etc/containers/systemd/` confirms it);
-the rootless directory, on the other hand, has to be created. A rootful unit
-runs under the root identity and can publish a port below 1024; a rootless unit
-stays inside your account and needs no privilege. The guide advises starting
-rootless and switching only under a technical constraint (privileged port,
-hardware, shared service).
+시스템 디렉터리는 `containers-common` 패키지가 설치 시 비어 있는 상태로 미리 만들어 둡니다(`rpm -qf /etc/containers/systemd/`로 확인 가능). 반면 루트리스 디렉터리는 사용자가 직접 생성해야 합니다. 루트풀 유닛은 root 권한으로 실행되어 1024 미만 포트도 게시할 수 있고, 루트리스 유닛은 본인 계정 범위 안에 머물며 별도 특권이 필요 없습니다. 연계 가이드에서는 루트리스로 시작하고 특권 포트, 하드웨어 접근, 공용 서비스 같은 기술적 제약이 있을 때만 루트풀로 전환할 것을 권장합니다.
 
-### The trap: `systemctl enable` does not apply to a generated unit
+### 주의할 함정: 생성된 유닛에는 `systemctl enable`이 적용되지 않습니다
 
-The usual systemd reflex fails, and the message says exactly why:
+평소 systemd에서 하던 습관대로 명령을 입력하면 실패하며, 오류 메시지가 정확한 이유를 알려 줍니다.
 
 ```bash
 systemctl --user enable veilleuse.service
@@ -190,11 +155,7 @@ Failed to enable unit: Unit /run/user/1001/systemd/generator/veilleuse.service i
 transient or generated
 ```
 
-`systemctl enable` builds a symbolic link to a unit file. Here there is no file
-to link to: the unit is recreated under `/run` at every reload. It is the
-`[Install] WantedBy=` **of the `.container` file** that does the job, and the
-generator lays down the link itself. Proof by removing the section, then putting
-it back, with a `daemon-reload` in between:
+`systemctl enable`은 영구적인 유닛 파일을 가리키는 심볼릭 링크를 만드는 명령입니다. 하지만 여기에는 링크를 걸 고정 파일이 없고, 유닛이 매 리로드마다 `/run` 아래에 새로 생성됩니다. 대신 **`.container` 파일의** `[Install] WantedBy=` 설정이 그 역할을 맡으며, 제너레이터가 심볼릭 링크를 직접 생성합니다. 섹션을 지웠다가 다시 넣으면서 중간에 `daemon-reload`를 실행해 보면 이를 확인할 수 있습니다.
 
 ```bash
 ls -l /run/user/1001/systemd/generator/default.target.wants/
@@ -208,17 +169,11 @@ ls: cannot access '[...]/default.target.wants/': No such file or directory
 lrwxrwxrwx. 1 ansible ansible 20 Jul 22 16:17 veilleuse.service -> ../veilleuse.service
 ```
 
-Without `[Install]`, the unit exists and can be started by hand, but nothing
-requires it at boot. `systemctl --user is-enabled veilleuse.service` answers
-`generated`, never `enabled`: do not look for that state, it will not come.
+`[Install]` 섹션이 없으면 유닛 자체는 생성되어 수동으로 시작할 수 있지만, 부팅 시 자동으로 요구되지 않습니다. 또한 `systemctl --user is-enabled veilleuse.service`의 결과는 `enabled`가 아니라 항상 `generated`로 반환됩니다. `enabled` 상태가 나오기를 기다릴 필요가 없습니다.
 
-### The proof by reboot
+### 재부팅으로 영속성 검증
 
-Only one check counts: cut the machine off and look. Before the reboot, the
-service is `active`, the container `Up`, and `loginctl list-users` gives
-`1001 ansible no active` (LINGER column at `no`). After `sudo systemctl reboot`,
-you log back in **with another account**, so as not to open a session for the
-user who owns the service:
+진짜 검증은 단 하나뿐입니다. 머신을 껐다가 다시 켜서 직접 확인하는 것입니다. 재부팅 전에는 서비스가 `active`, 컨테이너가 `Up` 상태이고, `loginctl list-users`는 `1001 ansible no active`(`LINGER` 열이 `no`)를 보여 줍니다. 이제 `sudo systemctl reboot`을 실행한 뒤, 서비스 소유 사용자의 세션이 열리지 않도록 **다른 계정으로** 다시 로그인해 확인합니다.
 
 ```bash
 systemctl is-active user@1001.service
@@ -230,14 +185,10 @@ inactive
 aucun conmon pour ansible
 ```
 
-The file is still there, though, with its `[Install]`. What is missing is the
-**user session manager**: with no session open, systemd does not start
-`user@1001.service`, so nobody reaches `default.target`, so nothing starts. This
-is the exact counterpart of the rootless container killed on logout
-(`Exited (137)`, see `l4-podman-basic`). The fix is the same:
+`[Install]` 섹션이 들어 있는 파일은 디스크에 멀쩡히 남아 있는데도 서비스가 뜨지 않았습니다. 빠진 요소는 **사용자 세션 관리자**입니다. 열린 세션이 없으면 systemd가 `user@1001.service`를 시작하지 않으므로 `default.target`에 도달하지 못하고, 결과적으로 어떤 사용자 서비스도 시작되지 않습니다. 이는 로그아웃할 때 루트리스 컨테이너가 강제 종료되던 현상(`Exited (137)`, `l4-podman-basic` 참고)과 정확히 동전의 양면입니다. 해결 방법도 동일합니다.
 
 ```bash
-loginctl enable-linger        # or: sudo loginctl enable-linger <user>
+loginctl enable-linger        # 또는: sudo loginctl enable-linger <user>
 ls -l /var/lib/systemd/linger/
 ```
 
@@ -245,8 +196,7 @@ ls -l /var/lib/systemd/linger/
 -rw-r--r--. 1 root root 0 Jul 22 16:18 ansible
 ```
 
-An empty file named after the user: that is all `enable-linger` writes, and that
-is what survives the reboot. Second attempt, same protocol, same observer:
+사용자 이름과 같은 빈 파일 하나가 생성됩니다. 이것이 `enable-linger`가 디스크에 기록하는 전부이며, 바로 이 파일 덕분에 재부팅 후에도 유지됩니다. 같은 절차로, 같은 관찰자 계정에서 두 번째 재부팅을 테스트해 보겠습니다.
 
 ```text
  UID USER    LINGER STATE
@@ -257,8 +207,7 @@ pgrep -u ansible -a conmon                → 1181 /usr/bin/conmon [...] -n veil
 systemctl --user is-active veilleuse      → active
 ```
 
-And the timestamp settles the question of whether the service started at boot or
-at login:
+서비스가 부팅 시점에 시작되었는지, 아니면 로그인 시점에 시작되었는지는 타임스탬프가 명확히 증명합니다.
 
 ```bash
 uptime -s                                            # 2026-07-22 16:18:53
@@ -269,16 +218,11 @@ systemctl --user show veilleuse.service -p ActiveEnterTimestamp
 ActiveEnterTimestamp=Wed 2026-07-22 16:19:00 UTC
 ```
 
-Seven seconds after the machine started, without any session having been opened.
-**In rootless mode, `[Install]` without `enable-linger` does not persist across
-a boot**: on the first attempt, the service did come back, but only at the
-moment the user opened his ssh session (`Up 3 seconds` right after the
-connection). A service that waits for someone to log in is not a service.
+세션이 단 하나도 열리지 않은 상태에서 머신 부팅 후 정확히 7초 만에 시작되었습니다. **루트리스(rootless) 모드에서는 `enable-linger` 없이 `[Install]`만 설정해서는 부팅 후 유지되지 않습니다.** 첫 번째 시도에서도 서비스가 다시 올라오기는 했지만, 그것은 사용자가 SSH 세션을 연 바로 그 순간(접속 직후 `Up 3 seconds`)에 시작된 것이었습니다. 누군가 로그인하기를 기다리는 서비스는 진정한 서비스가 아닙니다.
 
-### What systemd brings on top
+### systemd가 추가로 제공하는 기능
 
-`Restart=always` covers the crash as well as the reboot. Kill the container from
-underneath, behind systemd's back:
+`Restart=always`는 재부팅뿐만 아니라 프로세스 비정상 종료(크래시)까지 자동으로 복구합니다. systemd 몰래 아래쪽에서 컨테이너를 강제 종료해 보겠습니다.
 
 ```bash
 podman kill veilleuse ; sleep 6
@@ -292,34 +236,24 @@ veilleuse Up 5 seconds
 NRestarts=1
 ```
 
-Symmetrically, `systemctl --user stop veilleuse.service` then `podman ps -a`
-return **no line**: the `--rm` of the generated command leaves no `Exited`
-corpse behind, unlike a manual `podman run`.
+반대로 `systemctl --user stop veilleuse.service`를 실행한 뒤 `podman ps -a`를 확인하면 **아무 행도 출력되지 않습니다**. 생성된 실행 명령에 포함된 `--rm` 옵션 덕분에 수동 `podman run`과 달리 `Exited` 상태의 잔여 컨테이너를 남기지 않기 때문입니다.
 
-One reservation about the journals: the guide suggests
-`journalctl --user -u <name>`. On this VM, the command answers
-`No journal files were found`, because `/run/log/journal/` only contains
-`system*.journal` files, with no per-user journal. The messages are indeed
-there, but in the system journal (`sudo journalctl -u user@1001.service`), or
-through `podman logs`:
+저널(로그) 조회에는 한 가지 유의할 점이 있습니다. 연계 가이드에서는 `journalctl --user -u <name>`을 안내하지만, 이 VM에서는 `/run/log/journal/`에 사용자별 저널 없이 `system*.journal` 파일만 존재하므로 해당 명령을 실행하면 `No journal files were found`가 출력됩니다. 로그는 실제로 정상 기록되고 있으며, 시스템 저널(`sudo journalctl -u user@1001.service`)이나 `podman logs`로 확인할 수 있습니다.
 
 ```text
 Jul 22 16:16:43 atelier systemd[2137]: Started veilleuse.service - Veilleuse [...]
 Jul 22 16:16:43 atelier veilleuse[3536]: 2026-07-22T16:16:43+00:00
 ```
 
-### When nothing shows up: troubleshooting a Quadlet
+### 아무것도 나타나지 않을 때: Quadlet 문제 해결 (트러블슈팅)
 
-The most disconcerting failure mode: a file with invalid content produces **no
-unit at all**. With a misspelled directive (`Imaje=`), after `daemon-reload`,
-`systemctl --user start cassee.service` answers:
+가장 당황스러운 장애 유형은 파일 내용에 오류가 있을 때 **유닛 자체가 아예 생성되지 않는다**는 점입니다. 예를 들어 지시어에 오타(`Imaje=`)가 있는 상태에서 `daemon-reload` 후 `systemctl --user start cassee.service`를 실행하면 다음과 같이 응답합니다.
 
 ```text
 Failed to start cassee.service: Unit cassee.service not found.
 ```
 
-No error at `daemon-reload`, no trace. You have to call the generator by hand,
-with `/usr/libexec/podman/quadlet --dryrun --user`, to get the diagnosis:
+`daemon-reload` 단계에서도 오류나 흔적이 전혀 보이지 않습니다. 정확한 원인을 진단하려면 `/usr/libexec/podman/quadlet --dryrun --user` 명령으로 제너레이터를 직접 호출해야 합니다.
 
 ```text
 quadlet-generator: converting "cassee.container": unsupported key 'Imaje' in group
@@ -327,18 +261,11 @@ quadlet-generator: converting "cassee.container": unsupported key 'Imaje' in gro
 quadlet-generator: processing encountered some errors
 ```
 
-Hence the troubleshooting order, from the most frequent to the rarest:
+따라서 빈도가 높은 순서대로 다음 네 단계에 따라 트러블슈팅하세요.
 
-1. is the file in the **right directory** for the chosen mode, with the
-   `.container` extension, and was the `daemon-reload` done with or without
-   `--user` according to the mode;
-2. `systemctl [--user] list-unit-files '<name>*'`: does the unit exist, and is
-   it indeed in the `generated` state;
-3. otherwise, `/usr/libexec/podman/quadlet --dryrun [--user]` gives the faulty
-   line;
-4. if the unit exists but fails to start, read the journal (image not found,
-   port already taken, permission denied).
+1. 파일이 선택한 모드에 맞는 **올바른 디렉터리**에 `.container` 확장자로 저장되어 있는지, 그리고 해당 모드에 맞게 `--user` 옵션을 붙이거나 빼고 `daemon-reload`를 실행했는지 확인합니다.
+2. `systemctl [--user] list-unit-files '<name>*'` 명령으로 유닛이 실제로 존재하며 `generated` 상태인지 확인합니다.
+3. 유닛이 보이지 않으면 `/usr/libexec/podman/quadlet --dryrun [--user]`를 실행해 문제가 된 줄을 찾아냅니다.
+4. 유닛은 존재하는데 시작에 실패한다면 저널을 확인해 원인(이미지 없음, 포트 충돌, 권한 거부 등)을 파악합니다.
 
-Volumes, networks, dependencies between services and hardening are out of scope
-here: the [companion guide](https://www.stephane-robert.info/docs/conteneurs/moteurs-conteneurs/podman/quadlet/) (in French)
-covers them recipe by recipe.
+볼륨, 네트워크, 서비스 간 종속성, 보안 강화(하드닝)는 이 실습의 범위를 벗어나며, [연계 가이드](https://www.stephane-robert.info/docs/conteneurs/moteurs-conteneurs/podman/quadlet/) (프랑스어)에서 사례별로 자세히 다루고 있습니다.

@@ -1,115 +1,108 @@
-# Capstone — RHCSA EX200 mock exam
+# 캡스톤 — RHCSA EX200 모의시험
 
-**20 tasks, 2 machines, 180 minutes. Passing score: 70 points out of 100.
-No hints.** This mock exam is **RHCSA only**: it runs on two AlmaLinux 10, a
-server and a client, there is no Ubuntu target.
+**20개 과제, 머신 2대, 180분. 합격 기준: 100점 만점에 70점. 힌트 없음.** 이
+모의시험은 **RHCSA 전용**입니다. 서버와 클라이언트로 구성된 AlmaLinux 10 머신
+2대에서 진행하며 Ubuntu 타깃은 없습니다.
 
-[**RHCSA on the companion guide**](https://www.stephane-robert.info/en/docs/linux/certifications/rhcsa/)
+[**연계 가이드의 RHCSA 안내**](https://www.stephane-robert.info/en/docs/linux/certifications/rhcsa/) (영문)
 
-## What a mock exam is
+## 모의시험이란
 
-A mock exam is neither a lab nor a drill. A drill revises one topic in twenty
-minutes; this one reproduces a full three-hour session, with its fatigue, its
-time trade-offs and its final score.
+모의시험은 일반 실습 랩도 아니고 드릴도 아닙니다. 드릴은 20분 동안 한 가지 주제를
+복습하는 훈련이지만, 모의시험은 피로도, 시간 배분, 최종 점수까지 3시간짜리 전체 시험
+세션을 그대로 재현합니다.
 
-- **no hint is available**, not even in exchange for points;
-- **the tasks do not all carry the same weight**, from 4 to 7 points depending on
-  the work they require. Choosing the order in which to deal with them is part of
-  the exam;
-- **some tasks depend on others**, since two machines are involved: what you
-  expose from the server, the client must be able to consume. A server task done
-  badly brings down another one on the client side;
-- **everything must survive a reboot**. A firewall rule lost at reboot, a mount
-  absent from the filesystem table, a service started but not enabled: those
-  three cases score zero, whatever command you typed.
+- **힌트는 전혀 제공되지 않습니다.** 점수를 포기하고 보는 기능도 없습니다.
+- **과제마다 배점이 다릅니다.** 요구하는 작업량에 따라 4점에서 7점까지 배정됩니다.
+  어떤 순서로 과제를 처리할지 선택하는 것 역시 시험의 일부입니다.
+- **일부 과제는 서로 의존합니다.** 머신 2대가 함께 동작하므로 서버에서 노출한 리소스를
+  클라이언트가 사용할 수 있어야 합니다. 서버 측 과제를 잘못 처리하면 클라이언트 측
+  과제까지 연쇄적으로 실패합니다.
+- **모든 설정은 재부팅 후에도 유지되어야 합니다.** 재부팅 시 사라지는 방화벽 규칙,
+  파일 시스템 테이블에서 누락된 마운트, 시작만 하고 활성화(enabled)하지 않은
+  서비스는 어떤 명령어를 입력했든 모두 0점 처리됩니다.
 
-## What you need to know before attempting it
+## 시작 전 알아둘 사항
 
-Do not take this mock exam first. It is meant to be played **after** the labs and
-the drills, when you are trying to measure a level, not to learn. Here is, domain
-by domain, where each topic is taught.
+이 모의시험을 맨 먼저 치르지 마세요. 모의시험은 개념을 배우는 단계가 아니라 실습 랩과
+드릴을 마친 **뒤에** 실력을 측정하기 위해 응시하는 과제입니다. 각 주제가 어느 랩에서
+다루어지는지 영역별로 정리하면 다음과 같습니다.
 
-| What the exam requires | The lab where it is taught |
+| 시험에서 요구하는 내용 | 해당 내용을 다루는 랩 |
 |---|---|
-| Partitioning a disk in GPT | `l2-partition-gpt` |
-| LVM stack, and extending a volume online | `l2-lvm-extend-persist` |
-| Creating and labelling an XFS filesystem | `l2-filesystem-create-xfs` |
-| Persistent mount by UUID | `l2-fstab-persist-uuid` |
-| Swap as a file, active and persistent | `l2-swap-management` |
-| NFS share, on the export side and the mount side | `l2-nfs-mount-persist` |
-| Creating an account with an imposed UID and shell | `l2-user-lifecycle` |
-| Password ageing | `l2-password-policy` |
-| Collaborative directory and set-GID bit | `l2-collaborative-setgid` |
-| POSIX ACL without touching the classic permissions | `l2-acl-posix` |
-| Persistent static address and host name | `l4-network-static-persist` |
-| Diagnosing a network that does not answer | `l4-network-troubleshoot` |
-| `firewalld` firewall, permanent rules and zones | `l4-firewall-persist` |
-| Writing a service unit and enabling it at boot | `l3-service-create-unit` |
-| Diagnosing a service that does not start | `l3-service-diagnose` |
-| Persistent `OnCalendar` timer | `l3-scheduling-timers` |
-| Time synchronisation with `chrony` | `l4-ntp-sync` |
-| Fixing the SELinux context of a file | `l4-selinux-context-fix` |
-| SELinux booleans and port labels | `l4-selinux-boolean-port` |
-| Reading an SELinux denial in the log | `l4-selinux-diagnose-avc` |
-| Installing and querying packages with DNF | `l2-package-management` |
-| SSH key authentication and hardening | `l4-ssh-key-auth-harden` |
+| GPT 방식으로 디스크 파티셔닝 | `l2-partition-gpt` |
+| LVM 스택 구성 및 볼륨 온라인 확장 | `l2-lvm-extend-persist` |
+| XFS 파일 시스템 생성 및 레이블 지정 | `l2-filesystem-create-xfs` |
+| UUID 기반 영구 마운트 | `l2-fstab-persist-uuid` |
+| 파일 형태 스왑 활성화 및 영구 설정 | `l2-swap-management` |
+| NFS 공유 내보내기(export) 및 마운트 | `l2-nfs-mount-persist` |
+| 지정된 UID와 셸로 계정 생성 | `l2-user-lifecycle` |
+| 비밀번호 만료 정책(password aging) | `l2-password-policy` |
+| 협업 디렉터리와 set-GID 비트 | `l2-collaborative-setgid` |
+| 기본 권한을 건드리지 않고 POSIX ACL 설정 | `l2-acl-posix` |
+| 영구 정적 주소 및 호스트명 설정 | `l4-network-static-persist` |
+| 응답하지 않는 네트워크 진단 | `l4-network-troubleshoot` |
+| `firewalld` 방화벽, 영구 규칙 및 영역(zone) | `l4-firewall-persist` |
+| 서비스 유닛 작성 및 부팅 시 활성화 | `l3-service-create-unit` |
+| 시작되지 않는 서비스 진단 | `l3-service-diagnose` |
+| 영구 `OnCalendar` 타이머 | `l3-scheduling-timers` |
+| `chrony`를 이용한 시간 동기화 | `l4-ntp-sync` |
+| 파일의 SELinux 컨텍스트 수정 | `l4-selinux-context-fix` |
+| SELinux 불리언(boolean) 및 포트 레이블 | `l4-selinux-boolean-port` |
+| 로그에서 SELinux 거부 내역 읽기 | `l4-selinux-diagnose-avc` |
+| DNF로 패키지 설치 및 조회 | `l2-package-management` |
+| SSH 키 인증 및 보안 강화(하드닝) | `l4-ssh-key-auth-harden` |
 
-Two topics of the exam have no course here. **Root password recovery** by
-interrupting the boot loader is the RHCSA gesture par excellence: the
-`l3-grub-kernel-args` lab covers kernel parameters at boot, but its README points
-to the online guide instead of teaching. **Flatpak** has no lab at all in this
-repository: revise it in the guide before starting, it is the only exam topic
-that nothing here prepares you for.
+시험의 두 가지 주제는 여기에 별도 강의 문서가 없습니다. 부트 로더를 중단시켜 수행하는
+**root 비밀번호 복구**는 RHCSA의 대표적인 실기 절차입니다. `l3-grub-kernel-args`
+랩에서 부팅 시 커널 매개변수를 다루지만, 해당 랩의 README는 직접 강의하는 대신 온라인
+가이드를 안내합니다. **Flatpak**은 이 저장소에 랩 자체가 없습니다. 이 저장소에서 따로
+대비해 주지 않는 유일한 시험 주제이므로 시작 전에 연계 가이드에서 미리 복습하세요.
 
-Before going in, the drills cover the same gestures in short form:
-`drill-storage`, `drill-systemd`, `drill-users-groups`, `drill-network`,
-`drill-firewall`, `drill-packages` and `drill-selinux`. Seven drills passed are
-worth more than a mock exam failed twice.
+모의시험에 들어가기 전에 `drill-storage`, `drill-systemd`, `drill-users-groups`,
+`drill-network`, `drill-firewall`, `drill-packages`, `drill-selinux` 드릴로 같은
+절차를 짧은 형식으로 먼저 익힐 수 있습니다. 모의시험에서 두 번 탈락하는 것보다 드릴
+일곱 개를 통과하는 편이 훨씬 큰 도움이 됩니다.
 
-## Getting into exam conditions
+## 시험 환경으로 들어가기
 
-Three hours for twenty tasks spread over two machines leaves nine minutes per
-task on average. The average means nothing here: it is your plan of attack that
-decides the score.
+머신 2대에 걸쳐 20개 과제를 3시간 안에 풀면 과제당 평균 9분이 주어집니다. 하지만
+여기서는 평균 시간이 큰 의미가 없으며, 어떤 전략으로 공략하느냐가 점수를 결정합니다.
 
-- **Read the twenty tasks before the first command**, and spot three things: which
-  tasks are played on the server, which on the client, and which depend on
-  another. Doing the mount before the export, or the key authentication before
-  creating the account, means doing the work twice;
-- **keep for the end whatever requires a reboot**. Root password recovery needs
-  two of them and is done at the console, not over SSH: placing it in the middle
-  of the exam costs minutes you will not have;
-- **do not cut off your own access by freezing the network**. This is the most
-  expensive trap of this mock exam: the machine gets its network configuration
-  from the address server, and you have to make it permanent. Keep the address the
-  machine already carries. Changing it disconnects you, and disconnects the marker
-  as well;
-- **with `firewalld` and SELinux, write into the policy, not only into memory**. A
-  firewall rule without the permanent option, a boolean flipped without the
-  persistence option, a context set without being recorded in the naming policy:
-  all three disappear at the first reload or the first relabel. That is exactly
-  what the marking will trigger;
-- **prove each task with the tool that reads the system**, not with the file you
-  have just written: `systemctl show` and `systemctl is-enabled` for units,
-  `findmnt` and `blkid` for mounts, `getfacl` for an ACL, `getent` for accounts,
-  `firewall-cmd --list-all` after a reload, `semanage` and `getsebool` for
-  SELinux;
-- **reboot both machines before validating**, and keep half an hour for that in
-  your budget. It is the only proof of persistence that counts.
+- **첫 명령어를 입력하기 전에 20개 과제를 모두 읽으세요.** 이때 세 가지를 파악해 두세요.
+  어느 과제가 서버에서 진행되는지, 어느 과제가 클라이언트에서 진행되는지, 그리고 어느
+  과제가 다른 과제에 의존하는지입니다. 내보내기(export) 전에 마운트를 시도하거나 계정을
+  만들기 전에 키 인증을 설정하면 같은 작업을 두 번 하게 됩니다.
+- **재부팅이 필요한 작업은 마지막으로 미루세요.** root 비밀번호 복구는 재부팅을 두 번
+  요구하며 SSH가 아니라 콘솔에서 진행해야 합니다. 시험 중간에 이 작업을 배치하면 귀중한
+  시간을 크게 잃게 됩니다.
+- **네트워크를 정적 고정하다가 본인 접속을 끊지 마세요.** 이 모의시험에서 가장 치명적인
+  함정입니다. 머신은 주소 서버로부터 네트워크 설정을 받아온 상태이며, 이 설정을
+  영구적으로 고정해야 합니다. 머신이 현재 사용 중인 주소를 그대로 유지하세요. 주소를
+  바꾸면 본인의 접속은 물론 채점기의 연결까지 끊어집니다.
+- **`firewalld`와 SELinux 설정은 메모리가 아니라 정책에 기록하세요.** 영구 옵션 없이
+  추가한 방화벽 규칙, 영속성 옵션 없이 전환한 불리언, 이름 지정 정책에 기록하지 않은
+  컨텍스트는 모두 첫 번째 재로드나 첫 번째 재레이블링(relabel)에서 사라집니다. 그리고
+  채점 과정이 정확히 그 작업을 실행합니다.
+- **방금 편집한 설정 파일이 아니라 시스템을 직접 읽는 도구로 각 과제를 검증하세요.**
+  유닛은 `systemctl show`와 `systemctl is-enabled`, 마운트는 `findmnt`와 `blkid`,
+  ACL은 `getfacl`, 계정은 `getent`, 방화벽은 재로드 후 `firewall-cmd --list-all`,
+  SELinux는 `semanage`와 `getsebool`로 확인하세요.
+- **검증하기 전에 두 머신을 모두 재부팅하세요.** 이를 위해 전체 시간 계획에서 30분은
+  따로 확보해 두세요. 재부팅만이 의미 있는 유일한 영속성 증명입니다.
 
-On the real exam as here, `man`, `--help` and `/usr/share/doc/` are your only
-resources. Consulting them is not an admission of weakness: it is the skill the
-exam measures.
+실제 시험과 마찬가지로 여기서도 `man`, `--help`, `/usr/share/doc/`만 참고할 수
+있습니다. 문서를 찾아보는 것은 실력이 부족하다는 뜻이 아니라 바로 시험이 평가하는
+역량입니다.
 
-## Afterwards
+## 실습을 마친 뒤
 
-The marking does not only give your score: it says **which task** failed and
-**what the system contained** at the moment of the check. Read it as a diagnosis.
-Failures grouped on the same domain point at a topic to go over again, and you
-know which one. Scattered failures point at something else: time management that
-was too optimistic, or changes that were never made persistent.
+채점 결과는 점수만 알려 주는 것이 아니라 **어느 과제**가 실패했는지, 그리고 검증 시점에
+**시스템에 실제로 무엇이 설정되어 있었는지**까지 알려 줍니다. 이를 진단서로 읽으세요.
+특정 영역에 실패가 몰려 있다면 다시 복습해야 할 주제가 명확히 드러난 것입니다. 반면
+실패가 여러 영역에 흩어져 있다면 너무 낙관적인 시간 관리나 영구 설정 누락이 원인일
+가능성이 높습니다.
 
-Then replay the labs of the tasks you missed, then the drills of the domain
-concerned, before coming back to this mock exam. Redoing it straight away only
-measures your memory of the wording, whereas on the day the wording will be
-different and the gestures will be the same.
+그런 다음 실패한 과제의 실습 랩과 해당 영역의 드릴을 다시 복습하고 나서 이 모의시험에
+재도전하세요. 바로 다시 풀면 문제 문구에 대한 기억력만 측정하게 됩니다. 실제 시험
+당일에는 문제 문구는 달라지지만 손에 익혀야 할 절차는 똑같습니다.

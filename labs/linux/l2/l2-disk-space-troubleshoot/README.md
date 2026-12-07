@@ -1,44 +1,32 @@
-# Lab — reclaim a full filesystem
+# 실습 — 가득 찬 파일 시스템 진단 및 공간 확보
 
-## Reminder
+## 핵심 복습
 
-[**Disk space on the companion guide**](https://www.stephane-robert.info/en/docs/linux/storage/disk-space/)
+[**디스크 공간 연계 가이드**](https://www.stephane-robert.info/en/docs/linux/storage/disk-space/) (영문)
 
-`df -h` lists filesystems and their usage; `du -h --max-depth=1 <dir>` shows how
-much each subdirectory holds, so you can walk down to the culprit. If `df` says
-full but `du` disagrees, `lsof +L1` finds a deleted-but-open file held by a
-process.
+`df -h`는 마운트된 파일 시스템 목록과 사용량을 보여 주며, `du -h --max-depth=1 <dir>`은 각 하위 디렉터리가 차지하는 용량을 표시해 원인 디렉터리까지 단계적으로 내려갈 수 있게 해 줍니다. `df`는 디스크가 가득 찼다고 표시하는데 `du`의 결과는 다르게 나온다면, `lsof +L1`을 실행해 삭제되었지만 프로세스가 아직 열어 두고 있는 파일을 찾으세요.
 
-## The course
+## 개념 및 실습 강의
 
-The examples below work on `/mnt/space-demo`, a small demonstration container
-mounted over loopback: the challenge will deal with another mount point, other
-files and other thresholds. The point is to learn the method, not to copy a
-line. Every output shown was captured on the lab VM (AlmaLinux 10).
+아래 예제들은 루프백(loopback)으로 마운트한 소형 시연용 컨테이너 `/mnt/space-demo`에서 진행합니다. 실제 챌린지에서는 다른 마운트 지점, 다른 파일, 다른 기준 임계값을 다루게 됩니다. 목표는 명령어 한 줄을 그대로 외워 복사하는 것이 아니라 진단 절차를 몸에 익히는 것입니다. 아래의 모든 출력 결과는 실습 VM(AlmaLinux 10)에서 직접 실행해 수집한 것입니다.
 
-### The demonstration setup
+### 시연 환경 구성
 
-Saturating a real filesystem is risky. So you build a disposable 64 MiB one, in
-a plain file attached to a loop device:
+실제 파일 시스템을 가득 채우는 것은 위험합니다. 따라서 일반 파일에 64 MiB 크기의 일회용 파일 시스템을 만들어 loop 장치에 연결해 사용하겠습니다.
 
 ```bash
 sudo dd if=/dev/zero of=/root/space-demo.img bs=1M count=64 status=none
-sudo losetup --find --show /root/space-demo.img    # prints the loop device assigned
+sudo losetup --find --show /root/space-demo.img    # 할당된 loop 장치 이름 출력
 sudo mkfs.ext4 -q -F -L space-demo /dev/loop1
 sudo mkdir -p /mnt/space-demo
 sudo mount /dev/loop1 /mnt/space-demo
 ```
 
-`losetup --find --show` picks the first free `/dev/loopN` and prints it: use
-**the value it gives you**, it is not necessarily `loop1`.
+`losetup --find --show`는 비어 있는 첫 번째 `/dev/loopN` 장치를 선택해 출력합니다. 반드시 `loop1`이 할당되는 것은 아니므로 **명령어가 실제로 반환한 값**을 그대로 사용하세요.
 
-> **Why ext4 and not XFS here.** On this VM, `mkfs.xfs` refuses a container of
-> that size: `Filesystem must be larger than 300MB.` XFS enforces a floor that
-> 64 MiB does not clear. The diagnostic commands that follow (`df`, `du`, `lsof`)
-> are identical whatever the filesystem; only the growing commands differ.
+> **여기서 XFS 대신 ext4를 사용하는 이유.** 이 VM에서 `mkfs.xfs`는 이 크기의 컨테이너 생성을 거부하며 `Filesystem must be larger than 300MB.` 오류를 출력합니다. XFS는 최소 용량 제한이 있어 64 MiB로는 생성할 수 없습니다. 뒤이어 살펴볼 진단 명령어(`df`, `du`, `lsof`)는 파일 시스템 종류와 관계없이 동일하며, 용량 확장 명령어만 다릅니다.
 
-Then you put something to work on: three small reports, an archive, and a large
-application log.
+이제 실습에 사용할 데이터를 채워 넣습니다. 작은 보고서 3개, 아카이브 1개, 그리고 대용량 애플리케이션 로그 1개를 생성합니다.
 
 ```bash
 sudo mkdir -p /mnt/space-demo/{rapports,exports/2026-07,archives}
@@ -50,11 +38,9 @@ sudo dd if=/dev/zero of=/mnt/space-demo/exports/2026-07/extraction.log bs=1M cou
 sudo sync
 ```
 
-### See usage with df
+### df로 사용량 확인하기
 
-`df` (*disk free*) sums up the usage of each mounted filesystem. `-h` makes the
-sizes readable, `-T` adds the type, and excluding `tmpfs` and `devtmpfs` removes
-the noise of the virtual filesystems:
+`df`(*disk free*)는 마운트된 각 파일 시스템의 사용량을 요약해 보여 줍니다. `-h`는 크기를 사람이 읽기 쉬운 단위로 표시하고, `-T`는 파일 시스템 유형을 추가하며, `tmpfs`와 `devtmpfs`를 제외하면 가상 파일 시스템의 잡음을 걷어낼 수 있습니다.
 
 ```bash
 df -hT -x tmpfs -x devtmpfs
@@ -69,25 +55,15 @@ efivarfs       efivarfs  256K   17K  235K   7% /sys/firmware/efi/efivars
 /dev/loop1     ext4       55M   42M  9.3M  82% /mnt/space-demo
 ```
 
-The **`Use%`** column spots at a glance the volume close to saturation. It is
-the first command to run when a "disk full" alert comes in. Here
-`/mnt/space-demo` is at 82 %, everything else is quiet.
+`Use%` 열을 보면 포화 상태에 가까운 볼륨을 한눈에 파악할 수 있습니다. "디스크 가득 참" 알림이 왔을 때 가장 먼저 실행해야 할 명령어입니다. 여기서는 `/mnt/space-demo`가 82%로 높고 나머지는 여유로운 상태입니다.
 
-Note already two figures that do not add up: the container is 64 MiB but `Size`
-announces 55M, and `Used` + `Avail` (42 + 9.3 = 51.3M) does not give `Size`
-back. Nothing abnormal: the difference goes into the filesystem metadata on one
-side, and into a **reserve** on the other. We come back to it below, because
-that reserve explains puzzling "No space left on device" messages.
+여기서 합이 딱 맞아떨어지지 않는 두 가지 숫자를 눈여겨보세요. 컨테이너 크기는 64 MiB인데 `Size`는 55M으로 표시되며, `Used`와 `Avail`을 더한 값(42 + 9.3 = 51.3M)도 `Size`와 일치하지 않습니다. 이상 현상이 아닙니다. 차액의 일부는 파일 시스템 메타데이터로 쓰이고, 나머지 일부는 **예약 공간**으로 확보되기 때문입니다. 이 예약 공간은 헷갈리기 쉬운 "No space left on device" 메시지의 원인이 되므로 아래에서 다시 살펴보겠습니다.
 
-### The "full" disk that still has room: inodes
+### 여유 공간이 있는데도 "가득 찬" 디스크: inode
 
-A filesystem can show free space and still refuse to write: it has exhausted its
-**inodes**, the structures that describe each file. On ext4, their number is
-**fixed at creation** and never moves. Millions of small files (application
-sessions, caches, mail) can saturate them well before the space.
+파일 시스템에 여유 공간이 남아 있는데도 쓰기를 거부하는 경우가 있습니다. 각 파일을 설명하는 자료구조인 **inode**가 모두 소진되었기 때문입니다. ext4에서는 inode 총개수가 **파일 시스템 생성 시 고정**되며 이후에 늘어나지 않습니다. 수백만 개의 작은 파일(애플리케이션 세션, 캐시, 메일 등)이 쌓이면 디스크 용량이 차기 훨씬 전에 inode가 먼저 고갈될 수 있습니다.
 
-Let us build the case, with a second container deliberately poor in inodes
-(`-N 512`):
+inode 수를 의도적으로 적게 설정한(`-N 512`) 두 번째 컨테이너를 만들어 이 상황을 직접 재현해 보겠습니다.
 
 ```bash
 sudo dd if=/dev/zero of=/root/space-demo-inodes.img bs=1M count=64 status=none
@@ -103,7 +79,7 @@ Filesystem     Inodes IUsed IFree IUse% Mounted on
 /dev/loop2        512    11   501    3% /mnt/space-demo-inodes
 ```
 
-Then you create tiny files, one byte each, until it refuses:
+이제 쓰기가 거부될 때까지 1바이트짜리 아주 작은 파일들을 계속 생성합니다.
 
 ```bash
 sudo sh -c 'mkdir -p /mnt/space-demo-inodes/sessions
@@ -114,7 +90,7 @@ sudo sh -c 'mkdir -p /mnt/space-demo-inodes/sessions
 sh: line 1: /mnt/space-demo-inodes/sessions/sess-501: No space left on device
 ```
 
-The message blames a lack of space. `df -h` contradicts it:
+오류 메시지는 디스크 공간 부족을 원인으로 지목하지만, `df -h`를 확인해 보면 결과가 정반대입니다.
 
 ```bash
 df -h /mnt/space-demo-inodes
@@ -129,16 +105,13 @@ Filesystem     Inodes IUsed IFree IUse% Mounted on
 /dev/loop2        512   512     0  100% /mnt/space-demo-inodes
 ```
 
-**1 % of space used, 100 % of inodes.** That is the reflex to acquire: faced
-with a "No space left on device" that `df -h` does not confirm, run `df -i`. The
-output is no longer ambiguous, and the cure is to delete the small files
-involved, or to recreate the filesystem with more inodes.
+**디스크 공간 사용률은 1%, inode 사용률은 100%입니다.** 반드시 몸에 익혀 두어야 할 대응 습관이 바로 여기에 있습니다. "No space left on device" 오류가 발생했는데 `df -h`에서는 여유 공간이 보인다면 즉시 `df -i`를 실행하세요. 그러면 원인이 명확히 드러나며, 문제가 된 작은 파일들을 삭제하거나 더 많은 inode를 할당해 파일 시스템을 다시 생성하여 해결할 수 있습니다.
 
-Two useful clarifications, verified on this VM:
+이 VM에서 직접 확인해 둘 만한 두 가지 참고 사항이 있습니다.
 
 ```bash
-df -i /            # root on XFS
-df -i /boot/efi    # EFI partition on vfat
+df -i /            # XFS 기반 루트 파일 시스템
+df -i /boot/efi    # vfat 기반 EFI 파티션
 ```
 
 ```text
@@ -149,15 +122,11 @@ Filesystem     Inodes IUsed IFree IUse% Mounted on
 /dev/vda2           0     0     0     - /boot/efi
 ```
 
-The root is on **XFS**, which allocates its inodes dynamically: a shortage there
-is far less likely than on ext4. And `vfat` has no notion of inode at all, hence
-the zeros and the dash in `IUse%`: on that kind of filesystem, `df -i` will tell
-you nothing.
+루트 파일 시스템은 **XFS**를 사용하며, XFS는 inode를 동적으로 할당하므로 ext4에 비해 inode 고갈이 발생할 가능성이 훨씬 낮습니다. 한편 `vfat`에는 inode 개념 자체가 없기 때문에 모든 수치가 0으로 나오고 `IUse%`에 대시(`-`)가 표시됩니다. 이런 파일 시스템에서는 `df -i`로 얻을 수 있는 정보가 없습니다.
 
-### Locate what takes up the space with du
+### du로 공간을 차지하는 위치 찾기
 
-`df` says **how much**, `du` (*disk usage*) says **where**. The form to remember
-lists a single level and sorts from smallest to largest:
+`df`가 **얼마나** 쓰였는지 알려 준다면, `du`(*disk usage*)는 **어디서** 쓰였는지 알려 줍니다. 기억해 두어야 할 기본 형태는 1단계 깊이만 나열하고 작은 크기부터 큰 크기 순으로 정렬하는 방식입니다.
 
 ```bash
 sudo du -h --max-depth=1 /usr | sort -h
@@ -177,9 +146,7 @@ sudo du -h --max-depth=1 /usr | sort -h
 769M	/usr
 ```
 
-`sort -h` (*human-numeric*) understands the `K`, `M` and `G` suffixes and puts
-the largest at the bottom, so just above your prompt. The last line is the total
-of the directory queried. For that total alone, `du -sh` is enough:
+`sort -h`(*human-numeric*)는 `K`, `M`, `G` 접미사를 이해해 가장 큰 항목을 맨 아래, 즉 프롬프트 바로 위에 배치합니다. 마지막 줄은 조회한 디렉터리의 전체 합계입니다. 이 합계만 단독으로 보고 싶다면 `du -sh`만으로 충분합니다.
 
 ```bash
 sudo du -sh /usr/share
@@ -189,9 +156,7 @@ sudo du -sh /usr/share
 171M	/usr/share
 ```
 
-The `sudo` is not decorative. Without it, `du` runs into the directories it
-cannot read and **underestimates the total**, reporting the refusals of course,
-but on the error output that most people redirect to `/dev/null`:
+여기서 `sudo`는 형식적으로 붙인 것이 아닙니다. `sudo` 없이 실행하면 `du`가 읽을 수 없는 디렉터리를 만났을 때 해당 경로를 건너뛰어 **전체 합계를 실제보다 적게 계산**합니다. 물론 권한 거부 메시지를 출력하기는 하지만, 대부분 표준 오류를 `/dev/null`로 리다이렉션해 버리기 때문에 이를 놓치기 쉽습니다.
 
 ```bash
 du -sh /var 2>/dev/null       # 50M
@@ -199,10 +164,9 @@ sudo du -sh /var              # 71M
 du -sh /var 2>&1 | grep -c 'Permission denied'   # 31
 ```
 
-Twenty-one megabytes were missing, spread across 31 unreadable directories. A
-diagnosis run without privileges can therefore clear the real culprit.
+읽기 권한이 없는 31개 디렉터리에 흩어져 있던 21 MB가 통째로 누락되었습니다. 즉, 관리자 권한 없이 진단하면 진짜 원인 디렉터리를 무고한 것으로 오판할 수 있습니다.
 
-Let us apply the method to the saturated container. First level:
+이제 가득 찬 시연용 컨테이너에 이 방법을 적용해 보겠습니다. 먼저 최상위 1단계입니다.
 
 ```bash
 sudo du -h --max-depth=1 /mnt/space-demo | sort -h
@@ -216,7 +180,7 @@ sudo du -h --max-depth=1 /mnt/space-demo | sort -h
 42M	/mnt/space-demo
 ```
 
-`exports` weighs 31M out of the 42M total. You go down into it:
+전체 42M 중 `exports`가 31M을 차지하고 있습니다. 이제 그 안으로 내려갑니다.
 
 ```bash
 sudo du -h --max-depth=1 /mnt/space-demo/exports | sort -h
@@ -231,22 +195,15 @@ total 31M
 -rw-r--r--. 1 root root 31M Jul 22 13:03 extraction.log
 ```
 
-Two `du` and one `ls` were enough. That is the whole method: **you do not
-rummage, you descend**, following at each level the heaviest line.
+`du` 두 번과 `ls` 한 번만으로 충분했습니다. 핵심 방법은 간단합니다. **무작정 뒤지지 말고, 매 단계마다 용량이 가장 큰 줄을 따라 아래로 내려가세요.**
 
-> **`ncdu` does the same thing interactively.** The companion guide recommends it
-> to go faster: sorted sizes, arrow-key navigation, deletion with the `d` key. It
-> is **not installed** on this VM (`command -v ncdu` prints nothing and exits
-> with code 1); install it with `sudo dnf install ncdu` on AlmaLinux,
-> `sudo apt install ncdu` on Debian and Ubuntu.
+> **`ncdu`로 같은 작업을 대화형으로 수행할 수 있습니다.** 연계 가이드에서는 더 빠른 진단을 위해 `ncdu` 사용을 권장합니다. 용량순 정렬, 방향키 탐색, `d` 키를 이용한 삭제 기능을 제공합니다. 단, 이 VM에는 **설치되어 있지 않습니다**(`command -v ncdu`가 아무것도 출력하지 않고 종료 코드 1로 끝남). AlmaLinux에서는 `sudo dnf install ncdu`, Debian과 Ubuntu에서는 `sudo apt install ncdu`로 설치하세요.
 
-### The trap of the deleted-but-still-open file
+### 삭제되었지만 아직 열려 있는 파일의 함정
 
-This is the symptom that throws people off, and the one exams like: you delete
-the big file found by `du`, and `df` does not budge an inch.
+운영 현장에서 가장 당황스럽고 시험에서도 자주 출제되는 증상입니다. `du`로 찾아낸 대용량 파일을 삭제했는데도 `df`의 사용량이 전혀 줄어들지 않는 경우입니다.
 
-Let us set a process writing into that log. The `exec >>` opens the file **only
-once**, at startup, and keeps the descriptor:
+이 로그 파일에 계속 기록하는 프로세스를 하나 띄워 보겠습니다. `exec >>`는 스크립트 시작 시 파일을 **딱 한 번만 열고** 그 파일 디스크립터를 계속 유지합니다.
 
 ```bash
 sudo tee /root/space-demo-writer.sh >/dev/null <<'EOF'
@@ -258,7 +215,7 @@ sudo chmod +x /root/space-demo-writer.sh
 sudo setsid /root/space-demo-writer.sh </dev/null >/dev/null 2>&1 &
 ```
 
-You delete the culprit, then you look:
+이제 원인 파일을 삭제한 뒤 용량을 확인합니다.
 
 ```bash
 sudo rm -f /mnt/space-demo/exports/2026-07/extraction.log
@@ -274,15 +231,9 @@ Filesystem      Size  Used Avail Use% Mounted on
 12M	/mnt/space-demo
 ```
 
-**`df` says 42M, `du` says 12M.** Thirty megabytes vanished on the `du` side
-without coming back on the `df` side. The reason fits in one sentence: `rm` does
-not delete a file, it deletes a **name**. The blocks are only returned when
-nobody holds the inode any more, and our process still holds it through its open
-descriptor. The file has no name left, so `du`, which walks the tree, no longer
-sees it; the filesystem still counts it.
+**`df`는 42M을, `du`는 12M을 표시합니다.** `du`에서는 30 MB가 사라졌는데 `df`에서는 공간이 전혀 돌아오지 않았습니다. 이유는 한 문장으로 요약됩니다. `rm`은 파일 자체를 지우는 것이 아니라 **이름**을 지웁니다. 실제 데이터 블록은 그 inode를 붙잡고 있는 프로세스가 하나도 남지 않을 때 비로소 반환되는데, 앞서 띄운 프로세스가 열린 파일 디스크립터를 통해 해당 inode를 여전히 붙잡고 있기 때문입니다. 파일에 이름이 사라졌으므로 디렉터리 트리를 순회하는 `du`에는 더 이상 보이지 않지만, 파일 시스템은 그 블록을 여전히 사용 중으로 집계합니다.
 
-`lsof +L1` lists exactly those files, the ones whose link count has dropped
-below 1:
+`lsof +L1`은 바로 이런 파일, 즉 링크 수가 1 미만으로 떨어진 열린 파일 목록을 출력합니다.
 
 ```bash
 sudo lsof +L1
@@ -294,25 +245,14 @@ space-dem 39645 root    1w   REG    7,1 31457314     0   14 /mnt/space-demo/expo
 sleep     39783 root    1w   REG    7,1 31457314     0   14 /mnt/space-demo/exports/2026-07/extraction.log (deleted)
 ```
 
-Four columns carry all the information: `PID` names the process to deal with,
-`SIZE/OFF` quantifies the space held (31,457,314 bytes, the missing 30 MiB),
-`NLINK` is `0` because no name points to the inode any more, and the `(deleted)`
-suffix confirms it.
+네 개의 열에 필요한 정보가 모두 담겨 있습니다. `PID`는 조치해야 할 프로세스 번호를, `SIZE/OFF`는 붙잡혀 있는 용량(31,457,314바이트, 즉 사라진 30 MiB)을 알려 줍니다. `NLINK`가 `0`인 것은 더 이상 어떤 파일 이름도 이 inode를 가리키지 않는다는 뜻이며, `(deleted)` 접미사가 이를 한 번 더 확인해 줍니다.
 
-Two details this output reveals and that you must have seen once:
+이 출력에서 반드시 한 번은 짚고 넘어가야 할 두 가지 세부 사항이 있습니다.
 
-- **The descriptor is inherited.** The loop's `sleep` shows up too, with the same
-  inode number: a child receives a copy of its parent's descriptors. Killing the
-  parent alone therefore does not always free the space right away.
-- **Passing a mount point as an argument does not filter.** On this VM,
-  `sudo lsof +L1 /mnt/space-demo` returns exactly the same list as
-  `sudo lsof +L1`, entries from other filesystems included. To target, filter the
-  output: `sudo lsof +L1 | grep /mnt/space-demo`.
+- **파일 디스크립터는 자식 프로세스로 상속됩니다.** 반복문 안의 `sleep` 프로세스도 같은 inode 번호를 물고 있는 것을 볼 수 있습니다. 자식 프로세스는 부모의 파일 디스크립터 사본을 물려받기 때문입니다. 따라서 부모 프로세스만 종료한다고 해서 공간이 항상 즉시 반환되지는 않습니다.
+- **마운트 지점을 인자로 넘겨도 필터링되지 않습니다.** 이 VM에서 `sudo lsof +L1 /mnt/space-demo`를 실행하면 다른 파일 시스템의 항목까지 포함해 `sudo lsof +L1`과 완전히 똑같은 목록이 반환됩니다. 특정 경로만 추려 보려면 `sudo lsof +L1 | grep /mnt/space-demo`처럼 출력을 파이프로 필터링하세요.
 
-The reference solution is to **restart the writing service cleanly**
-(`sudo systemctl restart <service>`): it closes its old descriptor and reopens
-one on a fresh file. Failing a service, you stop the process, aiming at the
-`PID` read in `lsof`:
+가장 정석적인 해결책은 **파일에 기록 중인 서비스를 정상적으로 재시작하는 것**(`sudo systemctl restart <service>`)입니다. 서비스가 재시작되면 기존 디스크립터를 닫고 새 파일에 대한 디스크립터를 다시 엽니다. 서비스 형태가 아닌 프로세스라면 `lsof`에서 확인한 `PID`를 지정해 프로세스를 종료합니다.
 
 ```bash
 sudo kill 39645
@@ -328,20 +268,13 @@ Filesystem      Size  Used Avail Use% Mounted on
 12M	/mnt/space-demo
 ```
 
-The space is returned and the two commands reconcile: 12M on both sides, 82 %
-back down to 22 %.
+공간이 반환되면서 두 명령어의 수치가 다시 일치합니다. 양쪽 모두 12M이며 사용률도 82%에서 22%로 떨어졌습니다.
 
-> **Kill by PID, not by pattern.** `pkill -f space-demo-writer` looks more
-> convenient, but the pattern is compared to the **full** command line of every
-> process. On this VM, it cut the SSH session it was launched from, because that
-> command line also contained the pattern. The `PID` shown by `lsof` does not
-> carry that risk.
+> **패턴이 아니라 PID로 종료하세요.** `pkill -f space-demo-writer`가 더 편해 보일 수 있지만, `-f` 옵션은 모든 프로세스의 **전체 명령줄**을 대상으로 패턴을 대조합니다. 이 VM에서도 해당 패턴이 포함된 명령줄을 실행하던 SSH 세션 자체가 끊어지는 일이 발생했습니다. `lsof`가 보여 주는 `PID`를 직접 지정하면 이런 위험이 없습니다.
 
-#### Free the space without cutting the service
+#### 서비스를 중단하지 않고 공간 확보하기
 
-When restarting the service costs too much, there is a way out: empty the file
-**through its descriptor**, via `/proc/<PID>/fd/<FD>`. The `FD` column of `lsof`
-gives the number, here `1w`, so descriptor 1:
+서비스를 재시작하는 비용이 너무 클 때 쓸 수 있는 우회 방법도 있습니다. `/proc/<PID>/fd/<FD>` 경로를 통해 **열린 파일 디스크립터의 내용을 직접 비우는 것**입니다. `lsof`의 `FD` 열에서 번호를 확인할 수 있으며, 여기서는 `1w`이므로 디스크립터 번호는 1입니다.
 
 ```bash
 sudo sh -c ': > /proc/39645/fd/1'
@@ -361,15 +294,11 @@ space-dem 39645 root    1w   REG    7,1        0     0   14 /mnt/space-demo/expo
 sleep     39961 root    1w   REG    7,1        0     0   14 /mnt/space-demo/exports/2026-07/extraction.log (deleted)
 ```
 
-The space is freed, the process is **still running**, and `lsof` keeps listing
-the deleted file but with `SIZE/OFF` at `0`: it no longer holds anything. This
-manoeuvre buys time on a server under alert, but it does not exempt you from
-dealing with the cause (missing log rotation, service to restart).
+디스크 공간은 확보되었고 프로세스는 **계속 실행 중**입니다. `lsof`에는 삭제된 파일이 여전히 표시되지만 `SIZE/OFF`가 `0`으로 바뀌어 더 이상 용량을 점유하지 않습니다. 이 방법은 긴급 알림이 울린 서버에서 대응 시간을 벌 때 유용하지만, 근본 원인(로그 로테이션 누락, 서비스 재시작 필요 등)을 해결하는 작업을 대신하지는 않습니다.
 
-### The ext4 reserve: full for the user, not for root
+### ext4 예약 공간: 일반 사용자에게는 가득 차도 root에게는 여유가 남는 이유
 
-Let us go back to the first container, down to 22 %, and let an ordinary user
-fill it:
+사용률이 22%로 내려온 첫 번째 컨테이너로 돌아가 보겠습니다. 이번에는 일반 사용자가 이 볼륨을 끝까지 채우도록 해 봅니다.
 
 ```bash
 sudo mkdir -p /mnt/space-demo/bac-a-sable
@@ -386,7 +315,7 @@ Filesystem      Size  Used Avail Use% Mounted on
 /dev/loop1       55M   51M  3.0K 100% /mnt/space-demo
 ```
 
-`Use%` is at 100 %, `Avail` at 3 KB. And yet root still writes:
+`Use%`는 100%, `Avail`은 3 KB입니다. 그런데도 root는 여전히 쓰기에 성공합니다.
 
 ```bash
 sudo dd if=/dev/zero of=/mnt/space-demo/bac-a-sable/space-demo-root.bin bs=1M count=3 status=none
@@ -398,7 +327,7 @@ Filesystem      Size  Used Avail Use% Mounted on
 /dev/loop1       55M   54M     0 100% /mnt/space-demo
 ```
 
-Three more megabytes went through. `tune2fs` explains why:
+3 MB가 추가로 기록되었습니다. `tune2fs`를 실행하면 그 이유를 확인할 수 있습니다.
 
 ```bash
 sudo tune2fs -l /dev/loop1 | grep -Ei '^Block count|^Reserved block count|^Block size|^Reserved blocks uid'
@@ -411,25 +340,18 @@ Block size:               1024
 Reserved blocks uid:      0 (user root)
 ```
 
-3,276 blocks of 1 KB, about 3.2 MiB (5 % of the filesystem), are **reserved for
-root**. The goal is to keep a saturated system manageable: system services and
-logs still have somewhere to write when applications no longer do. Consequence
-worth knowing: on an ext4 filesystem shown at 100 %, a `sudo` will sometimes
-succeed where the application fails. That is not space recovered, it is the
-reserve being eaten into.
+1 KB 블록 3,276개, 즉 약 3.2 MiB(파일 시스템 전체의 5%)가 **root 전용으로 예약**되어 있습니다. 디스크가 포화 상태에 빠져도 시스템 서비스와 로그가 계속 기록할 수 있도록 해 관리 불능 상태를 막으려는 설계입니다. 실무에서 꼭 기억해 두어야 할 점은, 100%로 표시된 ext4 파일 시스템에서 애플리케이션은 쓰기에 실패하는데 `sudo`로 실행한 명령은 성공하는 일이 생길 수 있다는 것입니다. 공간이 확보된 것이 아니라 예약 공간을 갉아먹고 있는 상태입니다.
 
-### When cleaning up is not enough any more: growing
+### 정리만으로 부족할 때: 용량 확장
 
-Sometimes there is nothing left to delete. You then have to widen the volume,
-and the procedure depends on the layer underneath. On our ext4 loopback
-container, growing is done **live**, with the filesystem mounted:
+더 이상 지울 파일이 없는 경우도 있습니다. 이때는 볼륨 자체를 확장해야 하며, 구체적인 절차는 아래쪽 스토리지 계층에 따라 달라집니다. 시연용 ext4 루프백 컨테이너에서는 파일 시스템이 마운트된 채로 **온라인** 확장을 수행할 수 있습니다.
 
 ```bash
 sudo rm -f /mnt/space-demo/bac-a-sable/space-demo-root.bin
 df -h /mnt/space-demo
-sudo truncate -s 128M /root/space-demo.img   # grow the container
-sudo losetup -c /dev/loop1                   # the loop device re-reads its capacity
-sudo resize2fs /dev/loop1                    # the filesystem takes the space
+sudo truncate -s 128M /root/space-demo.img   # 컨테이너 이미지 크기 확장
+sudo losetup -c /dev/loop1                   # loop 장치가 변경된 용량을 다시 읽도록 갱신
+sudo resize2fs /dev/loop1                    # 파일 시스템이 늘어난 공간을 인식하도록 확장
 df -h /mnt/space-demo
 ```
 
@@ -446,24 +368,19 @@ Filesystem      Size  Used Avail Use% Mounted on
 /dev/loop1      115M   51M   58M  47% /mnt/space-demo
 ```
 
-The order must not be neglected: **the container first, the filesystem next**.
-`resize2fs` without a size argument takes all the available space. Depending on
-the layer, the move changes:
+작업 순서를 절대 바꾸면 안 됩니다. **먼저 그릇(컨테이너)을 키우고, 그다음 파일 시스템을 확장하세요.** `resize2fs`에 크기 인자를 주지 않으면 가용 공간을 전부 사용하도록 자동으로 확장합니다. 하위 계층별 확장 방법은 다음과 같습니다.
 
-| Layer | Command to grow |
+| 계층 | 확장 명령어 |
 |---|---|
-| LVM logical volume | `sudo lvextend -r -L +<size> <vg>/<lv>` (`-r` chains the filesystem resize) |
-| ext4 partition | grow the partition, then `sudo resize2fs <partition>` |
-| XFS partition | grow the partition, then `sudo xfs_growfs <mount-point>` |
+| LVM 논리 볼륨(LV) | `sudo lvextend -r -L +<size> <vg>/<lv>` (`-r` 옵션이 파일 시스템 확장을 함께 수행) |
+| ext4 파티션 | 파티션을 먼저 확장한 뒤 `sudo resize2fs <partition>` 실행 |
+| XFS 파티션 | 파티션을 먼저 확장한 뒤 `sudo xfs_growfs <mount-point>` 실행 |
 
-One rule to remember from that table: **XFS never shrinks**, it only knows how
-to grow. And to cap consumption upstream rather than run after it, disk quotas
-are what you need to put in place.
+이 표와 함께 반드시 기억해야 할 규칙이 하나 있습니다. **XFS는 절대 축소할 수 없으며** 확장만 가능합니다. 또한 디스크가 찬 뒤에 뒤늦게 쫓아가며 정리하는 대신 사전에 사용량을 제한하려면 디스크 쿼터(disk quota)를 설정해야 합니다.
 
-### The systemd journals
+### systemd 저널
 
-They grow over time and are a frequent culprit of a `/var` swelling for no
-apparent reason. Their size is read directly:
+systemd 저널은 시간이 지남에 따라 점점 커지며, 뚜렷한 이유 없이 `/var` 용량이 불어나는 흔한 원인입니다. 현재 저널이 차지하는 크기는 바로 확인할 수 있습니다.
 
 ```bash
 journalctl --disk-usage
@@ -473,33 +390,30 @@ journalctl --disk-usage
 Archived and active journals take up 12.7M in the file system.
 ```
 
-Two commands shrink them without breaking anything: `sudo journalctl
---vacuum-size=200M` keeps at most 200 MB, `sudo journalctl --vacuum-time=2weeks`
-keeps at most two weeks.
+두 가지 명령어로 시스템에 영향을 주지 않고 저널 크기를 안전하게 줄일 수 있습니다. `sudo journalctl --vacuum-size=200M`은 최대 200 MB까지만 보관하고, `sudo journalctl --vacuum-time=2weeks`는 최근 2주 치 로그만 남깁니다.
 
-### Troubleshooting
+### 문제 해결 (트러블슈팅)
 
-| Symptom | Likely cause |
+| 증상 | 추정 원인 |
 |---|---|
-| "No space left on device" while `df -h` shows room | inodes exhausted: check with `df -i` |
-| `df` stays full after an `rm`, but `du` did go down | deleted file still open: `sudo lsof +L1`, then restart the service or kill the PID |
-| `df` stays full even after killing the process | a child inherited the descriptor; read `lsof +L1` again and deal with the remaining PIDs |
-| `du` returns a total smaller than reality | run without `sudo`: unreadable directories are ignored |
-| The application writes "disk full" but `sudo` still writes | ext4 root reserve (5 % by default), visible with `sudo tune2fs -l` |
-| `mkfs.xfs` refuses: `Filesystem must be larger than 300MB` | container too small for XFS; use ext4 or grow it |
-| `resize2fs` does not see the new size | the loop device did not re-read its capacity: `sudo losetup -c /dev/loopN` |
-| `/var` grows with no obvious file | systemd journals: `journalctl --disk-usage`, then `--vacuum-size` |
-| An SSH session is cut during the cleanup | a `pkill -f` matched its own command line; kill by PID |
+| `df -h`에는 여유 공간이 보이는데 "No space left on device" 발생 | inode 고갈: `df -i`로 확인 |
+| `rm` 실행 후 `du` 사용량은 줄었지만 `df`는 여전히 가득 참 | 삭제된 파일이 아직 열려 있음: `sudo lsof +L1`로 확인 후 서비스 재시작 또는 PID 종료 |
+| 프로세스를 종료했는데도 `df`가 여전히 가득 참 | 자식 프로세스가 디스크립터를 상속함: `lsof +L1`을 다시 확인해 남은 PID 조치 |
+| `du`가 실제보다 작은 합계를 반환함 | `sudo` 없이 실행하여 읽기 권한이 없는 디렉터리가 누락됨 |
+| 애플리케이션에는 "디스크 가득 참"이 뜨지만 `sudo`로는 쓰기 가능 | ext4 root 예약 공간(기본 5%): `sudo tune2fs -l`로 확인 가능 |
+| `mkfs.xfs`가 `Filesystem must be larger than 300MB` 오류로 거부함 | XFS 최소 요구 크기보다 컨테이너가 작음: ext4 사용 또는 용량 확장 |
+| `resize2fs`가 늘어난 크기를 인식하지 못함 | loop 장치가 변경된 용량을 다시 읽지 않음: `sudo losetup -c /dev/loopN` 실행 |
+| 눈에 띄는 큰 파일이 없는데 `/var` 용량이 계속 증가함 | systemd 저널 누적: `journalctl --disk-usage` 확인 후 `--vacuum-size` 실행 |
+| 정리 작업 도중 SSH 세션이 끊어짐 | `pkill -f`가 자기 자신의 명령줄까지 일치시켜 종료함: 반드시 PID로 종료 |
 
-To tear everything down and start over:
+모든 시연 구성을 원복하고 처음부터 다시 시작하려면 다음 명령어를 실행하세요.
 
 ```bash
-sudo kill <PID-of-the-writer>             # read again in lsof +L1 if needed
+sudo kill <PID-of-the-writer>             # 필요하면 lsof +L1에서 다시 확인
 sudo umount /mnt/space-demo /mnt/space-demo-inodes
 sudo losetup -d /dev/loop1 /dev/loop2
 sudo rm -f /root/space-demo.img /root/space-demo-inodes.img /root/space-demo-writer.sh
 sudo rmdir /mnt/space-demo /mnt/space-demo-inodes
 ```
 
-Check that nothing is left behind: `losetup -a` must no longer mention your
-images, and `df -h` must no longer list your mount points.
+아무것도 남아 있지 않은지 확인하세요. `losetup -a` 출력에 시연용 이미지 파일이 더 이상 보이지 않아야 하며, `df -h`에도 마운트 지점이 표시되지 않아야 합니다.

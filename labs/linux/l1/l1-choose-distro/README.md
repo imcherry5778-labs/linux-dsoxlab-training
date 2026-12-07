@@ -1,58 +1,51 @@
-# Lab — choosing your server distribution
+# 실습 — 서버 배포판 선택하기
 
-## Reminder
+## 핵심 복습
 
-[**Choosing a Linux server distribution**](https://www.stephane-robert.info/en/docs/linux/fundamentals/discover-linux/server-distributions/)
+[**Linux 서버 배포판 선택하기**](https://www.stephane-robert.info/en/docs/linux/fundamentals/discover-linux/server-distributions/) (영문)
 
-In a server context, two families dominate: the **Debian** family (Debian,
-Ubuntu Server) and the **Red Hat** family (RHEL, Rocky Linux, AlmaLinux). The
-guide compares them to cars: the engine, the Linux kernel, is the same; the
-dashboard, the administration tools and the location of certain files change
-depending on the manufacturer.
+서버 환경에서는 두 계열이 주류를 이룹니다. **Debian** 계열(Debian, Ubuntu Server)과
+**Red Hat** 계열(RHEL, Rocky Linux, AlmaLinux)입니다. 연계 가이드는 이를 자동차에
+비유합니다. 엔진에 해당하는 Linux 커널은 같지만, 제조사에 따라 계기판, 관리 도구, 일부
+설정 파일의 위치가 달라집니다.
 
-What "kernel", "distribution" and "family" mean precisely is covered in
-`l1-discover-linux-map`: none of that is repeated here. This lab starts from
-the following question, the one that really comes up the day you build a
-server: **on what criteria do you decide, and what do you sign up to by
-deciding?**
+"커널", "배포판", "계열"의 정확한 의미는 `l1-discover-linux-map`에서 다루므로 여기서는
+반복하지 않습니다. 이 실습은 실제로 서버를 구축하는 날 마주하게 되는 다음 질문에서
+출발합니다. **어떤 기준으로 결정하며, 그 선택으로 무엇을 약속받게 되는가?**
 
-## The course
+## 개념 및 실습 강의
 
-The measurements reproduced below deliberately deal with something other than
-the challenge: they query **package repositories** and the **security state** of
-a workstation, never the identity of the system. They come from an
-**Ubuntu 24.04.2 LTS** workstation (kernel `6.8.0-134-generic`), and **the
-machine on which you play this lab may not be from the same family**. None of
-them requires `sudo`, none installs or modifies anything: run them on your own
-machine and compare.
+아래에 수록된 측정 결과는 의도적으로 과제와는 다른 대상을 다룹니다. 시스템의 정체가
+아니라 워크스테이션의 **패키지 리포지토리**와 **보안 상태**를 조회합니다. 이 측정치는
+**Ubuntu 24.04.2 LTS** 워크스테이션(커널 `6.8.0-134-generic`)에서 수집한 것이며, **이
+실습을 진행하는 머신은 다른 계열일 수 있습니다**. 어떤 명령도 `sudo`를 요구하지 않고
+아무것도 설치하거나 변경하지 않으므로, 직접 사용 중인 머신에서 실행해 비교해 보세요.
 
-Everything that cannot be measured from a workstation (life cycles, prices,
-governance) comes from two pages of the guide, cited each time: the reference
-page linked above and the comparison
-[Debian vs Ubuntu vs AlmaLinux](https://www.stephane-robert.info/docs/admin-serveurs/linux/distributions/comparatif/) (in French).
+워크스테이션에서 직접 측정할 수 없는 항목(수명 주기, 가격, 거버넌스)은 본문 곳곳에서
+인용하는 연계 가이드의 두 페이지에서 가져왔습니다. 상단에 연결된 기준 페이지와
+[Debian vs Ubuntu vs AlmaLinux](https://www.stephane-robert.info/docs/admin-serveurs/linux/distributions/comparatif/) (프랑스어) 비교 문서입니다.
 
-### The criterion that really decides: the duration, and above all the scope
+### 정말로 결정적인 기준: 지원 기간, 그리고 무엇보다 지원 범위
 
-Choosing a distribution is not choosing a logo, it is **signing a support
-contract**. That contract has two terms, and almost every comparison only
-mentions one.
+배포판을 고르는 일은 로고를 고르는 것이 아니라 **지원 계약을 체결하는 일**입니다. 이
+계약에는 두 가지 조건이 있는데, 대부분의 비교 글은 그중 하나만 언급합니다.
 
-The first term, the one everyone publishes, is the **duration**. Here is what
-the projects announce, as the guide's comparison records it:
+첫 번째 조건이자 모두가 앞다투어 발표하는 항목은 **지원 기간**입니다. 연계 가이드의
+비교표에 정리된 각 프로젝트의 공식 발표는 다음과 같습니다.
 
-| Distribution | Free support | Detail of the cycle |
+| 배포판 | 무료 지원 | 수명 주기 상세 |
 |---|---|---|
-| Debian 13 | 5 years | 3 years of full support (until 9 August 2028), then 2 years of LTS (until 30 June 2030) |
-| Ubuntu 26.04 LTS | 5 years | standard maintenance of `main` until 2031 |
-| AlmaLinux 10 | 10 years | active support until 31 May 2030, security fixes until 31 May 2035 |
+| Debian 13 | 5년 | 3년 전체 지원(2028년 8월 9일까지), 이후 2년 LTS(2030년 6월 30일까지) |
+| Ubuntu 26.04 LTS | 5년 | 2031년까지 `main` 표준 유지보수 |
+| AlmaLinux 10 | 10년 | 2030년 5월 31일까지 활성 지원, 2035년 5월 31일까지 보안 패치 |
 
-The second term, the one nobody publishes, is the **scope**: the list of
-packages the vendor really commits to fixing. And that is the one that decides,
-because a number of years without a scope means nothing.
+두 번째 조건이자 아무도 앞세워 홍보하지 않는 항목은 **지원 범위**입니다. 즉, 벤더가
+실제로 보안 수정을 약속하는 패키지 목록입니다. 범위가 빠진 지원 연수는 아무 의미가
+없으므로, 결국 선택을 가르는 것은 바로 이 조건입니다.
 
-That scope can be measured, without special privileges. On a machine from the
-Debian family, `apt-cache policy` tells you from **which repository** each
-version of a package comes:
+이 범위는 특별한 권한 없이도 직접 측정할 수 있습니다. Debian 계열 머신에서는
+`apt-cache policy`로 각 패키지 버전이 **어느 리포지토리**에서 제공되는지 확인할 수
+있습니다.
 
 ```bash
 apt-cache policy nginx fail2ban
@@ -72,68 +65,62 @@ fail2ban:
 [...]
 ```
 
-Two packages, two contracts. `nginx` comes from **`main`** and its latest
-version is served by **`noble-security`**, the proof that a fix is published
-there for it. `fail2ban` comes from **`universe`**: the guide recalls that
-Canonical's free commitment covers `main` only, `universe` being covered "best
-effort", with no commitment, and **from day one**. A server exposed on the
-Internet that relies on `fail2ban` therefore relies on a package outside the
-contract.
+두 패키지, 두 개의 서로 다른 계약입니다. `nginx`는 **`main` 리포지토리**에서 제공되며
+최신 버전이 **`noble-security` 채널**을 통해 배포됩니다. 보안 패치가 공식 게시된다는
+증거입니다. 반면 `fail2ban`은 **`universe` 리포지토리** 소속입니다. 연계 가이드가
+짚어 주듯 Canonical의 무료 지원 약정은 `main`에만 적용되며, `universe`는 **첫날부터**
+약정 없이 "최선의 노력(best effort)" 수준으로만 다뤄집니다. 따라서 인터넷에 노출된
+서버가 `fail2ban`에 의존하고 있다면 계약 범위 밖의 패키지에 의존하는 셈입니다.
 
-> **A nuance observed on the machine, and absent from the guide.** On that same
-> workstation, `apt-cache policy docker.io` shows a version served by
-> `security.ubuntu.com noble-security/universe`: a package from `universe`
-> **can** therefore receive an update through the security channel. There is
-> simply **no guarantee** that it will receive one, and `fail2ban` as well as
-> `certbot`, measured in the same second on the same machine, have none. "No
-> commitment" does not mean "never fixed", it means "nothing to hold the vendor
-> to the day it is not".
+> **가이드에는 없지만 실제 머신에서 관찰되는 미묘한 차이.** 같은 워크스테이션에서
+> `apt-cache policy docker.io`를 실행하면 `security.ubuntu.com noble-security/universe`에서
+> 제공되는 버전이 나타납니다. 즉 `universe` 소속 패키지도 보안 채널을 통해 업데이트를
+> **받을 수는 있습니다**. 다만 업데이트를 받는다는 **보장이 없을 뿐**이며, 같은 순간
+> 같은 머신에서 확인한 `fail2ban`과 `certbot`에는 보안 채널 버전이 전혀 없었습니다.
+> "약정 없음"은 "절대 수정되지 않는다"는 뜻이 아니라, "수정되지 않았을 때 벤더에 책임을
+> 물을 근거가 없다"는 뜻입니다.
 
-Remember the method more than the result: before choosing, list the five or six
-packages that really carry your service, and **ask the machine where they come
-from**. That is the only honest way to compare two distributions.
+결과 자체보다 방법을 기억하세요. 배포판을 선택하기 전에 실제 서비스를 지탱하는 핵심
+패키지 대여섯 개를 추려 **어느 리포지토리에서 나오는지 머신에 직접 물어보세요**. 두
+배포판을 정직하게 비교하는 유일한 방법입니다.
 
-### Who publishes the fixes, and who sells the support
+### 보안 패치를 누가 제공하고, 기술 지원은 누가 판매하는가
 
-The announced duration often hides a change of hands, and the guide documents
-it for the three distributions.
+발표된 지원 기간 뒤에는 종종 담당 주체가 바뀌는 구조가 숨어 있으며, 연계 가이드는 세
+배포판 모두에 대해 이를 설명합니다.
 
-At **Debian**, years 4 and 5 are not carried by the Debian security team but by
-the **Debian LTS Team**, funded by corporate sponsorship organised by Freexian:
-Debian's independence does not mechanically extend to the end of its cycle. At
-**Ubuntu**, the most widespread misconception is to believe that ESM takes over
-after five years: that is true for `main` (`esm-infra`), false for `universe`,
-covered by `esm-apps` **from the first year**. At **AlmaLinux**, the ten years
-are real but come with an obligation in return: there is **no free EUS**, a
-minor version dies when the next one is released, so staying covered means
-**following the branch** and not freezing a state.
+**Debian**의 4~5년 차는 Debian 보안 팀이 아니라 Freexian이 조직한 기업 후원으로
+운영되는 **Debian LTS Team**이 담당합니다. Debian의 독립성이 수명 주기 끝까지 자동으로
+이어지지는 않습니다. **Ubuntu**에서 가장 흔한 오해는 5년 뒤부터 ESM이 이어받는다고
+생각하는 것입니다. 이는 `main`(`esm-infra`)에만 해당하며, `universe`는 **첫해부터**
+`esm-apps`의 영역입니다. **AlmaLinux**의 10년 지원은 사실이지만 그에 따른 의무가
+따릅니다. **무료 EUS가 없으며** 다음 마이너 버전이 출시되면 이전 마이너 버전은 종료되므로,
+지원을 계속 받으려면 특정 시점에 버전을 동결하지 말고 **브랜치를 꾸준히 따라가야**
+합니다.
 
-The next criterion follows from that and can be stated in one sentence: is
-there anyone to call, and at what price?
+그다음 기준은 여기서 자연스럽게 이어지며 한 문장으로 요약됩니다. 문제가 생겼을 때 연락할
+곳이 있는가, 그리고 비용은 얼마인가?
 
-- **RHEL** is paid for, in the form of a subscription with support: what you pay
-  for is not the software but the support, the certifications and the
-  compliance.
-- **AlmaLinux** is the opposite: the foundation **sells nothing**, there is no
-  subscription to activate nor subscription agent to install. Commercial support
-  does exist, but it is sold by a third party (TuxCare, at CloudLinux, which
-  funds the foundation).
-- **Ubuntu** holds the middle position: Ubuntu Pro is free up to 5 machines for
-  personal use (50 for official members of the community), paid beyond that,
-  starting at 500 dollars per machine per year at the public price recorded by
-  the guide in July 2026.
-- **Debian** has no vendor: beyond LTS, ELTS is a commercial service from
-  Freexian.
+- **RHEL**은 기술 지원이 포함된 유료 구독 모델입니다. 지불하는 대가는 소프트웨어 자체가
+  아니라 기술 지원, 인증, 규제 준수(compliance)입니다.
+- **AlmaLinux**는 정반대입니다. 재단은 **아무것도 판매하지 않으며**, 활성화해야 할
+  구독도 설치해야 할 구독 에이전트도 없습니다. 상용 지원은 존재하지만 제3자(재단을
+  후원하는 CloudLinux 산하 TuxCare)가 별도로 판매합니다.
+- **Ubuntu**는 중간 지점에 위치합니다. Ubuntu Pro는 개인 용도로 최대 5대까지
+  무료(공식 커뮤니티 회원은 50대)이며, 그 이상은 유료로 2026년 7월 가이드 기준 공개
+  가격이 머신당 연 500달러부터 시작합니다.
+- **Debian**에는 상용 벤더가 없습니다. LTS 이후 기간을 다루는 ELTS는 Freexian이
+  제공하는 유료 서비스입니다.
 
-These amounts and these dates are the most perishable facts in this course.
-Check them again at the source before making a binding decision: the guide's
-comparison gives the official pages to consult.
+이러한 금액과 날짜는 이 강의에서 가장 빠르게 변할 수 있는 정보입니다. 중요한 의사결정을
+내리기 전에는 반드시 공식 출처에서 최신 정보를 다시 확인하세요. 연계 가이드의 비교
+문서에 확인할 공식 페이지가 정리되어 있습니다.
 
-### The package ecosystem: the right question is not "how many"
+### 패키지 생태계: 핵심 질문은 "몇 개인가"가 아닙니다
 
-The third criterion is often phrased in terms of volume. Volume, however,
-settles nothing. On the measurement workstation, the archive announces more
-than 82,000 binary packages, all components taken together:
+세 번째 기준은 흔히 패키지 개수라는 규모 측면으로 논의됩니다. 그러나 단순한 개수는
+아무것도 결정해 주지 못합니다. 측정 워크스테이션의 아카이브만 해도 모든 컴포넌트를 합쳐
+82,000개가 넘는 바이너리 패키지가 등록되어 있습니다.
 
 ```bash
 apt-cache stats
@@ -146,65 +133,62 @@ Total package names: 162684 (4 555 k)
 [...]
 ```
 
-No serious distribution is short of packages. What makes the difference is
-**which ones exist and under what name**, and the AlmaLinux 10 guide gives
-three examples that cost dearly when you discover them in production:
+어느 메이저 배포판도 패키지가 부족하지 않습니다. 차이를 만드는 것은 **어떤 패키지가
+어떤 이름으로 존재하는가**이며, AlmaLinux 10 가이드는 운영 환경에서 뒤늦게 발견하면
+큰 대가를 치르는 세 가지 사례를 제시합니다.
 
-- **`redis` no longer exists** in the EL10 generation. The replacement is
-  `valkey`. An automation role that installs `redis` does not degrade: it
-  breaks, on a package-not-found message.
-- **Docker is outside the distribution**: you have to go through the vendor's
-  repository, or use Podman, which is present and covered.
-- **`fail2ban` and `certbot` come from EPEL**, a Fedora community repository
-  with no service commitment whatsoever.
+- EL10 세대에서는 **`redis` 패키지가 더 이상 존재하지 않습니다**. 대체 패키지는
+  `valkey`입니다. `redis`를 설치하도록 작성된 자동화 역할(role)은 우아하게 축소 동작하는
+  것이 아니라 패키지를 찾을 수 없다는 오류와 함께 즉시 실패합니다.
+- **Docker는 배포판 기본 범위에 포함되어 있지 않습니다**. 벤더의 외부 리포지토리를
+  추가하거나, 기본 포함되고 공식 지원되는 Podman을 사용해야 합니다.
+- `fail2ban`과 `certbot`은 **EPEL에서 제공됩니다**. EPEL은 어떤 서비스 약정도 없는
+  Fedora 커뮤니티 리포지토리입니다.
 
-The symmetry is instructive: both families have a coverage gap, it is simply
-not in the same place, in `universe` at Ubuntu, on the AppStream/EPEL border at
-AlmaLinux. So the question is not "who covers the most" but **"which gap can I
-live with"**, and that depends entirely on what you put on the machine.
+두 계열의 대칭 구조는 시사하는 바가 큽니다. 양쪽 모두 지원 공백이 존재하며, 단지 그
+위치가 다를 뿐입니다. Ubuntu에서는 `universe`에 있고, AlmaLinux에서는 AppStream과
+EPEL의 경계에 있습니다. 따라서 핵심 질문은 "어느 쪽이 더 많이 포함하는가"가 아니라
+**어느 공백을 감당할 수 있는가**이며, 이는 전적으로 서버에 무엇을 올릴지에 달려 있습니다.
 
-### Compatibility with third-party software: a contractual problem
+### 서드파티 소프트웨어 호환성: 기술이 아닌 계약의 문제
 
-The fourth criterion is the one technical comparisons miss most often, and yet
-it is the real reason why companies pay for RHEL.
+네 번째 기준은 기술 비교 글에서 가장 자주 빠지지만, 정작 기업들이 RHEL에 비용을
+지불하는 진짜 이유입니다.
 
-A business application, an ERP, a proprietary database are **certified** for a
-specific distribution, almost always RHEL, sometimes Ubuntu, rarely anything
-else. The AlmaLinux 10 guide states the case plainly: software certified for
-RHEL **will work** on AlmaLinux, since the binary interface is compatible, but
-**the vendor will not support it** as long as the certification does not exist.
-If you open a ticket, the first question will be about your distribution and the
-answer will be to reproduce the problem on RHEL. The cost of that choice is
-therefore **not technical, it is contractual**: nil for a web server or an
-in-house infrastructure, decisive for a machine carrying a critical business
-application under contract.
+업무용 애플리케이션, ERP, 상용 데이터베이스는 특정 배포판을 대상으로 **인증**됩니다.
+거의 대부분 RHEL이며 간혹 Ubuntu가 포함되지만 그 외 배포판은 드뭅니다. AlmaLinux 10
+가이드는 이 상황을 단도직입적으로 설명합니다. RHEL 인증 소프트웨어는 바이너리 인터페이스가
+호환되므로 AlmaLinux에서도 **동작은 합니다**. 그러나 공식 인증이 없는 한 **벤더가 기술
+지원을 제공하지 않습니다**. 지원 티켓을 열면 첫 번째 질문이 사용 중인 배포판이며,
+돌아오는 답변은 RHEL에서 문제를 재현해 달라는 요청뿐입니다. 따라서 이 선택의 비용은
+**기술적인 문제가 아니라 계약상의 문제**입니다. 웹 서버나 사내 자체 인프라에서는 비용이
+0이지만, 지원 계약이 걸린 핵심 업무용 애플리케이션을 올리는 머신에서는 결정적인 요소가
+됩니다.
 
-### The team's skills: four gaps you pay for in training
+### 팀의 역량: 학습 비용이 발생하는 네 가지 차이
 
-The fifth criterion is the most underestimated: what your team already knows
-how to do. The two families made four different technical choices, and each is
-paid for in learning time. Each line points to the lab that teaches it.
+다섯 번째 기준은 가장 과소평가되는 요소인 팀이 이미 할 줄 아는 기술입니다. 두 계열은
+네 가지 영역에서 서로 다른 기술적 선택을 했으며, 각 차이는 그대로 학습 시간 비용으로
+돌아옵니다. 표의 각 행에는 해당 주제를 다루는 실습이 연결되어 있습니다.
 
-| Area | Red Hat family | Debian family | Labs |
+| 영역 | Red Hat 계열 | Debian 계열 | 관련 실습 |
 |---|---|---|---|
-| Packages | `dnf` / `rpm` | `apt` / `dpkg` | `l2-package-management`, `lfcs-package-apt` |
-| Mandatory access control | SELinux | AppArmor | `l4-selinux-context-fix`, `lfcs-apparmor` |
-| Firewall | firewalld | ufw | `l4-firewall-persist`, `lfcs-firewall-ufw` |
-| Network | NetworkManager | netplan | `l4-network-static-persist`, `lfcs-netplan-static` |
+| 패키지 | `dnf` / `rpm` | `apt` / `dpkg` | `l2-package-management`, `lfcs-package-apt` |
+| 강제 접근 제어 | SELinux | AppArmor | `l4-selinux-context-fix`, `lfcs-apparmor` |
+| 방화벽 | firewalld | ufw | `l4-firewall-persist`, `lfcs-firewall-ufw` |
+| 네트워크 | NetworkManager | netplan | `l4-network-static-persist`, `lfcs-netplan-static` |
 
-These gaps are not cosmetic. One example per line is enough to show it.
+이러한 차이는 겉모습만의 차이가 아닙니다. 영역마다 한 가지 예만 보아도 분명해집니다.
 
-**Packages: two philosophies of removal.** The lab `l2-package-management`
-measured that `dnf remove` **cleans up dependencies that have become orphans**,
-because `clean_requirements_on_remove=True` is active by default in
-`/etc/dnf/dnf.conf`. The lab `lfcs-package-apt` measured the opposite: `apt
-remove` leaves the orphan in place, merely reports
-`Use 'sudo apt autoremove' to remove it.` and waits for a second command. The
-same intention from the administrator, two different states of the system at
-the end.
+**패키지: 제거에 대한 두 가지 철학.** `l2-package-management` 실습에서 확인했듯이
+`dnf remove`는 `/etc/dnf/dnf.conf`에 `clean_requirements_on_remove=True`가 기본으로
+활성화되어 있어 **고아가 된 종속성까지 자동으로 정리합니다**. 반면 `lfcs-package-apt`
+실습에서는 정반대 동작을 확인합니다. `apt remove`는 고아 패키지를 그대로 남겨 두고
+`Use 'sudo apt autoremove' to remove it.`라는 안내만 출력한 채 두 번째 명령을
+기다립니다. 관리자의 의도는 같지만 작업 후 시스템 상태는 달라집니다.
 
-**Mandatory access control: two worlds.** On this workstation, the question is
-settled in two commands:
+**강제 접근 제어: 완전히 다른 두 세계.** 이 워크스테이션에서는 두 명령만으로 차이가
+분명히 드러납니다.
 
 ```bash
 aa-status --enabled ; echo "AppArmor actif : $?"
@@ -216,13 +200,13 @@ AppArmor actif : 0
 ls: cannot access '/sys/fs/selinux': No such file or directory
 ```
 
-A zero exit code for AppArmor, and no trace of SELinux. On an AlmaLinux, the
-lab `l4-selinux-context-fix` records exactly the opposite: `getenforce` answers
-`Enforcing`. That is not a preference, it is a complete change of scenery, with
-its own commands (`semanage`, `restorecon`, `ls -Z`) and its own failures.
+AppArmor는 종료 코드 0으로 활성 상태이고 SELinux의 흔적은 전혀 없습니다. AlmaLinux에서
+진행하는 `l4-selinux-context-fix` 실습에서는 정반대로 `getenforce`가 `Enforcing`을
+반환합니다. 이는 단순한 취향 차이가 아니라 전용 명령어(`semanage`, `restorecon`,
+`ls -Z`)와 고유한 장애 유형을 가진 완전히 다른 환경입니다.
 
-**Firewall and network: the tools are not even installed.** Still on this
-workstation:
+**방화벽과 네트워크: 아예 도구 자체가 설치되어 있지 않습니다.** 역시 같은
+워크스테이션에서 확인해 보겠습니다.
 
 ```bash
 command -v nmcli firewall-cmd ufw netplan nft
@@ -233,79 +217,72 @@ command -v nmcli firewall-cmd ufw netplan nft
 /usr/sbin/nft
 ```
 
-Three of the five binaries looked for do not exist here. A procedure written
-for one of the families does not run on the other: it fails at the first
-command, on a "command not found". That is the real cost of changing family,
-far more than the syntax.
+찾아본 바이너리 다섯 개 중 세 개가 이 시스템에는 존재하지 않습니다. 한 계열에 맞춰 작성한
+운영 절차는 다른 계열에서 실행되지 않고 첫 번째 명령부터 "command not found"로
+실패합니다. 계열을 바꿀 때 치러야 하는 진짜 비용은 문법 차이가 아니라 바로 여기에
+있습니다.
 
-> Worth noting, because it is counter-intuitive: the guide records that **none
-> of the cloud images measured, Debian as well as AlmaLinux, has a firewall
-> installed**. The "firewalld active by default" attributed to the Red Hat
-> family is true for an installation from the ISO, false for a cloud image.
-> Filtering is your responsibility in every case.
+> 직관과 달라 꼭 짚고 넘어가야 할 점이 있습니다. 연계 가이드에 따르면 **측정한 클라우드
+> 이미지들은 Debian이든 AlmaLinux든 하나도 방화벽이 설치되어 있지 않습니다**. Red Hat
+> 계열에 따라붙는 "firewalld 기본 활성화"라는 통념은 ISO 설치에만 해당하며 클라우드
+> 이미지에서는 틀립니다. 어떤 경우든 패킷 필터링 구성은 직접 챙겨야 합니다.
 
-### The Red Hat landscape since 2023, and what it changes for the RHCSA
+### 2023년 이후 Red Hat 생태계의 변화와 RHCSA에 미치는 영향
 
-This is the question every beginner asks when faced with the names in
-circulation. Here is what the guide establishes, and nothing more.
+여러 배포판 이름을 접한 입문자라면 누구나 한 번쯤 던지는 질문입니다. 여기서는 연계
+가이드가 확인한 사실만 정확히 정리합니다.
 
-**AlmaLinux and Rocky Linux are free rebuilds of RHEL**, usable to train on an
-environment identical to RHEL at no cost. They are the two distributions the
-guide recommends for preparing the RHCSA, while recalling that **the exam
-itself is taken on RHEL**.
+**AlmaLinux와 Rocky Linux는 무료 RHEL 재빌드 배포판**으로, 비용 없이 RHEL과 동일한
+환경에서 훈련할 수 있습니다. 연계 가이드가 RHCSA 시험 대비용으로 추천하는 두 배포판이며,
+다만 **실제 시험은 RHEL에서 치러진다**는 점을 함께 상기시켜 줍니다.
 
-**Since July 2023, they no longer aim at the same target.** AlmaLinux abandoned
-"1:1, bug for bug" compatibility in favour of **ABI compatibility**: a binary
-compiled for RHEL works on AlmaLinux. Rocky Linux, for its part, **still claims
-bug for bug**. The guide insists on two points of caution:
+**2023년 7월 이후 두 배포판은 서로 다른 목표를 지향하고 있습니다.** AlmaLinux는 "1:1
+버그 단위(bug for bug)" 호환성을 내려놓고 **ABI 호환성**으로 방향을 잡았습니다. RHEL용으로
+컴파일된 바이너리는 AlmaLinux에서도 그대로 실행됩니다. 반면 Rocky Linux는 **여전히 버그
+단위 호환성을 표방합니다**. 연계 가이드는 두 가지 주의 사항을 강조합니다.
 
-- Do not write "AlmaLinux is no longer RHEL-compatible": that is false, and
-  three years on, there is no documented case of software broken by that
-  difference.
-- Do not write "Red Hat violates the GPL" either: neither the Software Freedom
-  Conservancy nor the Free Software Foundation says so, and only a court could
-  settle it.
+- "AlmaLinux는 더 이상 RHEL과 호환되지 않는다"고 말하지 마세요. 이는 사실이 아니며,
+  3년이 지난 지금까지도 이 차이 때문에 소프트웨어가 깨진 공식 사례는 보고되지 않았습니다.
+- "Red Hat이 GPL을 위반했다"고 단정하지도 마세요. Software Freedom Conservancy도 Free
+  Software Foundation도 그렇게 주장하지 않으며, 이는 오직 법원만이 판단할 수 있는
+  사안입니다.
 
-**The most concrete consequence is hardware.** RHEL 10 and its rebuilds require
-an `x86-64-v3` processor (roughly an Intel Haswell from 2013 or newer).
-AlmaLinux provides **in addition** an `x86-64-v2` variant, which Rocky does
-not. On a hypervisor exposing a generic CPU (`kvm64` by default on Proxmox),
-the virtual machine **does not boot**, on a misleading `Fatal glibc error`.
-That is the first trap to know about if you build your own training laboratory.
+**가장 현실적인 영향은 하드웨어 요구 사항입니다.** RHEL 10과 그 재빌드 배포판들은
+`x86-64-v3` 프로세서(대략 2013년 이후 출시된 Intel Haswell 이상)를 요구합니다.
+AlmaLinux는 이에 더해 **추가로** `x86-64-v2` 변형 빌드를 제공하지만 Rocky Linux는
+제공하지 않습니다. 범용 CPU(Proxmox의 기본값인 `kvm64` 등)를 노출하는 하이퍼바이저에서는
+가상 머신이 혼동스러운 `Fatal glibc error` 메시지를 내며 **부팅조차 되지 않습니다**.
+직접 실습용 랩 환경을 구축할 때 가장 먼저 알아 두어야 할 함정입니다.
 
-**For the RHCSA, in practice**, this landscape changes almost nothing: the
-configuration files, the `systemd`, `dnf` and `firewalld` commands are those of
-RHEL, and that is what the exam checks. The choice between AlmaLinux and Rocky
-comes down to operational details, the hardware available first of all.
+**실제 RHCSA 준비 관점**에서 이러한 생태계 변화는 거의 아무런 차이도 만들지 않습니다.
+설정 파일과 `systemd`, `dnf`, `firewalld` 명령어는 모두 RHEL과 동일하며 시험도 바로 그
+부분을 평가합니다. AlmaLinux와 Rocky Linux 사이의 선택은 결국 운영 세부 사항, 그중에서도
+보유한 하드웨어 조건에 따라 결정됩니다.
 
-> **What this course will not assert.** You will also come across the name
-> **CentOS Stream**. This site's corpus places it in the Red Hat ecosystem, on
-> the same footing as RHEL, Rocky and AlmaLinux (same tools, `dnf` and firewalld
-> by default), but no guide gives its life cycle and **none proposes it for
-> preparing the RHCSA**: the two distributions named for that are AlmaLinux and
-> Rocky. Do you want to know precisely what CentOS Stream is and how it stands
-> relative to RHEL? Go and check with the project itself. This course would
-> rather say nothing than pass on an approximation to you, and that is exactly
-> the reflex this lab wants to give you.
+> **이 강의가 단정하지 않는 내용.** 학습하다 보면 **CentOS Stream**이라는 이름도 만나게
+> 됩니다. 이 사이트의 자료들은 CentOS Stream을 RHEL, Rocky, AlmaLinux와 같은 Red Hat
+> 생태계(동일한 도구, 기본 `dnf` 및 firewalld)로 분류하지만, 어떤 가이드도 그 수명 주기를
+> 다루지 않으며 **RHCSA 대비용으로 제안하지도 않습니다**. 시험 준비용으로 명시된 배포판은
+> AlmaLinux와 Rocky 두 가지뿐입니다. CentOS Stream이 정확히 무엇이며 RHEL과 어떤 관계인지
+> 알고 싶다면 프로젝트 공식 문서를 직접 확인하세요. 어설픈 추측을 전달하기보다 말하지 않는
+> 편을 택하는 태도, 바로 그 검증 습관이 이 실습에서 길러 드리고자 하는 핵심입니다.
 
-### Summary: start from your situation, not from supposed merits
+### 요약: 막연한 장점이 아니라 본인의 상황에서 출발하기
 
-The guide's comparison enters by situation rather than by distribution. That is
-the right way to decide, because it makes visible **what you accept in
-exchange**.
+연계 가이드의 비교표는 배포판 이름이 아니라 사용자 상황에서 출발합니다. 선택을 통해
+**무엇을 감수해야 하는지**가 분명히 드러나기 때문에 이것이 올바른 의사결정 방식입니다.
 
-| Your situation | What the guide proposes | What you accept in exchange |
+| 처한 상황 | 연계 가이드 제안 | 대신 감수해야 할 점 |
 |---|---|---|
-| A self-hosted stack: containers, cache, reverse proxy, `fail2ban`, `certbot` | Debian 13 | a 5-year cycle, so a migration to prepare earlier |
-| A long-lived, stable estate, with no subscription budget | AlmaLinux 10 | `fail2ban` and `certbot` out of scope (EPEL), and an `x86-64-v3` CPU required |
-| Public cloud, official images everywhere | Ubuntu 26.04 LTS | `universe` not covered without Ubuntu Pro |
-| A business application certified for RHEL | RHEL | a subscription, in exchange for contractual support |
-| Preparing the RHCSA | AlmaLinux or Rocky Linux | nothing: the environment is the one of the exam |
+| 셀프 호스팅 스택: 컨테이너, 캐시, 리버스 프록시, `fail2ban`, `certbot` | Debian 13 | 5년 주기로 인해 마이그레이션을 더 일찍 준비해야 함 |
+| 구독 예산 없이 장기간 안정적으로 운영할 인프라 | AlmaLinux 10 | `fail2ban`과 `certbot`이 공식 범위 밖(EPEL)이며 `x86-64-v3` CPU 필요 |
+| 퍼블릭 클라우드, 어디서나 공식 이미지 활용 | Ubuntu 26.04 LTS | Ubuntu Pro 없이는 `universe`가 지원 범위에서 제외됨 |
+| RHEL 인증을 받은 업무용 애플리케이션 | RHEL | 계약 기반 기술 지원을 받는 대신 구독 비용 발생 |
+| RHCSA 시험 준비 | AlmaLinux 또는 Rocky Linux | 없음: 실제 시험 환경과 동일함 |
 
-One last piece of advice from the guide, for anyone with no constraints: start
-with Debian or Ubuntu Server LTS, it is the simplest path, and you will move to
-a Red Hat distribution later without difficulty. The concepts are the same;
-only a few administration commands change, and you have just seen which ones.
-One rule holds for every family, by the way: **always choose a long-term
-support version**. Ubuntu also publishes interim releases (25.04, 25.10) with
-nine months of support, which makes no sense for a server.
+특별한 제약이 없는 분을 위한 연계 가이드의 마지막 조언은 이렇습니다. 가장 진입 장벽이
+낮은 Debian이나 Ubuntu Server LTS로 시작하세요. 나중에 Red Hat 계열 배포판으로 옮겨 가는
+일도 어렵지 않습니다. 핵심 개념은 모두 같고 일부 관리 명령어만 달라지며, 정확히 무엇이
+다른지는 방금 모두 확인했습니다. 마지막으로 어느 계열을 고르든 공통으로 지켜야 할 원칙이
+하나 있습니다. **항상 장기 지원(LTS) 버전을 선택하세요**. Ubuntu는 지원 기간이 9개월에
+불과한 중간 버전(25.04, 25.10)도 배포하는데, 서버 환경에서는 사용할 이유가 전혀 없습니다.

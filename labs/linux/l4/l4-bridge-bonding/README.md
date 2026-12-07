@@ -1,31 +1,18 @@
-# Lab — bond + bridge link aggregation with nmcli
+# 실습 — nmcli로 본드 + 브리지 링크 집계
 
-## Reminder
+## 핵심 복습
 
-[**Bond & bridge on the companion guide**](https://www.stephane-robert.info/en/docs/linux/networking/bond-bridge/)
+[**본드와 브리지 연계 가이드**](https://www.stephane-robert.info/en/docs/linux/networking/bond-bridge/) (영문)
 
-A **bond** aggregates several links into a single logical interface, for
-redundancy or throughput; a **bridge** is a software switch that puts several
-interfaces on the same L2 segment. The two combine: the bond at the bottom, the
-bridge on top. `nmcli con add type bond|dummy|bridge`, the `bond.options` option
-and the controller/port pair wire the whole thing, and each connection profile
-persists across reboot. `/proc/net/bonding/<bond>` and
-`/sys/class/net/<bridge>/brif/` show the result on the kernel side. Work on the
-dedicated interfaces given by the task list, never on the management interface.
+**본드**(bond)는 이중화 또는 처리량 향상을 위해 여러 링크를 하나의 논리 인터페이스로 묶으며, **브리지**(bridge)는 여러 인터페이스를 동일한 L2 세그먼트에 연결하는 소프트웨어 스위치입니다. 두 기술은 아래쪽에 본드를 두고 그 위에 브리지를 올리는 방식으로 결합할 수 있습니다. `nmcli con add type bond|dummy|bridge` 명령과 `bond.options` 옵션, 그리고 controller/port 쌍으로 전체 구조를 연결하며, 각 연결 프로필은 재부팅 후에도 유지됩니다. 커널 측의 실제 상태는 `/proc/net/bonding/<bond>`와 `/sys/class/net/<bridge>/brif/`에서 확인할 수 있습니다. 반드시 과제에 지정된 전용 인터페이스에서만 작업하고, 관리 인터페이스는 절대 건드리지 마세요.
 
-## The course
+## 개념 및 실습 강의
 
-The examples below build an `agg0` aggregation on two test links `demo0` and
-`demo1`, under a `pont0` bridge, with `miimon=200` and the address
-`192.0.2.10/24`: the challenge will ask you for other names and other values.
-The point is to learn the method, not to copy a line. The output comes from an
-AlmaLinux 10.2 VM (kernel 6.12) with `nmcli` 1.56; `192.0.2.0/24` is a prefix
-reserved for documentation, no real machine carries it.
+아래 예제에서는 테스트용 링크 두 개(`demo0`, `demo1`)로 `agg0` 본드를 구성하고 그 위에 `pont0` 브리지를 올리며, `miimon=200`과 주소 `192.0.2.10/24`를 사용합니다. 실제 챌린지에서는 다른 이름과 다른 값을 요구합니다. 여기서의 목표는 명령어 한 줄을 그대로 복사하는 것이 아니라 구성 절차와 원리를 익히는 것입니다. 모든 출력 결과는 `nmcli` 1.56이 설치된 AlmaLinux 10.2 VM(커널 6.12)에서 수집했으며, `192.0.2.0/24`는 문서 작성용으로 예약된 대역이므로 실제 어떤 머신에서도 사용하지 않습니다.
 
-### Identify first the card that carries your session
+### 먼저 현재 세션을 담당하는 네트워크 카드 확인하기
 
-The guide opens on this warning: aggregating the interface you are connected
-through cuts your own session, with no way back.
+연계 가이드도 가장 먼저 이 경고로 시작합니다. 현재 접속에 사용 중인 인터페이스를 본드에 편입시키면 본인 세션이 즉시 끊어지며 되돌릴 방법이 없습니다.
 
 ```bash
 ip route get 1.1.1.1
@@ -37,38 +24,26 @@ nmcli -t -f NAME,DEVICE,TYPE con show --active
 cloud-init eth0:eth0:802-3-ethernet
 ```
 
-The default route goes out through `eth0`, driven by the `cloud-init eth0`
-profile: **neither that card nor that profile must appear in any command of this
-course**.
+기본 경로는 `cloud-init eth0` 프로필이 관리하는 `eth0`으로 나갑니다. **이 카드와 이 프로필은 이 강의의 어떤 명령어에도 등장해서는 안 됩니다.**
 
-### A bridge and an aggregation answer two opposite needs
+### 서로 반대 목적을 해결하는 브리지와 본드
 
-They get confused because they look alike on the command line. The guide tells
-them apart by the direction in which they work:
+명령줄에서 생김새가 비슷해 자주 혼동되지만, 연계 가이드에서는 두 기술이 바라보는 방향으로 명확히 구분합니다.
 
-- an **aggregation** (bond) merges several physical links into a single
-  interface, for **redundancy** (one cable goes down, the other takes over) or
-  for **throughput**. It looks **downwards**, towards the hardware;
-- a **bridge** is a **software switch** that places several interfaces on the
-  same segment, to give network access to **virtual machines** or containers. It
-  looks **upwards**, towards the machines.
+- **본드**(링크 집계)는 **이중화**(케이블 하나가 끊어지면 다른 케이블이 이어받음) 또는 **처리량** 향상을 위해 여러 물리 링크를 하나의 인터페이스로 합칩니다. 즉 하드웨어가 있는 **아래쪽**을 바라봅니다.
+- **브리지**는 **가상 머신**이나 컨테이너에 네트워크 접근을 제공하기 위해 여러 인터페이스를 같은 세그먼트에 두는 **소프트웨어 스위치**입니다. 즉 머신들이 연결되는 **위쪽**을 바라봅니다.
 
-The two combine: this is the classic architecture of a virtualisation host. The
-**mode** then decides how the links cooperate, and the right-hand column is the
-only one that counts in operation:
+이 둘을 조합하는 구성이 바로 가상화 호스트의 전형적인 아키텍처입니다. 본드의 **모드**는 링크들이 서로 협력하는 방식을 결정하며, 운영 환경에서 가장 중요한 것은 오른쪽 열의 제약 조건입니다.
 
-| Mode | Behaviour | Constraint on the switch side |
+| 모드 | 동작 방식 | 스위치 측 제약 조건 |
 |---|---|---|
-| `active-backup` (1) | one active link, the other on standby | **none** |
-| `balance-rr` (0) | packet-by-packet distribution | none, but risk of reordering |
-| `802.3ad` (4, LACP) | the links add up, negotiated in LACP | **LACP port-channel configured on the far side** |
+| `active-backup` (1) | 링크 하나만 활성, 나머지는 대기 | **없음** |
+| `balance-rr` (0) | 패킷 단위 라운드 로빈 분산 | 없음(단, 패킷 순서 뒤바뀜 위험) |
+| `802.3ad` (4, LACP) | LACP 협상을 통해 링크 대역폭 합산 | **맞은편 스위치에 LACP 포트 채널 구성 필요** |
 
-### Build two test links and aggregate them
+### 테스트 링크 두 개를 만들어 집계하기
 
-A `dummy` interface is a purely software card that the kernel creates on demand.
-It enrols in an aggregation exactly like a real card, which makes it possible to
-demonstrate everything without touching the management link. We deliberately
-start in `balance-rr`, we will change mode afterwards:
+`dummy` 인터페이스는 커널이 요청 시 생성하는 순수 소프트웨어 네트워크 카드입니다. 실제 카드와 완전히 똑같이 본드에 편입되므로, 관리 링크를 전혀 건드리지 않고도 전체 과정을 시연할 수 있습니다. 의도적으로 `balance-rr` 모드로 시작한 뒤 나중에 모드를 변경해 보겠습니다.
 
 ```bash
 sudo nmcli con add type bond ifname agg0 con-name demo-agg \
@@ -86,10 +61,7 @@ demo0    UNKNOWN   e6:20:b2:04:08:1d <BROADCAST,NOARP,SLAVE,UP,LOWER_UP>
 demo1    UNKNOWN   e6:20:b2:04:08:1d <BROADCAST,NOARP,SLAVE,UP,LOWER_UP>
 ```
 
-The three interfaces share **the same MAC address**, that of the aggregation:
-seen from the outside, there is only one card. Together with the `MASTER` and
-`SLAVE` markers, this is the sign that the enrolment succeeded. The real state
-lives in a kernel file:
+세 인터페이스 모두 본드의 **동일한 MAC 주소**를 공유합니다. 외부에서 보면 카드가 하나뿐인 것처럼 보입니다. `MASTER`와 `SLAVE` 플래그와 함께 이 점이 편입 성공의 신호입니다. 실제 동작 상태는 다음 커널 파일에 기록됩니다.
 
 ```bash
 cat /proc/net/bonding/agg0
@@ -106,20 +78,14 @@ Link Failure Count: 0
 [... same block for demo1 ...]
 ```
 
-That file is the **source of truth**: effective mode, polling interval, list of
-links and health of each one. `miimon` asks the kernel to check the state of the
-links every 200 ms; without it, no automatic failover. Let us switch to
-`active-backup`, with a preferred link:
+이 파일이 바로 **진실의 원천**(source of truth)입니다. 실제 적용된 모드, 감시 주기, 소속 링크 목록, 각 링크의 상태가 모두 담겨 있습니다. `miimon`은 커널에 200 ms마다 링크 상태를 점검하도록 지시하며, 이 설정이 없으면 자동 장애 조치가 동작하지 않습니다. 이제 우선 링크를 지정해 `active-backup` 모드로 전환해 보겠습니다.
 
 ```bash
 sudo nmcli con mod demo-agg bond.options "mode=active-backup,miimon=200,primary=demo0"
 grep "Bonding Mode" /proc/net/bonding/agg0     # => load balancing (round-robin)
 ```
 
-The profile on disk does say `mode=active-backup`, the kernel is still running
-round-robin: `nmcli con mod` **writes** the configuration, it does not apply it.
-You have to reactivate, and also reactivate the ports, which reactivating the
-controller detaches:
+디스크의 프로필에는 분명 `mode=active-backup`이 기록되었지만, 커널은 여전히 라운드 로빈으로 동작하고 있습니다. `nmcli con mod`는 설정을 디스크에 **기록**할 뿐 즉시 적용하지는 않기 때문입니다. 변경을 반영하려면 본드를 다시 활성화해야 하며, 컨트롤러를 재활성화하면 포트가 분리되므로 각 포트도 함께 다시 올려야 합니다.
 
 ```bash
 sudo nmcli con up demo-agg
@@ -140,13 +106,11 @@ MII Status: up
 [... same for demo1 ...]
 ```
 
-The `controller waiting for ports` message says exactly what is happening: the
-controller is up, it is waiting for its ports. An aggregation whose ports have
-all gone down stays in that state, with `Currently Active Slave: None`.
+`controller waiting for ports` 메시지는 현재 상황을 그대로 설명합니다. 컨트롤러는 올라왔고 포트가 붙기를 기다리는 중이라는 뜻입니다. 소속 포트가 모두 내려간 본드는 `Currently Active Slave: None` 상태로 여기에 머뭅니다.
 
-### Prove the failover, and what LACP gives without a switch
+### 장애 조치 검증과 스위치 없는 LACP의 동작
 
-An aggregation that has never failed over before your eyes remains a promise:
+눈앞에서 직접 장애 조치를 확인해 보지 않은 본드 구성은 검증되지 않은 약속에 불과합니다.
 
 ```bash
 sudo ip link set demo0 down
@@ -166,11 +130,7 @@ Link Failure Count: 0
 agg0    UP    6e:5b:a7:b8:ac:a2 <BROADCAST,MULTICAST,MASTER,UP,LOWER_UP>
 ```
 
-Three things to read. The active link has become `demo1`. The `Link Failure
-Count` of `demo0` went to **1** and it will not go back down: that failure
-history tells you a link gave way even if everything is fine at the moment you
-look. And above all, **the aggregation stays `UP`**: for the upper layers,
-nothing happened. Let us bring the link back:
+여기서 세 가지를 확인하세요. 첫째, 활성 링크가 `demo1`으로 전환되었습니다. 둘째, `demo0`의 `Link Failure Count`가 **1**로 올라갔으며 이 카운터는 다시 내려가지 않습니다. 확인 시점에 모든 링크가 정상이라도 과거에 링크 장애가 있었음을 알려 주는 이력입니다. 셋째, 무엇보다 **본드는 계속 `UP` 상태를 유지**합니다. 상위 계층 입장에서는 아무 일도 일어나지 않은 셈입니다. 이제 링크를 다시 올려 보겠습니다.
 
 ```bash
 sudo ip link set demo0 up
@@ -183,24 +143,13 @@ Link Failure Count: 1
 Link Failure Count: 0
 ```
 
-`demo0` **took over again** on its own, because it is declared `primary`.
-Without that parameter, the aggregation would have stayed on `demo1`.
+`demo0`이 `primary`로 선언되어 있으므로 스스로 **다시 활성 역할을 되찾았습니다**. 이 매개변수가 없었다면 본드는 계속 `demo1`에 머물러 있었을 것입니다.
 
-Same manipulation in `802.3ad` (`bond.options "mode=802.3ad,miimon=200"`, then
-reactivation of the controller and of the ports): `/proc/net/bonding/agg0` does
-announce `IEEE 802.3ad Dynamic link aggregation`, but both links go
-`MII Status: down` and each ends up in a **different aggregator**
-(`Aggregator ID: 2` and `Aggregator ID: 3`). Nothing is aggregated, for want of
-an LACP port-channel configured on the switch on the far side: this is exactly
-the constraint announced by the table of modes. Treacherous detail, the
-aggregation itself keeps displaying `MII Status: up`; never rely on that line
-alone, always go down to the ports. We go back to `active-backup` before moving
-on.
+같은 작업을 `802.3ad` 모드(`bond.options "mode=802.3ad,miimon=200"` 설정 후 컨트롤러와 포트 재활성화)로 수행해 보면 흥미로운 결과가 나타납니다. `/proc/net/bonding/agg0`에는 `IEEE 802.3ad Dynamic link aggregation`이라고 표시되지만, 두 링크 모두 `MII Status: down` 상태가 되고 각각 **서로 다른 애그리게이터**(`Aggregator ID: 2`, `Aggregator ID: 3`)에 배치됩니다. 맞은편 스위치에 LACP 포트 채널이 구성되어 있지 않아 아무것도 집계되지 않은 것이며, 앞서 모드 표에서 본 제약 조건 그대로입니다. 교묘한 함정으로 본드 자체는 여전히 `MII Status: up`을 표시합니다. 따라서 그 한 줄만 믿지 말고 항상 하위 포트 상태까지 내려가서 확인하세요. 다음 단계로 넘어가기 전에 다시 `active-backup` 모드로 되돌려 놓습니다.
 
-### Put a bridge on top: the address changes carrier
+### 그 위에 브리지 올리기: IP 주소의 위치 이동
 
-Let us first give an address to the aggregation, then create the bridge, whose
-default parameters deserve a look:
+먼저 본드에 IP 주소를 부여한 다음 브리지를 생성해 보겠습니다. 브리지의 기본 매개변수도 눈여겨볼 만합니다.
 
 ```bash
 sudo nmcli con add type bridge ifname pont0 con-name demo-pont ipv4.method disabled ipv6.method disabled
@@ -215,10 +164,7 @@ bridge.priority:                        32768
 1500
 ```
 
-`stp` is **enabled by default**: the bridge takes part in the *Spanning Tree
-Protocol*, which detects network loops. `forward-delay` is 15 seconds on the
-`nmcli` side and `1500` on the kernel side, which counts in hundredths of a
-second: same value, two units. Let us enrol the aggregation:
+`stp`는 **기본적으로 활성화**되어 있습니다. 브리지가 네트워크 루프를 탐지하는 *Spanning Tree Protocol*에 참여한다는 뜻입니다. `forward-delay`는 `nmcli` 쪽에서는 15초로, 1/100초 단위로 세는 커널 쪽에서는 `1500`으로 표시됩니다. 단위만 다를 뿐 같은 값입니다. 이제 본드를 브리지 포트로 편입시켜 보겠습니다.
 
 ```bash
 ip -br addr show agg0
@@ -233,14 +179,7 @@ agg0    UP    192.0.2.10/24
 agg0    UP
 ```
 
-The address has **disappeared**, and the last command displays nothing at all:
-when a connection becomes a port of a bridge, NetworkManager leaves it no IPv4
-setting whatsoever. The file on disk confirms it, its `[ipv4]` section has been
-replaced by an empty `[bridge-port]` section, under a header that has become
-`port-type=bridge`. This is the classic surprise of the topic: **a port has no
-address, it is the bridge that carries it**. On a real card, the production
-address must therefore be moved onto the bridge in the same move, on pain of an
-outage.
+IP 주소가 **사라졌고**, 마지막 명령어는 아무것도 출력하지 않습니다. 연결이 브리지의 포트가 되면 NetworkManager가 해당 연결의 IPv4 설정을 전부 제거하기 때문입니다. 디스크의 프로필 파일을 확인해 봐도 `[ipv4]` 섹션이 비어 있는 `[bridge-port]` 섹션으로 바뀌고 헤더에 `port-type=bridge`가 설정되어 있습니다. 이 주제에서 가장 흔히 놀라는 부분입니다. **포트에는 IP 주소가 없으며, 브리지가 주소를 가집니다.** 따라서 실제 카드에서는 서비스 중단을 막기 위해 운영 IP 주소를 브리지로 옮기는 작업을 한 번에 함께 처리해야 합니다.
 
 ```bash
 sudo nmcli con mod demo-pont ipv4.method manual ipv4.addresses 192.0.2.10/24
@@ -254,9 +193,7 @@ pont0    DOWN    192.0.2.10/24
 14: agg0: <BROADCAST,MULTICAST,MASTER,UP,LOWER_UP> mtu 1500 master pont0 state listening priority 32 cost 100
 ```
 
-The bridge has the address but it is **`DOWN`**, and its port is in `listening`.
-Nothing is broken: it is STP doing its job. By polling every five seconds, you
-see the complete sequence:
+브리지가 주소를 받았지만 **`DOWN` 상태**이고 포트는 `listening`에 머물러 있습니다. 고장 난 것이 아니라 STP가 정상적으로 동작하는 중입니다. 5초 간격으로 상태를 확인해 보면 전체 전환 과정이 드러납니다.
 
 ```text
   5s  port: learning     pont0  DOWN  <NO-CARRIER,BROADCAST,MULTICAST,UP>
@@ -264,25 +201,11 @@ see the complete sequence:
  20s  port: forwarding   pont0  UP    <BROADCAST,MULTICAST,UP,LOWER_UP>
 ```
 
-A bridge port goes through `listening` then `learning`, each lasting
-`forward-delay`, before moving to `forwarding`. **About thirty seconds of
-silence** during which the bridge passes no traffic. This is the number one
-cause of "it does not work" on this topic: you test too early. You can do away
-with it when no loop is possible, with `sudo nmcli con mod demo-pont bridge.stp
-no` followed by reactivating the bridge, the controller and the ports:
-`bridge link show` then shows `state forwarding` **immediately**, and `pont0`
-comes up right after. The price to pay is real: without STP, two paths between
-the same switches produce a broadcast storm that saturates the segment. On a
-virtualisation host whose bridge has only one link to the outside, the loop is
-impossible and turning STP off is common; elsewhere, leave it on. Final check of
-the stack: `ls /sys/class/net/pont0/brif/` lists `agg0`, and in `ip -br link`
-the four interfaces share the same MAC address.
+브리지 포트는 `forwarding`으로 전환되기 전에 각각 `forward-delay` 시간 동안 `listening`과 `learning` 단계를 거칩니다. 즉 브리지가 트래픽을 전혀 전달하지 않는 **약 30초간의 침묵 구간**이 생깁니다. 이 주제에서 "동작하지 않는다"고 오해하는 가장 큰 원인은 너무 일찍 테스트하기 때문입니다. 루프가 발생할 수 없는 환경이라면 `sudo nmcli con mod demo-pont bridge.stp no`를 설정한 뒤 브리지, 컨트롤러, 포트를 재활성화해 이 대기 시간을 없앨 수 있습니다. 그러면 `bridge link show`에 **즉시** `state forwarding`이 나타나고 곧바로 `pont0`이 올라옵니다. 물론 대가도 따릅니다. STP가 꺼진 상태에서 같은 스위치 사이에 경로가 두 개 생기면 세그먼트를 마비시키는 브로드캐스트 스톰이 발생합니다. 외부 연결 링크가 하나뿐인 가상화 호스트에서는 루프가 불가능하므로 STP를 끄는 경우가 흔하지만, 그 외의 환경에서는 켜 두세요. 스택 전체를 최종 점검하면 `ls /sys/class/net/pont0/brif/`에서 `agg0`을 확인할 수 있고, `ip -br link`에서는 네 인터페이스 모두 동일한 MAC 주소를 공유합니다.
 
-### `master`/`slave` or `controller`/`port`: the vocabulary has changed
+### `master`/`slave`와 `controller`/`port`: 바뀐 용어 체계
 
-Many guides still online write `master <bond> slave-type bond`, and that is a
-real source of confusion. On `nmcli` 1.56, both vocabularies work and query
-**the same property**:
+온라인에 남아 있는 많은 가이드가 여전히 `master <bond> slave-type bond` 표기를 사용하고 있어 혼란을 일으킵니다. `nmcli` 1.56에서는 두 용어 체계가 모두 동작하며 **같은 속성**을 조회합니다.
 
 ```bash
 nmcli -f connection.master,connection.slave-type,connection.controller,connection.port-type con show port-a
@@ -295,21 +218,11 @@ connection.controller:                  7937f0c0-22bd-49f0-8081-bbf9f68a8395
 connection.port-type:                   bond
 ```
 
-Two useful details. The value returned is the **UUID** of the controller, not
-its name, even if you designated it by name at creation time. And whatever
-keyword you use, the file written on disk always uses the **modern** form,
-`controller=` and `port-type=`. The manual confirms the direction of the change:
-`man nmcli | grep -i "deprecated for ethernet"` returns
-`bond-slave (deprecated for ethernet with controller)` and its twin for
-`bridge-slave`. The other way round, everything coming from the kernel sticks to
-the old vocabulary: `/proc/net/bonding/` writes `Slave Interface`, `ip -br link`
-displays the `MASTER` and `SLAVE` markers, and `bridge link show` says
-`master pont0`. Remember the rule: **`nmcli` speaks modern, the kernel speaks
-old**, and both designate the same thing.
+알아 두면 좋은 세부 사항이 두 가지 있습니다. 첫째, 생성할 때 컨트롤러를 이름으로 지정했더라도 실제로 저장·반환되는 값은 컨트롤러의 **UUID**입니다. 둘째, 어떤 키워드로 입력하든 디스크에 기록되는 파일에는 항상 `controller=`와 `port-type=`이라는 **최신** 표기가 사용됩니다. 매뉴얼에서도 변화 방향을 확인할 수 있습니다. `man nmcli | grep -i "deprecated for ethernet"`을 실행하면 `bond-slave (deprecated for ethernet with controller)`와 `bridge-slave`의 대응 항목이 출력됩니다. 반대로 커널에서 나오는 출력은 모두 기존 용어를 그대로 씁니다. `/proc/net/bonding/`은 `Slave Interface`라 표기하고, `ip -br link`는 `MASTER`와 `SLAVE` 플래그를 표시하며, `bridge link show`는 `master pont0`이라 출력합니다. **`nmcli`는 새 용어를 쓰고, 커널은 예전 용어를 쓴다**는 규칙만 기억하세요. 결국 둘 다 같은 대상을 가리킵니다.
 
-### Undo, and troubleshoot
+### 실습 환경 원복 및 트러블슈팅
 
-A single command removes the four profiles, their files and their interfaces:
+명령어 한 줄로 네 개의 프로필과 관련 파일, 인터페이스를 모두 제거할 수 있습니다.
 
 ```bash
 sudo nmcli con delete demo-pont demo-agg port-a port-b
@@ -325,24 +238,17 @@ eth0     UP        52:54:00:cd:00:13 <BROADCAST,MULTICAST,UP,LOWER_UP>
 ls: cannot access '/proc/net/bonding': No such file or directory
 ```
 
-The deletion is **asynchronous**: right after the command, `ip -br link` still
-showed `agg0`, `demo0` and `demo1` detached with new MAC addresses, and
-`nmcli con show` still listed the profiles with a `--` in the `DEVICE` column. A
-few seconds later everything had disappeared, `/proc/net/bonding` included,
-since it only exists as long as an aggregation exists. Check on all three
-planes: profiles, interfaces, files.
+삭제는 **비동기적**으로 진행됩니다. 명령 직후에는 `ip -br link`에 분리된 `agg0`, `demo0`, `demo1`이 새 MAC 주소와 함께 잠시 남아 있고, `nmcli con show`에도 `DEVICE` 열이 `--`인 프로필이 보일 수 있습니다. 몇 초 지나면 모든 항목이 사라지며, 본드가 하나도 남지 않으면 `/proc/net/bonding` 디렉터리 자체도 사라집니다. 프로필, 인터페이스, 커널 파일의 세 측면에서 모두 정리되었는지 확인하세요.
 
-| Symptom | Likely cause | Fix |
+| 증상 | 추정 원인 | 해결 방법 |
 |---|---|---|
-| The profile mode does not match `/proc/net/bonding` | `con mod` writes, it does not apply | reactivate the controller **then** each port |
-| `Currently Active Slave: None`, `MII Status: down` | ports not brought back up after the reactivation | `nmcli con up <port>` for each one |
-| The ports stay `MII Status: down` in `802.3ad` | no LACP on the far side | switch to `active-backup`, or configure the port-channel |
-| No failover when a link goes down | `miimon` missing from the `bond.options` | add `miimon=<ms>` |
-| The preferred link does not take over again | no `primary=` | add it to the `bond.options` |
-| The bridge stays `DOWN` with `NO-CARRIER` | port in `listening`/`learning`, STP in progress | wait twice `forward-delay`, or `bridge.stp no` |
-| The enrolled interface lost its address | normal behaviour | set the address on the bridge |
-| Nothing makes sense | the journal gives the exact reason | `sudo journalctl -u NetworkManager -b --no-pager \| tail -50` |
+| 프로필 모드와 `/proc/net/bonding` 내용이 다름 | `con mod`는 기록만 하고 적용하지 않음 | 컨트롤러를 재활성화한 **다음** 각 포트도 재활성화 |
+| `Currently Active Slave: None`, `MII Status: down` | 컨트롤러 재활성화 후 포트를 다시 올리지 않음 | 각 포트에 `nmcli con up <port>` 실행 |
+| `802.3ad` 모드에서 포트가 계속 `MII Status: down` | 맞은편 스위치에 LACP 미구성 | `active-backup`으로 전환하거나 포트 채널 구성 |
+| 링크가 내려가도 장애 조치가 일어나지 않음 | `bond.options`에 `miimon` 누락 | `miimon=<ms>` 추가 |
+| 우선 링크가 복구되어도 역할을 되찾지 못함 | `primary=` 미지정 | `bond.options`에 해당 옵션 추가 |
+| 브리지가 `NO-CARRIER`로 계속 `DOWN` | STP 진행 중(`listening`/`learning` 상태) | `forward-delay`의 2배만큼 대기하거나 `bridge.stp no` 설정 |
+| 편입한 인터페이스의 IP 주소가 사라짐 | 정상 동작 | 브리지 자체에 IP 주소 설정 |
+| 원인을 알 수 없는 이상 동작 | 저널에 정확한 사유가 기록됨 | `sudo journalctl -u NetworkManager -b --no-pager \| tail -50` |
 
-One last reflex: before validating, re-read `/proc/net/bonding/<bond>` and
-`/sys/class/net/<bridge>/brif/`. These are the only two places where the state
-is the kernel's, and not that of your intention.
+마지막으로 한 가지 습관을 들이세요. 작업을 검증하기 전에는 반드시 `/proc/net/bonding/<bond>`와 `/sys/class/net/<bridge>/brif/`를 다시 확인하세요. 사용자가 의도한 설정이 아니라 커널이 실제로 적용 중인 상태를 보여 주는 유일한 두 곳입니다.

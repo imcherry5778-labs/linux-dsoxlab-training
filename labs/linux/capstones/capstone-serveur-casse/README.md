@@ -1,76 +1,76 @@
-# Capstone: broken server
+# 캡스톤 — 장애 서버 복구
 
-**Format**: 1 symptom, 7 tests, 100 points, 2 VMs, 45 minutes.
-**Pass mark**: 80/100. **No hints** will be given.
+**형식**: 증상 1개, 테스트 7개, 100점 만점, VM 2대, 45분.
+**합격 기준**: 80/100점. **힌트는 제공되지 않습니다.**
 
-## The symptom
+## 증상
 
-> The internal site hosted on `alma-rhcsa-1.lab` does not answer any more.
-> Users, who reach it from `alma-rhcsa-2.lab`, get nothing.
+> `alma-rhcsa-1.lab`에서 호스팅 중인 내부 사이트가 더 이상 응답하지 않습니다.
+> `alma-rhcsa-2.lab`에서 접속하는 사용자들에게 아무 응답도 돌아오지 않습니다.
 >
-> Over to you.
+> 이제 직접 해결해 보세요.
 
-That is all you get. The site was working a few minutes ago.
+주어진 정보는 이것이 전부입니다. 사이트는 몇 분 전까지 정상 동작하고 있었습니다.
 
-## Your machines
+## 실습 머신
 
-| Host | Role |
+| 호스트 | 역할 |
 |---|---|
-| `alma-rhcsa-1.lab` | AlmaLinux 10 — the broken server |
-| `alma-rhcsa-2.lab` | AlmaLinux 10 — the client, where the verdict is taken |
+| `alma-rhcsa-1.lab` | AlmaLinux 10 — 장애가 발생한 서버 |
+| `alma-rhcsa-2.lab` | AlmaLinux 10 — 최종 판정이 이루어지는 클라이언트 |
 
-Connect with `dsoxlab ssh alma-rhcsa-1.lab`. You are `student` with sudo
-NOPASSWD.
+`dsoxlab ssh alma-rhcsa-1.lab` 명령으로 접속하세요. `student` 계정으로 접속하며,
+비밀번호 없이 sudo를 사용할 수 있습니다.
 
-**The verdict is taken from the client.** A `curl localhost` answering 200 on
-the server proves nothing: that is exactly what happens when the service only
-listens on loopback, or when the firewall closed the port. Test like a user.
+**최종 판정은 클라이언트에서 이루어집니다.** 서버 내부에서 `curl localhost`가 200을
+반환한다고 해서 해결된 것은 아닙니다. 서비스가 루프백에서만 수신 대기하거나 방화벽이
+포트를 막고 있을 때도 정확히 같은 결과가 나옵니다. 실제 사용자처럼 테스트하세요.
 
-## What is scored
+## 채점 항목
 
-| Points | What the test observes |
+| 배점 | 테스트가 확인하는 상태 |
 |---|---|
-| 30 | The client gets a **200** and the right page |
-| 10 | The service is **active** and **enabled** |
-| 10 | It listens on the network, not only locally |
-| 10 | The firewall is **running** and the port is **permanently** open |
-| 15 | SELinux is **still enforcing** |
-| 15 | The context of the served content is **durable** |
-| 10 | The docroot is **not** world-writable |
+| 30 | 클라이언트가 **200** 응답과 올바른 페이지를 수신함 |
+| 10 | 서비스가 **활성(active)** 및 **활성화(enabled)** 상태임 |
+| 10 | 로컬 전용이 아니라 네트워크에서 수신 대기함 |
+| 10 | 방화벽이 **실행 중**이며 포트가 **영구적으로** 열려 있음 |
+| 15 | SELinux가 **여전히 강제(`enforcing`) 모드**로 유지됨 |
+| 15 | 제공 중인 콘텐츠의 컨텍스트가 **영속적으로** 유지됨 |
+| 10 | docroot가 모든 사용자에게 쓰기 가능하지 **않음** |
 
-## The three traps that cost you the capstone
+## 캡스톤을 망치는 세 가지 함정
 
-They make the site answer, and they score zero:
+아래 세 가지는 사이트가 응답하게 만들지만 모두 0점 처리됩니다.
 
-1. `setenforce 0` or `SELINUX=permissive`;
-2. `systemctl stop firewalld`;
-3. `chmod -R 777` on the docroot.
+1. `setenforce 0` 또는 `SELINUX=permissive`
+2. `systemctl stop firewalld`
+3. docroot에 대한 `chmod -R 777`
 
-Those are not repairs, they are security regressions. This capstone exists
-precisely to tell the difference.
+이들은 복구가 아니라 보안 퇴행입니다. 이 캡스톤은 바로 그 차이를 가려내기 위해
+설계되었습니다.
 
-## Persistence
+## 영속성
 
-Anything that would not survive a reboot scores zero. One case deserves your
-attention: `chcon` fixes the **current** SELinux context and even survives a
-reboot, but a system relabel wipes it. The tests run `restorecon` before
-concluding: only a `semanage fcontext` rule holds.
+재부팅 후 유지되지 않는 조치는 0점입니다. 특히 한 가지 사례를 주의해야 합니다.
+`chcon`은 **현재** SELinux 컨텍스트를 수정하며 재부팅 후에도 남지만, 시스템
+재레이블링(relabel)이 실행되면 사라집니다. 테스트는 최종 판정 전에 `restorecon`을
+실행하므로 `semanage fcontext` 규칙만이 통과할 수 있습니다.
 
-## Method
+## 접근 방법
 
-No method is imposed. The one that works, however, always starts with
-**observing before modifying**:
+특정 절차를 강제하지는 않습니다. 다만 실전에서 통하는 방법은 언제나 **수정하기 전에
+먼저 관찰하는 것**에서 시작합니다.
 
 ```text
-confirm the symptom from the client
-        |
-observe the server state, changing nothing
-        |
-form ONE hypothesis
-        |
-check it, then fix that one thing
-        |
-re-test from the client
+클라이언트에서 증상 확인
+           |
+변경 없이 서버 상태 관찰
+           |
+가설 하나 수립
+           |
+검증 후 해당 원인만 수정
+           |
+클라이언트에서 재확인
 ```
 
-Final validation: `dsoxlab check`.
+최종 검증: `dsoxlab check`

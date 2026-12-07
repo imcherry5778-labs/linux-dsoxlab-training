@@ -1,74 +1,73 @@
-# Drill — firewall
+# 드릴 — 방화벽
 
-**5 tasks, 100 points, 20 minutes. No hints.** Shared between RHCSA and LFCS:
-the subject names no tool, you use the one from your distribution (`firewalld` on
-AlmaLinux, `ufw` on Ubuntu). Your rules are checked **after a firewall reload**.
+**5개 과제, 100점, 20분. 힌트 없음.** RHCSA와 LFCS 공통 드릴입니다. 과제에서는
+도구 이름을 명시하지 않으므로 사용 중인 배포판의 도구를 사용하세요(AlmaLinux는
+`firewalld`, Ubuntu는 `ufw`). 작성한 규칙은 **방화벽을 다시 불러온 뒤** 검증합니다.
 
-## What a drill is
+## 드릴(실전 훈련)이란
 
-A drill is not a lab. There is no course here, and that is deliberate: you are in
-exam conditions. You are given a task list, a stopwatch and a machine, and you
-have to recall on your own gestures you have already practised.
+드릴은 일반 실습 랩이 아닙니다. 여기에는 강의 내용이 없으며, 이는 의도된 구성입니다.
+실제 시험 환경과 같은 조건이기 때문입니다. 과제 목록과 타이머, 그리고 머신 한 대만
+주어지며, 이미 연습해 둔 조작을 스스로 떠올려 수행해야 합니다.
 
-The difference with a lab comes down to three points:
+일반 실습 랩과의 차이는 세 가지로 요약됩니다.
 
-- **no hint is available**, not even in exchange for points;
-- **time counts**: 20 minutes for five tasks is the pace of the exam, not that of
-  learning;
-- **the tasks are independent**. If one resists, move on to the next and come
-  back to it: an untouched task costs less than a stopwatch run down on the
-  first one.
+- **힌트를 사용할 수 없습니다**. 점수를 차감하는 방식으로도 제공되지 않습니다.
+- **시간이 중요합니다**: 다섯 개 과제를 20분 안에 해결하는 것은 학습 속도가 아니라
+  실제 시험 속도입니다.
+- **각 과제는 서로 독립적입니다**. 한 과제가 잘 풀리지 않으면 다음 과제로 넘어갔다가
+  다시 돌아오세요. 손대지 못한 과제 하나보다 첫 번째 과제에서 시간을 모두 소진하는
+  쪽이 훨씬 큰 손실입니다.
 
-The passing score is set at **70 points out of 100**.
+합격 기준은 **100점 만점에 70점**입니다.
 
-## What you need to know before attempting it
+## 시작 전 알아둘 사항
 
-This drill does not measure your knowledge of a tool, but your grasp of a
-distinction: what is active now against what is written on the disk. If that
-split is not familiar to you, play the matching lab **first**: there you will
-find the course, the hints and the right to make mistakes that the drill will not
-give you.
+이 드릴은 특정 도구에 대한 암기력이 아니라, 지금 당장 활성화된 설정과 디스크에
+기록된 설정을 구분하는 감각을 평가합니다. 이 구분이 아직 익숙하지 않다면 해당하는
+실습 랩을 **먼저** 진행하세요. 드릴에서는 제공되지 않는 강의 설명과 힌트, 그리고
+마음껏 시행착오를 겪을 수 있는 환경이 그곳에 준비되어 있습니다.
 
-| What the drill exercises | The lab where it is taught |
+| 드릴에서 훈련하는 항목 | 학습할 수 있는 랩 |
 |---|---|
-| Zones, temporary rule against permanent rule, reload | `l4-firewall-persist` |
-| Opening a named service or a numbered port, and reading the gap between the two lists | `l4-firewall-persist` |
-| Knowing whether a port really listens, and who filters it | `l4-network-troubleshoot` |
+| 존(zone), 임시 규칙과 영구 규칙의 차이, 방화벽 다시 불러오기 | `l4-firewall-persist` |
+| 서비스 이름 또는 포트 번호 개방, 두 목록 간의 차이 파악 | `l4-firewall-persist` |
+| 포트의 실제 리스닝 여부와 필터링 주체 확인 | `l4-network-troubleshoot` |
 
-On the Ubuntu side, `ufw` is the subject of the `lfcs-firewall-ufw` lab. Careful:
-its README does not yet contain a course on the spot, it points to the online
-guide. The reasoning, however, is that of `l4-firewall-persist`.
+Ubuntu 환경의 `ufw`는 `lfcs-firewall-ufw` 랩에서 다룹니다. 다만 해당 랩의
+README에는 아직 자체 강의 본문이 수록되어 있지 않고 온라인 가이드를 안내하고 있으니
+참고하세요. 그래도 핵심 원리와 접근 방식은 `l4-firewall-persist` 랩과 동일합니다.
 
-## Getting into exam conditions
+## 시험 환경으로 들어가기
 
-Start the stopwatch before opening the task list, not after. Twenty minutes go by
-quickly, and the first exam reflex is to **read the five tasks first** to spot
-those that can be handled with a single command.
+과제 목록을 연 뒤가 아니라 열기 전에 타이머를 시작하세요. 20분은 금방 지나가므로,
+시험에서 가장 먼저 몸에 배어야 할 습관은 **다섯 개 과제를 먼저 끝까지 읽고** 명령
+한 줄로 끝낼 수 있는 과제부터 파악하는 것입니다.
 
-Three precautions specific to the firewall, in the order in which they matter:
+방화벽 작업에서 특히 지켜야 할 세 가지 주의 사항을 중요한 순서대로 정리했습니다.
 
-- **do not cut off your own session**. You are working over SSH: losing access
-  means losing the drill. Open a **second session** before enabling anything, and
-  make sure SSH is allowed **before** turning the firewall on, never after;
-- **reload, then check**. A rule that does not survive the reload is worth
-  nothing, and that is exactly what the check measures. Get into the habit of
-  reloading yourself, then re-reading the complete state of the firewall
-  (`firewall-cmd --list-all` or `ufw status verbose`): the list shown after the
-  reload is the only one that counts;
-- **do not confuse the three possible behaviours**. A port can be allowed, simply
-  not allowed, or explicitly denied. Those three cases are not read in the same
-  place in the tool's output: read the line, do not infer.
+- **자신의 접속 세션을 끊지 마세요**. 현재 SSH로 연결해 작업하고 있으므로 접속을
+  잃으면 드릴 전체를 실패하게 됩니다. 방화벽을 활성화하기 전에 **두 번째 세션**을
+  미리 열어 두고, 방화벽을 켠 뒤가 아니라 켜기 **전에** SSH가 허용되어 있는지 반드시
+  확인하세요.
+- **다시 불러온 뒤 확인하세요**. 방화벽을 다시 불러왔을 때 사라지는 규칙은 아무
+  의미가 없으며, 채점이 확인하는 것도 바로 이 부분입니다. 직접 방화벽을 다시 불러온
+  다음 전체 상태(`firewall-cmd --list-all` 또는 `ufw status verbose`)를 다시 읽는
+  습관을 들이세요. 다시 불러온 뒤에 출력되는 목록만이 최종적으로 인정됩니다.
+- **세 가지 동작 상태를 혼동하지 마세요**. 포트는 허용된 상태, 단순히 허용되지 않은
+  상태, 그리고 명시적으로 거부된 상태로 나뉩니다. 도구 출력에서 이 세 가지가 표시되는
+  위치는 서로 다르므로 짐작하지 말고 해당 줄을 직접 확인하세요.
 
-One last reflex: when a port is not in the zone you think it is, it is not the
-rule that is wrong, it is the zone. Check which zone your interface is attached to
-before suspecting the syntax.
+마지막으로 한 가지 습관을 더 기억하세요. 열어 둔 포트가 생각한 존에 보이지 않는다면
+규칙이 틀린 것이 아니라 존이 잘못 지정된 것입니다. 명령 구문을 의심하기 전에 먼저
+해당 인터페이스가 어느 존에 연결되어 있는지 확인하세요.
 
-## Afterwards
+## 실습을 마친 뒤
 
-The marking does not only say how many points you got: it says **which task**
-failed and **what the system contained** at the moment of the check. Read it
-again before replaying.
+채점 결과는 획득한 점수만 알려 주지 않습니다. **어느 과제**에서 실패했는지, 그리고
+검증 시점에 **시스템에 실제로 어떤 상태가 기록되어 있었는지**까지 함께 보여 줍니다.
+다시 도전하기 전에 결과를 꼼꼼히 읽어 보세요.
 
-A drill is meant to be replayed. The second attempt serves to measure what you
-retained from your mistakes, not to memorise answers: the exact values matter less
-than the gestures, which transpose to any wording.
+드릴은 반복해서 훈련하도록 설계되었습니다. 두 번째 시도는 정답을 외우기 위한 것이
+아니라 이전 실수에서 무엇을 체득했는지 확인하는 과정입니다. 구체적인 설정 값보다
+중요한 것은 어떤 문제 문구에도 그대로 적용할 수 있는 기본 조작과 절차입니다.

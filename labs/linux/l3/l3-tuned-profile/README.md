@@ -1,48 +1,35 @@
-# Lab — tuned performance profile
+# 실습 — tuned 성능 프로파일
 
-## Reminder
+## 핵심 복습
 
-[**tuned on the companion guide**](https://www.stephane-robert.info/en/docs/linux/operate/tuned/)
+[**tuned 연계 가이드**](https://www.stephane-robert.info/en/docs/linux/operate/tuned/) (영문)
 
-`tuned` applies a named bundle of kernel/sysfs tunings. `tuned-adm list` shows
-available profiles, `tuned-adm active` the current one, `tuned-adm profile
-<name>` switches. The active choice is saved in `/etc/tuned/active_profile`, so it
-persists. The `tuned` service must run.
+`tuned`는 커널과 sysfs 튜닝 설정을 이름으로 묶어 한꺼번에 적용합니다. `tuned-adm list`는 사용 가능한 프로파일 목록을, `tuned-adm active`는 현재 활성 프로파일을 보여 주며, `tuned-adm profile <name>`으로 프로파일을 전환합니다. 선택한 프로파일은 `/etc/tuned/active_profile`에 저장되므로 재부팅 후에도 유지됩니다. 이 기능이 동작하려면 `tuned` 서비스가 실행 중이어야 합니다.
 
-## The course
+## 개념 및 실습 강의
 
-The examples below switch between `balanced`, `powersave` and a home-made
-profile named `atelier-demo`: the challenge will ask you for another profile,
-for another use. The goal is to learn the method and to know how to prove that a
-profile is really in force, not to copy a line. Every output comes from an
-AlmaLinux 10 VM with `tuned-2.27.0`.
+아래 예제에서는 `balanced`, `powersave`, 그리고 직접 만든 `atelier-demo` 프로파일 사이를 오가며 전환합니다. 실제 챌린지에서는 다른 용도에 맞는 다른 프로파일을 요구합니다. 목표는 명령어 한 줄을 그대로 복사하는 것이 아니라 설정 방법과 프로파일이 실제로 적용되었는지 검증하는 절차를 익히는 것입니다. 모든 출력 결과는 `tuned-2.27.0`이 설치된 AlmaLinux 10 VM에서 수집했습니다.
 
-### Where the profiles live, and which one is active
+### 프로파일의 저장 위치와 현재 활성 프로파일 확인
 
-A profile is a directory containing a `tuned.conf` file. Two locations, and the
-precedence rule that goes with them:
+프로파일은 `tuned.conf` 파일을 담고 있는 하나의 디렉터리입니다. 프로파일이 저장되는 위치는 두 곳이며, 이에 따른 우선순위 규칙이 존재합니다.
 
-| Location | Contents |
+| 위치 | 내용 |
 |---|---|
-| `/usr/lib/tuned/profiles/<name>/tuned.conf` | the profiles shipped by the distribution, not to be modified |
-| `/etc/tuned/profiles/<name>/tuned.conf` | your own profiles |
+| `/usr/lib/tuned/profiles/<name>/tuned.conf` | 배포판이 제공하는 기본 프로파일(직접 수정 금지) |
+| `/etc/tuned/profiles/<name>/tuned.conf` | 사용자가 작성하는 로컬 프로파일 |
 
-A local profile with the same name as a system profile **replaces** it. Checked:
-by dropping a `/etc/tuned/profiles/powersave/tuned.conf` with a mere
-`summary=Version locale de powersave`, that is the description `tuned-adm list`
-shows, and it goes back to the system one as soon as the local directory is
-removed.
+시스템 프로파일과 이름이 같은 로컬 프로파일은 시스템 프로파일을 **대체**합니다. 실제로 `/etc/tuned/profiles/powersave/tuned.conf`에 `summary=Version locale de powersave` 한 줄만 넣어 확인해 보면 `tuned-adm list`에 해당 설명이 표시되며, 로컬 디렉터리를 삭제하자마자 다시 시스템 기본 설명으로 돌아옵니다.
 
-The current state is read in three places, and you have to know all three
-because they do not say the same thing:
+현재 상태는 세 곳에서 확인할 수 있으며, 각각 알려 주는 의미가 다르므로 세 가지 모두 알아 두어야 합니다.
 
 ```bash
-tuned-adm active                  # what the daemon is applying right now
-cat /etc/tuned/active_profile     # what will be reapplied at the next boot
-cat /etc/tuned/profile_mode       # auto (recommended) or manual (chosen)
+tuned-adm active                  # 현재 데몬이 적용 중인 프로파일
+cat /etc/tuned/active_profile     # 다음 부팅 시 다시 적용될 프로파일
+cat /etc/tuned/profile_mode       # auto(권장 자동 선택) 또는 manual(수동 지정)
 ```
 
-On the demonstration VM, before any handling:
+아무 작업도 하지 않은 시연 VM의 초기 상태는 다음과 같습니다.
 
 ```text
 Current active profile: virtual-guest
@@ -50,10 +37,7 @@ virtual-guest
 auto
 ```
 
-`auto` means nobody has chosen: `tuned` asked `tuned-adm recommend` for its
-opinion, which inspects the role of the machine and answers `virtual-guest`
-here. As soon as you run a `tuned-adm profile <name>`, the mode switches to
-`manual` and the recommendation is no longer consulted.
+`auto`는 아무도 프로파일을 수동으로 고르지 않았다는 뜻입니다. 이때 `tuned`는 `tuned-adm recommend`에 판단을 맡기며, 이 도구는 머신의 역할을 조사해 여기서는 `virtual-guest`를 반환합니다. `tuned-adm profile <name>`을 한 번이라도 실행하면 모드가 `manual`로 바뀌며, 이후로는 자동 권장 값을 참조하지 않습니다.
 
 ```bash
 tuned-adm list
@@ -72,16 +56,11 @@ Available profiles:
 Current active profile: virtual-guest
 ```
 
-The choice is made on the **use** of the machine: `latency-performance` or
-`network-latency` for a workload sensitive to response time, `powersave` on
-battery, `virtual-guest` in a VM, `balanced` when in doubt. The companion guide
-gives the full table. A bad choice breaks nothing: at worst the machine is
-sub-optimal, and a second `tuned-adm profile` fixes it.
+프로파일은 머신의 **용도**에 따라 선택합니다. 응답 시간에 민감한 워크로드에는 `latency-performance` 또는 `network-latency`, 배터리 구동 환경에는 `powersave`, 가상 머신에는 `virtual-guest`, 판단이 애매할 때는 `balanced`를 사용합니다. 전체 목록과 비교표는 연계 가이드에서 확인할 수 있습니다. 프로파일을 잘못 고르더라도 시스템이 망가지지는 않습니다. 기껏해야 최적화가 덜 될 뿐이며, `tuned-adm profile`을 다시 실행하면 바로 수정할 수 있습니다.
 
-### What a profile really tunes: plugins, not a sysctl file
+### 프로파일이 실제로 조정하는 것: sysctl 파일이 아닌 플러그인
 
-Opening a `tuned.conf` dispels the idea that a profile is just a list of
-`sysctl`. Each section between brackets is a **plugin**:
+`tuned.conf` 파일을 열어 보면 프로파일이 단순한 `sysctl` 목록이 아니라는 점을 바로 알 수 있습니다. 대괄호로 묶인 각 섹션이 하나의 **플러그인**입니다.
 
 ```bash
 sed -n '1,20p' /usr/lib/tuned/profiles/balanced/tuned.conf
@@ -106,13 +85,9 @@ platform_profile=balanced
 alpm=med_power_with_dipm
 ```
 
-`[cpu]` drives the frequency governor, `[modules]` loads or unloads kernel
-modules, `[scsi_host]` writes into `/sys`, `[vm]` and `[sysctl]` set kernel
-parameters. This is why a profile can partially fail in a VM: the hypervisor
-does not expose the hardware that some plugins want to drive.
+`[cpu]`는 CPU 주파수 거버너를 제어하고, `[modules]`는 커널 모듈을 적재하거나 해제하며, `[scsi_host]`는 `/sys`에 값을 쓰고, `[vm]`과 `[sysctl]`은 커널 매개변수를 설정합니다. 가상 머신에서 프로파일 적용이 부분적으로 실패할 수 있는 이유가 바로 여기에 있습니다. 일부 플러그인이 제어하려는 하드웨어를 하이퍼바이저가 노출하지 않기 때문입니다.
 
-The `include=` keyword lets you **derive** an existing profile rather than copy
-it:
+`include=` 키워드를 사용하면 기존 프로파일을 통째로 복사하지 않고 **파생**할 수 있습니다.
 
 ```bash
 grep -rn '^include' /usr/lib/tuned/profiles/*/tuned.conf
@@ -126,13 +101,11 @@ grep -rn '^include' /usr/lib/tuned/profiles/*/tuned.conf
 [...]
 ```
 
-Almost all the shipped profiles are derivatives: three or four base profiles,
-and variants that add their own touch.
+배포판에 기본 포함된 프로파일의 대부분은 파생 프로파일입니다. 서너 개의 기본 프로파일 위에 목적별 변형을 덧붙이는 구조로 되어 있습니다.
 
-### Writing your own profile
+### 사용자 정의 프로파일 작성하기
 
-The real need is rarely "one of the fifteen profiles shipped": it is "this one,
-plus two settings of my own". You derive, you do not copy.
+실무에서는 기본 제공되는 열다섯 가지 프로파일 중 하나를 그대로 쓰기보다 "이 프로파일을 바탕으로 내 설정 두 가지를 덧붙이고 싶다"는 요구가 훨씬 많습니다. 이때는 복사하지 말고 파생하세요.
 
 ```bash
 sudo mkdir -p /etc/tuned/profiles/atelier-demo
@@ -147,28 +120,25 @@ net.core.somaxconn = 2048
 EOF
 ```
 
-It appears in the list immediately, without restarting the service:
+서비스를 재시작하지 않아도 프로파일 목록에 즉시 나타납니다.
 
 ```text
 - atelier-demo                - Profil de demonstration derive de balanced
 ```
 
-You apply it, and you measure before/after:
+이제 프로파일을 적용하고 전후 값을 비교해 보겠습니다.
 
 ```bash
-sysctl -n vm.swappiness net.core.somaxconn     # 30 and 4096
+sysctl -n vm.swappiness net.core.somaxconn     # 30과 4096
 sudo tuned-adm profile atelier-demo
-sysctl -n vm.swappiness net.core.somaxconn     # 45 and 2048
+sysctl -n vm.swappiness net.core.somaxconn     # 45와 2048
 ```
 
-`tuned-adm profile_info` confirms along the way that the `summary` read is
-indeed the one from the local file.
+`tuned-adm profile_info`를 실행하면 읽어 들인 `summary`가 실제로 로컬 파일에 작성한 내용임을 함께 확인할 수 있습니다.
 
-### Checking with `tuned-adm verify`, and reading the real log
+### `tuned-adm verify`로 검증하고 실제 로그 읽기
 
-`tuned-adm verify` reads the real state of the system back and compares it to
-the settings expected by the active profile. This is the command that answers
-"is my profile still applied?". Let us simulate a drift:
+`tuned-adm verify`는 현재 시스템의 실제 상태를 다시 읽어 활성 프로파일이 기대하는 설정값과 비교합니다. "지금도 내 프로파일이 그대로 적용되어 있는가?"라는 질문에 답해 주는 명령어입니다. 일부러 설정 이탈(drift)을 일으켜 보겠습니다.
 
 ```bash
 sudo sysctl -w vm.swappiness=90
@@ -181,18 +151,16 @@ You can mostly fix this by restarting the TuneD daemon, e.g.:
   systemctl restart tuned
 ```
 
-The message does not say **what** has drifted. The detail is in
-`/var/log/tuned/tuned.log`, and nowhere else:
+이 메시지는 **무엇이** 어긋났는지 알려 주지 않습니다. 자세한 내용은 오직 `/var/log/tuned/tuned.log`에서만 확인할 수 있습니다.
 
 ```text
 ERROR  tuned.plugins.base: verify: failed: 'vm.swappiness' = '90', expected '45'
 INFO   tuned.plugins.base: verify: passed: 'net.core.somaxconn' = '2048'
 ```
 
-A `sudo systemctl restart tuned` reapplies the profile and `vm.swappiness` goes
-back to 45.
+`sudo systemctl restart tuned`를 실행하면 프로파일이 다시 적용되면서 `vm.swappiness`가 45로 돌아옵니다.
 
-On this VM, `verify` fails **even without a drift**, with these lines:
+한편 이 VM에서는 설정을 건드리지 **않았더라도** `verify`가 다음 항목들 때문에 실패합니다.
 
 ```text
 ERROR  verify: failed: 'module 'cpufreq_conservative' is not loaded'
@@ -200,44 +168,31 @@ ERROR  verify: failed: device host0: 'alpm' = 'max_performance', expected 'med_p
 ERROR  verify: failed: device cpu0: 'boost' = 'None', expected '1'
 ```
 
-None of those three lines comes from the `tuned.conf` written above: they come
-from `balanced`, which the profile inherits from. This is concrete proof that
-`include=` works. And it is also the "normal" failure in a virtual machine
-reported by the guide: the `cpufreq_conservative` module is built into the
-kernel (`modprobe: FATAL: Module cpufreq_conservative is builtin`), and virtual
-disks refuse power management (`Errno 95 Operation not supported`). On physical
-hardware, `verify` must pass.
+이 세 줄은 모두 방금 작성한 `tuned.conf`가 아니라 상속받은 `balanced` 프로파일에서 비롯된 것입니다. 이는 `include=`가 정상적으로 동작하고 있다는 구체적인 증거이기도 합니다. 동시에 연계 가이드에서 언급하는 가상 머신 환경의 "정상적인" 실패 사례입니다. `cpufreq_conservative` 모듈은 커널에 내장되어 있고(`modprobe: FATAL: Module cpufreq_conservative is builtin`), 가상 디스크는 전력 관리 제어를 거부합니다(`Errno 95 Operation not supported`). 물리 하드웨어에서는 `verify`가 통과해야 합니다.
 
-> A trap to know about: `journalctl -u tuned` is useless for diagnosing a
-> profile. During a full profile change, it only showed the five
-> `Starting`/`Started` lines from systemd. All the useful detail (plugin by
-> plugin, value by value) goes to `/var/log/tuned/tuned.log`.
+> 알아 두어야 할 함정: 프로파일을 진단할 때 `journalctl -u tuned`는 도움이 되지 않습니다. 프로파일을 완전히 전환하는 동안에도 systemd가 남긴 `Starting`/`Started` 다섯 줄만 출력합니다. 플러그인별, 항목별 상세 기록은 모두 `/var/log/tuned/tuned.log`에 저장됩니다.
 
-### The trap that costs hours: tuned and `/etc/sysctl.d/`
+### 몇 시간을 허비하게 만드는 함정: tuned와 `/etc/sysctl.d/`
 
-On this VM, `vm.swappiness` is 30 although the kernel default is 60, and
-**no** file declares it:
+이 VM에서 커널 기본값이 60인 `vm.swappiness`가 30으로 설정되어 있지만, 이를 선언한 sysctl 파일은 **하나도** 없습니다.
 
 ```bash
 grep -rn swappiness /etc/sysctl.conf /etc/sysctl.d/ /usr/lib/sysctl.d/
-# (no match)
+# (일치하는 결과 없음)
 grep -n swappiness /usr/lib/tuned/profiles/virtual-guest/tuned.conf
 # 23:vm.swappiness = 30
 ```
 
-The culprit is therefore the active profile. First habit to acquire: **before
-looking for a phantom `sysctl` file, look at the tuned profile**.
+원인은 활성 프로파일입니다. 첫 번째로 익혀야 할 습관은 **존재하지 않는 `sysctl` 파일을 찾아 헤매기 전에 먼저 tuned 프로파일을 확인하는 것**입니다.
 
-Who wins when both declare the same parameter? The service starts **after**
-`systemd-sysctl`:
+그렇다면 양쪽 모두가 같은 매개변수를 선언했을 때는 누가 이길까요? 서비스 자체는 `systemd-sysctl`보다 **나중에** 시작됩니다.
 
 ```bash
 systemctl show tuned.service -p After --value | tr ' ' '\n' | grep sysctl
 # systemd-sysctl.service
 ```
 
-You could conclude that tuned overrides the administrator. The machine says the
-opposite. By dropping a competing file:
+이것만 보면 tuned가 관리자 설정을 덮어쓸 것 같지만, 실제 머신에서는 정반대로 동작합니다. 경쟁하는 설정 파일을 하나 넣어 확인해 보겠습니다.
 
 ```bash
 echo 'vm.swappiness = 60' | sudo tee /etc/sysctl.d/99-atelier.conf
@@ -245,38 +200,32 @@ sudo systemctl restart tuned
 sysctl -n vm.swappiness       # 60
 ```
 
-And after a full **reboot**, still 60. The tuned log explains why:
+시스템을 완전히 **재부팅**한 뒤에도 값은 여전히 60입니다. tuned 로그를 보면 그 이유가 나옵니다.
 
 ```text
 INFO  tuned.plugins.plugin_sysctl: reapplying system sysctl
 INFO  tuned.plugins.plugin_sysctl: Overriding sysctl parameter 'vm.swappiness' from '30' to '60'
 ```
 
-This is the `reapply_sysctl = 1` option of `/etc/tuned/tuned-main.conf`, active
-by default: after applying its profile, tuned **reads** `/etc/sysctl.d/` again
-and lets it have the last word. So remember the real order:
+이는 `/etc/tuned/tuned-main.conf`에서 기본으로 켜져 있는 `reapply_sysctl = 1` 옵션 때문입니다. tuned는 자신의 프로파일을 적용한 뒤 `/etc/sysctl.d/`를 **다시 읽어** 관리자 설정에 최종 우선권을 넘겨줍니다. 실제 우선순위는 다음과 같습니다.
 
-1. the tuned profile beats the kernel default;
-2. a file in `/etc/sysctl.d/` beats the tuned profile.
+1. tuned 프로파일이 커널 기본값을 이깁니다.
+2. `/etc/sysctl.d/`의 파일이 tuned 프로파일을 이깁니다.
 
-Practical consequence: after such a battle, `tuned-adm verify` fails, and
-legitimately so. It reports `'vm.swappiness' = '60', expected '30'`, in other
-words "the system no longer matches its profile". This is not a bug, it is a
-deliberate arbitration.
+실무상 결과도 기억해 두세요. 이렇게 충돌이 발생하면 `tuned-adm verify`가 실패하며, 이는 지극히 정상적인 결과입니다. 로그에 `'vm.swappiness' = '60', expected '30'`이 기록되는데, 즉 "시스템이 현재 프로파일과 일치하지 않는다"는 뜻입니다. 버그가 아니라 의도된 우선순위 조정 결과입니다.
 
-### What rolls back, and what stays
+### 원복되는 설정과 남는 설정
 
-Two mechanisms coexist, and they do not undo themselves the same way.
+두 가지 메커니즘이 함께 공존하지만, 설정을 되돌리는 방식은 서로 다릅니다.
 
-`tuned` **restores** what it changed. When leaving a profile, it puts back the
-values it had recorded before applying it:
+`tuned`는 자신이 바꾼 값을 **복원**합니다. 다른 프로파일로 전환할 때, 이전 프로파일을 적용하기 전에 기록해 두었던 원래 값으로 되돌려 놓습니다.
 
 ```bash
 sudo tuned-adm profile atelier-demo     # swappiness 45, somaxconn 2048
 sudo tuned-adm profile balanced         # swappiness 60, somaxconn 4096
 ```
 
-`tuned-adm off` does the same, more radically:
+`tuned-adm off`도 같은 방식으로 동작하되 한층 더 전면적으로 원복합니다.
 
 ```bash
 sudo tuned-adm off
@@ -287,50 +236,40 @@ tuned-adm active
 No current active profile.
 ```
 
-Measured before and after, on the `virtual-guest` profile: `vm.swappiness` goes
-from 30 to 60 and `vm.dirty_ratio` from 30 to 20, that is the kernel defaults.
-The log confirms it (`terminating TuneD, rolling back all changes`). Two side
-effects to know about: `/etc/tuned/active_profile` becomes **empty**, and
-`/etc/tuned/profile_mode` switches to `manual`. So the `off` is persistent too.
-To go back to the automatic recommendation:
+`virtual-guest` 프로파일에서 전후를 측정해 보면 `vm.swappiness`가 30에서 60으로, `vm.dirty_ratio`가 30에서 20으로 커널 기본값까지 되돌아갑니다. 로그에서도 `terminating TuneD, rolling back all changes`를 확인할 수 있습니다. 다만 두 가지 부수 효과를 기억해야 합니다. `/etc/tuned/active_profile`이 **비어 있게** 되고, `/etc/tuned/profile_mode`는 `manual`로 바뀝니다. 즉 `off` 상태 역시 영구적으로 유지됩니다. 자동 권장 프로파일로 되돌리려면 다음 명령을 실행하세요.
 
 ```bash
 sudo tuned-adm auto_profile
 ```
 
-`/etc/sysctl.d/`, on the other hand, restores **nothing**. Removing the file
-dropped above leaves the value in place, and even a `sysctl --system` does not
-bring it back:
+반면 `/etc/sysctl.d/`는 **아무것도** 복원하지 않습니다. 앞서 넣었던 파일을 삭제해도 변경된 값은 그대로 남아 있으며, `sysctl --system`을 다시 실행해도 원래대로 돌아오지 않습니다.
 
 ```bash
 sudo rm -f /etc/sysctl.d/99-atelier.conf
-sysctl -n vm.swappiness           # 60, still
+sysctl -n vm.swappiness           # 여전히 60
 sudo sysctl --system >/dev/null
-sysctl -n vm.swappiness           # 60, again
+sysctl -n vm.swappiness           # 여전히 60
 sudo systemctl restart tuned
-sysctl -n vm.swappiness           # 30: the profile takes over again
+sysctl -n vm.swappiness           # 30: 프로파일이 다시 주도권을 잡음
 ```
 
-A `sysctl` value lives in memory until the reboot: removing the file removes the
-instruction, not its effect. Here it is tuned that repairs, because its profile
-declares the parameter explicitly. Without tuned, you would have had to set it
-back by hand with `sysctl -w`.
+`sysctl` 값은 재부팅 전까지 메모리에 그대로 유지됩니다. 파일을 지우면 지시문만 사라질 뿐 이미 적용된 효과까지 취소되지는 않습니다. 여기서는 tuned 프로파일이 해당 매개변수를 명시적으로 선언하고 있었기 때문에 tuned를 재시작해 값을 복구할 수 있었습니다. tuned가 없었다면 `sysctl -w`로 직접 되돌려야 했을 것입니다.
 
-### Troubleshooting
+### 문제 해결 (트러블슈팅)
 
-| Symptom | Likely cause |
+| 증상 | 추정 원인 |
 |---|---|
-| `Cannot talk to TuneD daemon via DBus. Is TuneD daemon running?` | the service is stopped: `sudo systemctl enable --now tuned` |
-| `It seems that tuned daemon is not running, preset profile is not activated` | same; the `Preset profile:` line that follows shows the profile that will be applied at boot |
-| `Unable to switch profile: Requested profile 'x' doesn't exist.` | typo; the previous profile stays active, nothing is broken |
-| `Verification failed, current system settings differ...` | read `/var/log/tuned/tuned.log`: the `verify: failed:` line names the parameter |
-| `verify` fails on `alpm`, `boost` or a kernel module | normal in a VM: the hardware cannot be driven, `systemctl restart tuned` reapplies what can be |
-| A parameter does not take the value from the profile | a file in `/etc/sysctl.d/` declares it too and wins (`reapply_sysctl`) |
-| A parameter is set although no file declares it | it is the tuned profile: `grep -n <param> /usr/lib/tuned/profiles/<profile>/tuned.conf` |
-| The profile is no longer the right one after a reboot | check `/etc/tuned/active_profile` and `/etc/tuned/profile_mode`: in `auto`, it is `tuned-adm recommend` that decides |
-| `journalctl -u tuned` shows nothing useful | that is expected: the detail is in `/var/log/tuned/tuned.log` |
+| `Cannot talk to TuneD daemon via DBus. Is TuneD daemon running?` | 서비스가 중지됨: `sudo systemctl enable --now tuned` 실행 |
+| `It seems that tuned daemon is not running, preset profile is not activated` | 동일 원인. 이어서 나오는 `Preset profile:` 줄이 부팅 시 적용될 프로파일을 표시 |
+| `Unable to switch profile: Requested profile 'x' doesn't exist.` | 프로파일 이름 오타. 기존 프로파일이 그대로 유지되며 망가지는 것은 없음 |
+| `Verification failed, current system settings differ...` | `/var/log/tuned/tuned.log` 확인: `verify: failed:` 줄에 문제 매개변수가 표시됨 |
+| `alpm`, `boost` 또는 커널 모듈에서 `verify` 실패 | VM 환경의 정상 동작: 하드웨어 제어 불가, `systemctl restart tuned`로 가능한 항목만 재적용 |
+| 매개변수에 프로파일 값이 적용되지 않음 | `/etc/sysctl.d/`의 파일이 같은 항목을 선언해 우선 적용됨(`reapply_sysctl`) |
+| 선언한 파일이 없는데 매개변수 값이 변경되어 있음 | tuned 프로파일 설정임: `grep -n <param> /usr/lib/tuned/profiles/<profile>/tuned.conf`로 확인 |
+| 재부팅 후 프로파일이 의도한 것과 달라짐 | `/etc/tuned/active_profile`과 `/etc/tuned/profile_mode` 확인: `auto` 모드에서는 `tuned-adm recommend`가 결정 |
+| `journalctl -u tuned`에 유용한 정보가 없음 | 정상 동작: 상세 로그는 `/var/log/tuned/tuned.log`에 기록됨 |
 
-To undo everything and start again from the initial state:
+모든 실습 변경 사항을 원복하고 초기 상태로 돌아가려면 다음 명령을 실행하세요.
 
 ```bash
 sudo rm -rf /etc/tuned/profiles/atelier-demo

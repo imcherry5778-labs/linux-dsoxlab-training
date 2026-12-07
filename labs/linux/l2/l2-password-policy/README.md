@@ -1,37 +1,30 @@
-# Lab — password aging & complexity
+# 실습 — 비밀번호 만료 기간 및 복잡성 정책
 
-## Reminder
+## 핵심 복습
 
-[**Users & groups on the companion guide**](https://www.stephane-robert.info/en/docs/linux/secure/users-groups/)
+[**사용자 및 그룹 연계 가이드**](https://www.stephane-robert.info/en/docs/linux/secure/users-groups/) (영문)
 
-`chage -M <max> -m <min> -W <warn> <user>` sets per-account aging (`chage -l`
-shows it). `/etc/login.defs` holds `PASS_MAX_DAYS` and friends — the defaults
-applied to newly created accounts. `/etc/security/pwquality.conf` enforces
-complexity, e.g. `minlen` for the minimum length.
+`chage -M <max> -m <min> -W <warn> <user>`는 계정별 비밀번호 만료 정책을 설정하고(`chage -l`로 확인), `/etc/login.defs`는 새로 생성되는 계정에 적용될 기본값(`PASS_MAX_DAYS` 등)을 보관합니다. `/etc/security/pwquality.conf`는 최소 길이(`minlen`)와 같은 비밀번호 복잡성 규칙을 강제합니다.
 
-## The course
+## 개념 및 실습 강의
 
-The examples below work on two demonstration accounts, `pwd-demo-lea` and
-`pwd-demo-tom`, with different delays and different lengths from those of the
-challenge: the challenge will ask you for another account and other values. The
-point is to learn the method, not to copy a line.
+아래 예제에서는 `pwd-demo-lea`와 `pwd-demo-tom`이라는 두 개의 시연용 계정을 사용하며, 챌린지와는 다른 기간과 길이 값을 적용합니다. 실제 챌린지에서는 다른 계정과 다른 수치를 요구합니다. 목표는 명령어 한 줄을 그대로 복사하는 것이 아니라 설정 원리와 절차를 익히는 것입니다.
 
-All the outputs on this page were taken on an AlmaLinux 10.2 VM.
+이 페이지의 모든 출력 결과는 AlmaLinux 10.2 VM에서 직접 실행해 수집한 것입니다.
 
-### Three settings, three places, three scopes
+### 세 가지 설정, 세 개의 위치, 세 가지 적용 범위
 
-This is the point that costs the most when you mix them up:
+이 세 가지를 혼동하면 실무와 시험에서 가장 큰 대가를 치르게 됩니다.
 
-| What you set | Where | Who it acts on |
+| 설정 대상 | 설정 위치 | 적용 대상 |
 |---|---|---|
-| the aging of one specific account | `chage`, which writes into `/etc/shadow` | that account, immediately |
-| the default aging | `/etc/login.defs` | accounts created **afterwards**, never the existing ones |
-| the quality required of a password | `/etc/security/pwquality.conf` | every password entry, right away |
+| 특정 계정의 비밀번호 만료 기간 | `chage` (`/etc/shadow`에 기록) | 해당 계정에 즉시 적용 |
+| 기본 비밀번호 만료 기간 | `/etc/login.defs` | **이후에** 생성되는 계정만 적용(기존 계정은 변경 안 됨) |
+| 비밀번호에 요구되는 복잡성 품질 | `/etc/security/pwquality.conf` | 모든 비밀번호 입력에 즉시 적용 |
 
-Hardening `/etc/login.defs` therefore touches **no** account already present,
-and `chage` on one account changes nothing for the next ones. You need both.
+따라서 `/etc/login.defs`의 보안 설정을 강화하더라도 이미 존재하는 계정에는 **전혀** 영향을 미치지 않으며, 한 계정에 `chage`를 적용해도 다음에 생성될 계정에는 반영되지 않습니다. 두 설정을 모두 구성해야 합니다.
 
-### The demonstration setup
+### 시연 환경 구성
 
 ```bash
 sudo useradd -m -s /bin/bash pwd-demo-lea
@@ -42,7 +35,7 @@ id pwd-demo-lea
 uid=1005(pwd-demo-lea) gid=1007(pwd-demo-lea) groups=1007(pwd-demo-lea)
 ```
 
-Before setting anything, look at what the account received at birth:
+아무것도 설정하기 전에 계정이 생성 시점에 부여받은 기본값을 먼저 확인해 보겠습니다.
 
 ```bash
 sudo chage -l pwd-demo-lea
@@ -58,18 +51,11 @@ Maximum number of days between password change		: 99999
 Number of days of warning before password expires	: 7
 ```
 
-`99999` days, about 273 years: that is the way to say "never". These values do
-not come out of nowhere, they were copied from `/etc/login.defs` at `useradd`
-time; we come back to it below.
+`99999`일은 약 273년에 해당하며, 사실상 "만료 없음(never)"을 뜻합니다. 이 값들은 임의로 정해진 것이 아니라 `useradd` 실행 시점에 `/etc/login.defs`에서 복사된 것입니다. 이 동작은 아래에서 다시 다루겠습니다.
 
-The labels of `chage -l` are translatable strings, and a script that parses them
-breaks as soon as the machine changes language. On this VM the question does not
-arise (`locale -a | grep '^fr'` returns nothing, no French locale is installed,
-and the output stays in English even with `LC_ALL=fr_FR.UTF-8`), but take up the
-reflex that works everywhere: `sudo LC_ALL=C chage -l pwd-demo-lea`.
+`chage -l`의 항목 라벨은 로케일에 따라 번역되는 문자열이므로, 출력을 파싱하는 스크립트는 머신의 언어 설정이 바뀌는 순간 깨질 수 있습니다. 이 VM에서는 프랑스어 로케일이 설치되어 있지 않아(`locale -a | grep '^fr'`가 아무것도 반환하지 않으며 `LC_ALL=fr_FR.UTF-8`을 지정해도 영어로 출력됨) 당장 문제가 생기지 않지만, 어느 환경에서나 안전하게 동작하도록 `sudo LC_ALL=C chage -l pwd-demo-lea`를 사용하는 습관을 들이세요.
 
-A brand new account does not have a usable password yet. The guide says so, and
-`/etc/shadow` confirms it: the field contains a `!`.
+막 생성된 계정에는 아직 사용할 수 있는 비밀번호가 설정되어 있지 않습니다. 연계 가이드에서도 설명하듯 `/etc/shadow`의 비밀번호 필드에 `!`가 들어 있는 것을 확인할 수 있습니다.
 
 ```bash
 sudo passwd -S pwd-demo-lea
@@ -81,9 +67,9 @@ pwd-demo-lea L 2026-07-22 0 99999 7 -1
 pwd-demo-lea : [!]
 ```
 
-### Setting a policy on an account: `chage -M`, `-m`, `-W`
+### 계정별 정책 설정하기: `chage -M`, `-m`, `-W`
 
-The three options are set with a single command:
+세 가지 옵션은 명령어 한 줄로 한꺼번에 설정할 수 있습니다.
 
 ```bash
 sudo chage -M 45 -m 3 -W 10 pwd-demo-lea
@@ -100,15 +86,11 @@ Maximum number of days between password change		: 45
 Number of days of warning before password expires	: 10
 ```
 
-- **`-M`** (maximum): the password must be changed after that many days. The
-  `Password expires` line is not a value you enter: it is **computed**, it is the
-  date of the last change plus the maximum. Here Jul 22 + 45 days gives Sep 05.
-- **`-m`** (minimum): the delay during which the person can **not** change their
-  password a second time. It prevents working around a history by chaining
-  changes to come back to the old password.
-- **`-W`** (warning): number of warning days before the deadline.
+- **`-M`** (최대 사용 기간): 이 일수가 지나면 비밀번호를 반드시 변경해야 합니다. `Password expires` 줄은 직접 입력하는 값이 아니라 마지막 변경일에 최대 사용 기간을 더해 **자동 계산되는 값**입니다. 여기서는 7월 22일(Jul 22)에 45일을 더해 9월 5일(Sep 05)이 되었습니다.
+- **`-m`** (최소 사용 기간): 사용자가 비밀번호를 다시 변경할 수 **없는** 대기 일수입니다. 비밀번호를 연속으로 여러 번 바꿔 이전 비밀번호로 되돌리는 이력 우회 행위를 막아 줍니다.
+- **`-W`** (경고 기간): 만료 기한 전에 경고를 표시할 일수입니다.
 
-These three settings live in `/etc/shadow`, in fields 4, 5 and 6:
+이 세 가지 설정은 `/etc/shadow`의 4, 5, 6번째 필드에 저장됩니다.
 
 ```bash
 sudo awk -F: '$1=="pwd-demo-lea"' /etc/shadow
@@ -118,9 +100,7 @@ sudo awk -F: '$1=="pwd-demo-lea"' /etc/shadow
 pwd-demo-lea:!:20656:3:45:10:::
 ```
 
-The third field (`20656`) is the date of the last change, counted in **days
-since 1 January 1970**. That is the number `chage -l` translates into a readable
-date, and you can do the conversion yourself:
+세 번째 필드(`20656`)는 **1970년 1월 1일부터 경과한 일수**로 계산한 마지막 비밀번호 변경일입니다. `chage -l`이 사람이 읽을 수 있는 날짜로 변환해 주는 값이 바로 이 숫자이며, 직접 변환해 볼 수도 있습니다.
 
 ```bash
 date -u -d "@$((20656*86400))" +%F
@@ -130,14 +110,11 @@ date -u -d "@$((20656*86400))" +%F
 2026-07-22
 ```
 
-Never edit this line by hand: the guide recalls that one character out of place
-in `/etc/shadow` can prevent any login, including root's, and that the tools
-(`chage`, `usermod`, `passwd`) take a lock before writing.
+이 줄을 절대 수동으로 편집하지 마세요. 연계 가이드에서 경고하듯 `/etc/shadow`에 글자 하나만 잘못 들어가도 `root`를 포함한 모든 로그인이 막힐 수 있으며, 전용 도구(`chage`, `usermod`, `passwd`)는 파일에 쓰기 전에 안전하게 잠금(lock)을 획득합니다.
 
-### What `-m` really prevents
+### `-m` 옵션이 실제로 막는 것
 
-Let us give the account a password, then look at what happens if the person
-wants to change it right away from their own session.
+계정에 비밀번호를 설정한 뒤, 사용자가 자신의 세션에서 곧바로 비밀번호를 다시 바꾸려 할 때 어떤 일이 벌어지는지 살펴보겠습니다.
 
 ```bash
 sudo passwd pwd-demo-lea
@@ -149,11 +126,10 @@ New password: Retype new password: passwd: password updated successfully
 pwd-demo-lea P 2026-07-22 3 45 10 -1
 ```
 
-The second field went from `L` to `P`: there is now a usable password. The
-attempt at an immediate change, on the other hand, is refused:
+두 번째 필드가 `L`에서 `P`로 바뀌어 이제 사용할 수 있는 비밀번호가 설정되었습니다. 그러나 사용자가 즉시 비밀번호를 다시 변경하려고 시도하면 거부됩니다.
 
 ```bash
-passwd                                     # in pwd-demo-lea's session
+passwd                                     # pwd-demo-lea 세션에서 실행
 ```
 
 ```text
@@ -162,29 +138,19 @@ passwd: Authentication token manipulation error
 passwd: password unchanged
 ```
 
-`root`, on the other hand, is not subject to the minimum delay: the same
-operation run with `sudo passwd pwd-demo-lea` goes through without a hitch.
+반면 `root`는 최소 사용 기간의 제약을 받지 않습니다. 같은 작업을 `sudo passwd pwd-demo-lea`로 실행하면 문제없이 통과합니다.
 
 ```text
 New password: Retype new password: passwd: password updated successfully
 ```
 
-Remember the practical consequence: a high `-m` is not a wall, it is a nuisance
-for the user and a non-constraint for the administrator. If you have to let
-somebody change their password despite the delay, temporarily set the minimum
-back to zero (`sudo chage -m 0 <account>`) rather than asking them to wait.
+실무적인 시사점을 기억하세요. 높은 `-m` 값은 관리자에게는 제약이 되지 않으면서 사용자에게만 불편을 줍니다. 최소 기간이 지나지 않았는데 사용자가 비밀번호를 바꿔야 하는 상황이라면, 기다리라고 안내하기보다 일시적으로 최소 기간을 0으로 낮춰 주세요(`sudo chage -m 0 <account>`).
 
-### The two fields people forget: `-I` and `-E`
+### 자주 잊는 두 가지 항목: `-I`와 `-E`
 
-`chage -l` shows seven lines, and the challenge covers only three of them. The
-two other settings are worth knowing, if only so as not to mix them up with the
-first ones.
+`chage -l`은 일곱 줄을 출력하지만 챌린지에서는 그중 세 가지만 다룹니다. 나머지 두 설정도 앞선 항목들과 혼동하지 않기 위해서라도 반드시 알아 두어야 합니다.
 
-**`-I` (inactive)** adds a delay **after** the password has expired. Its manual
-defines it this way: *"Set the number of days of inactivity after a password has
-expired before the account is locked"*, and states that once the account is
-locked, the person must contact the administrator to get access back. So it is a
-reprieve, not a warning.
+**`-I` (inactive)** 옵션은 비밀번호가 만료된 **이후**의 유예 기간을 추가합니다. 매뉴얼에서는 이를 "비밀번호 만료 후 계정이 잠기기까지의 비활성 일수 설정"(*Set the number of days of inactivity after a password has expired before the account is locked*)이라고 정의하며, 계정이 잠긴 뒤에는 관리자에게 연락해야 다시 접근할 수 있다고 명시합니다. 즉, 사전 경고가 아니라 만료 후 주어지는 유예 기간입니다.
 
 ```bash
 sudo chage -I 5 pwd-demo-lea
@@ -201,10 +167,9 @@ Maximum number of days between password change		: 45
 Number of days of warning before password expires	: 10
 ```
 
-`Password inactive` is here again **computed**: Sep 05 plus 5 days.
+여기서도 `Password inactive`는 9월 5일(Sep 05)에 5일을 더해 **자동 계산된** 날짜입니다.
 
-**`-E` (expire)** closes the **account**, which has nothing to do with the
-expiry of the password:
+**`-E` (expire)** 옵션은 비밀번호 만료와는 별개로 **계정** 자체를 닫습니다.
 
 ```bash
 sudo chage -E 2026-11-30 pwd-demo-lea
@@ -221,27 +186,20 @@ Maximum number of days between password change		: 45
 Number of days of warning before password expires	: 10
 ```
 
-> **`Password expires` and `Account expires` are two different things.**
-> An expired password is repaired by entering a new one. An expired account
-> refuses **all** logins, including by SSH key: it is the only way, says the
-> guide, to really cut an access off, where a `passwd -l` leaves the SSH key
-> working. It is also the gesture that belongs in an offboarding checklist, not
-> in an aging policy.
+> **`Password expires`와 `Account expires`는 서로 다른 개념입니다.** 비밀번호가 만료된 경우에는 새 비밀번호를 입력하면 복구할 수 있습니다. 반면 계정이 만료되면 SSH 키를 포함한 **모든** 로그인이 차단됩니다. 연계 가이드에서 강조하듯, `passwd -l`은 SSH 키 로그인을 막지 못하므로 접근을 완전히 차단하는 유일한 방법이 바로 계정 만료 설정입니다. 따라서 이 옵션은 비밀번호 주기 정책이 아니라 퇴사자 처리 체크리스트에 속하는 작업입니다.
 
-The value `-1` sets those two fields back to `never`:
+값으로 `-1`을 지정하면 두 항목을 다시 `never`로 되돌릴 수 있습니다.
 
 ```bash
 sudo chage -I -1 -E -1 pwd-demo-lea
 ```
 
-### A password that is already too old
+### 이미 오래된 비밀번호에 정책을 적용할 때
 
-Setting a `-M` on an account whose password is old does not push anything back:
-the deadline is computed from the **last change**, and it can therefore fall in
-the past.
+비밀번호를 오래전에 변경한 계정에 `-M`을 설정하더라도 만료일이 뒤로 밀리지 않습니다. 만료 기한은 **마지막 변경일**을 기준으로 계산되므로 과거 날짜가 될 수 있습니다.
 
 ```bash
-sudo chage -d 2026-01-10 pwd-demo-lea     # simulates an old password
+sudo chage -d 2026-01-10 pwd-demo-lea     # 오래된 비밀번호 상태 시뮬레이션
 sudo chage -l pwd-demo-lea
 ```
 
@@ -255,12 +213,9 @@ Maximum number of days between password change		: 45
 Number of days of warning before password expires	: 10
 ```
 
-That is the expected behaviour: hardening the policy on an existing estate
-expires at once every password older than the new maximum. Warn beforehand, or
-spread it out with `chage -d`.
+이는 정상적인 동작입니다. 이미 운영 중인 서버들에 정책을 강화해 일괄 적용하면 새 최대 기간보다 오래된 비밀번호가 한꺼번에 만료됩니다. 사전에 공지하거나 `chage -d`로 만료 시점을 분산시키세요.
 
-The limit case of this mechanism is the gesture recommended by the guide for an
-initial password, which must not survive the first session:
+이 메커니즘을 극단적으로 활용한 사례가 바로 연계 가이드에서 권장하는 초기 비밀번호 처리 방식입니다. 첫 로그인 이후에는 반드시 새 비밀번호로 바꾸도록 강제하는 방법입니다.
 
 ```bash
 sudo chage -d 0 pwd-demo-lea
@@ -277,13 +232,11 @@ Maximum number of days between password change		: 45
 Number of days of warning before password expires	: 10
 ```
 
-A last-change date set to zero makes the password expired straight away: the
-system will ask the person to choose a new one at their next login.
+마지막 변경일을 `0`으로 설정하면 비밀번호가 즉시 만료 상태로 전환되어, 다음 로그인 시 사용자가 새 비밀번호를 설정하도록 시스템이 요구합니다.
 
-### The system default: `/etc/login.defs`
+### 시스템 기본값: `/etc/login.defs`
 
-`chage` handles one account at a time. So that the **next** accounts are born
-with the right policy, you set `/etc/login.defs`.
+`chage`는 한 번에 하나의 계정만 처리합니다. **앞으로 생성될** 계정들이 처음부터 올바른 정책을 갖도록 하려면 `/etc/login.defs`를 설정해야 합니다.
 
 ```bash
 grep -E '^PASS_(MAX|MIN)_DAYS' /etc/login.defs
@@ -294,29 +247,28 @@ PASS_MAX_DAYS	99999
 PASS_MIN_DAYS	0
 ```
 
-Three directives make the link with the three options of `chage`:
+세 가지 지시어가 `chage`의 세 옵션과 각각 대응됩니다.
 
-| `login.defs` directive | Equivalent `chage` option |
+| `login.defs` 지시어 | 대응하는 `chage` 옵션 |
 |---|---|
 | `PASS_MAX_DAYS` | `-M` |
 | `PASS_MIN_DAYS` | `-m` |
 | `PASS_WARN_AGE` | `-W` |
 
-Back it up before editing, it is a system file read by `useradd`:
+`useradd`가 참조하는 시스템 파일이므로 편집하기 전에 반드시 백업하세요.
 
 ```bash
 sudo cp -a /etc/login.defs /etc/login.defs.bak
 ```
 
-After the change, the file announces the new defaults:
+편집을 마치면 파일에 새 기본값이 반영됩니다.
 
 ```text
 PASS_MAX_DAYS	90
 PASS_MIN_DAYS	2
 ```
 
-And this is where the whole section is decided. The **already existing** account
-has not moved by a single day:
+바로 여기서 이 섹션의 핵심이 드러납니다. **이미 존재하는** 계정의 값은 단 하루도 바뀌지 않습니다.
 
 ```bash
 sudo chage -l pwd-demo-lea | grep -iE 'minimum|maximum'
@@ -327,7 +279,7 @@ Minimum number of days between password change		: 3
 Maximum number of days between password change		: 45
 ```
 
-Whereas an account created **afterwards** inherits the new values:
+반면 설정 변경 **이후에** 생성된 계정은 새 기본값을 그대로 상속받습니다.
 
 ```bash
 sudo useradd -m pwd-demo-tom
@@ -339,10 +291,7 @@ Minimum number of days between password change		: 2
 Maximum number of days between password change		: 90
 ```
 
-Better: put `/etc/login.defs` back in its original state, and `pwd-demo-tom`
-keeps `2` and `90`. These values are not re-read at every login, they were
-**carved into `/etc/shadow`** at `useradd` time. The manual is clear on this
-point:
+더 나아가 `/etc/login.defs`를 원래 상태로 되돌리더라도 `pwd-demo-tom`은 여전히 `2`와 `90`을 유지합니다. 이 값들은 로그인할 때마다 다시 읽히는 것이 아니라, `useradd` 시점에 **`/etc/shadow`에 기록**되기 때문입니다. 매뉴얼에서도 이 점을 명확히 밝히고 있습니다.
 
 ```bash
 man login.defs
@@ -354,21 +303,14 @@ time of account creation. Any changes to these settings won't affect
 existing accounts.
 ```
 
-> **A policy set only in `login.defs` hardens nothing today.** On a production
-> server, all the accounts are already created: they will carry on with their old
-> delays until a `chage` loop goes over them. That is exactly the audit finding
-> the file was supposed to avoid.
+> **`login.defs`에만 정책을 설정해서는 현재 시스템의 보안이 전혀 강화되지 않습니다.** 운영 서버의 계정들은 이미 모두 생성되어 있으므로, `chage` 반복문으로 기존 계정을 일괄 갱신하기 전까지는 옛 만료 기간이 그대로 유지됩니다. 이것이 바로 이 파일을 수정하며 예방하려 했던 보안 감사 지적 사항 그 자체입니다.
 
-A detail that misleads: `/etc/login.defs` also contains a `PASS_MIN_LEN`
-directive, and it is easy to believe that it is the one enforcing the minimum
-length. It does not even appear in the manual of the file
-(`man login.defs | grep -c PASS_MIN_LEN` returns `0`), and the machine settles
-it:
+착각하기 쉬운 세부 사항이 하나 더 있습니다. `/etc/login.defs`에는 `PASS_MIN_LEN`이라는 지시어도 들어 있어, 이 항목이 비밀번호 최소 길이를 강제한다고 믿기 쉽습니다. 하지만 이 지시어는 해당 파일의 매뉴얼에조차 등장하지 않으며(`man login.defs | grep -c PASS_MIN_LEN`의 결과는 `0`), 실제 머신에서 테스트해 보면 답이 분명해집니다.
 
 ```bash
 grep -E '^PASS_MIN_LEN' /etc/login.defs
 grep -vE '^\s*#|^\s*$' /etc/security/pwquality.conf
-echo 'Zk4-tR9' | pwscore                  # 7 characters, not in the dictionary
+echo 'Zk4-tR9' | pwscore                  # 7자, 사전에 없는 문자열
 ```
 
 ```text
@@ -377,21 +319,17 @@ minlen = 6
 57
 ```
 
-A seven-character password is accepted even though `PASS_MIN_LEN` requires
-eight, because it is the `minlen` of `pwquality` that decides. The check with
-`passwd`, from the account's session, confirms it:
+`PASS_MIN_LEN`이 8자를 요구함에도 7자 비밀번호가 통과됩니다. 실제 기준은 `pwquality`의 `minlen`이기 때문입니다. 해당 계정 세션에서 `passwd`로 직접 확인해 봐도 동일한 결과가 나옵니다.
 
 ```text
 Current password: New password: Retype new password: passwd: password updated successfully
 ```
 
-So it is `pwquality` that carries the minimum length, the subject of the next
-section.
+따라서 최소 길이를 담당하는 것은 `pwquality`이며, 다음 섹션에서 이를 자세히 살펴보겠습니다.
 
-### Complexity: `/etc/security/pwquality.conf`
+### 복잡성 규칙: `/etc/security/pwquality.conf`
 
-This file no longer talks about duration but about **content**. It is read by
-the `libpwquality` library, itself called by the PAM module `pam_pwquality`:
+이 파일은 사용 기간이 아니라 비밀번호의 **내용**을 다룹니다. `libpwquality` 라이브러리가 이 파일을 읽으며, 이 라이브러리는 PAM 모듈 `pam_pwquality`에 의해 호출됩니다.
 
 ```bash
 grep -n pam_pwquality /etc/pam.d/system-auth /etc/pam.d/password-auth
@@ -402,13 +340,9 @@ grep -n pam_pwquality /etc/pam.d/system-auth /etc/pam.d/password-auth
 /etc/pam.d/password-auth:13:password    requisite                                    pam_pwquality.so
 ```
 
-The `requisite` keyword matters. `man pam.conf` defines it this way: if the
-module fails, *"control is directly returned to the application"*, without
-running the rest of the stack. A password refused by `pwquality` therefore never
-reaches `/etc/shadow`.
+여기서 `requisite` 키워드가 중요합니다. `man pam.conf`에 따르면 이 모듈이 실패할 경우 나머지 스택을 실행하지 않고 "제어권이 애플리케이션으로 즉시 반환됩니다"(*control is directly returned to the application*). 따라서 `pwquality`가 거부한 비밀번호는 결코 `/etc/shadow`에 도달하지 못합니다.
 
-To test without changing anything, the `pwscore` command (`libpwquality`
-package) reads the same configuration and scores a password from 0 to 100:
+시스템을 변경하지 않고 테스트하려면 `libpwquality` 패키지가 제공하는 `pwscore` 명령을 사용합니다. 동일한 설정을 읽어 비밀번호에 0부터 100까지의 점수를 매겨 줍니다.
 
 ```bash
 echo 'azerty'      | pwscore
@@ -424,8 +358,7 @@ Password quality check failed:
 100
 ```
 
-`minlen` is therefore not the only rule: a dictionary word is rejected whatever
-its length. Let us now raise the length requirement to 14, after a backup:
+이처럼 `minlen`만이 유일한 규칙은 아닙니다. 사전에 등재된 단어에 기반한 비밀번호는 길이와 무관하게 거부됩니다. 이제 설정 파일을 백업한 뒤 최소 길이 기준을 14자로 높여 보겠습니다.
 
 ```bash
 sudo cp -a /etc/security/pwquality.conf /etc/security/pwquality.conf.bak
@@ -437,8 +370,7 @@ grep -vE '^\s*#|^\s*$' /etc/security/pwquality.conf
 minlen = 14
 ```
 
-The same eleven-character password, which used to score 100, is now refused,
-while a twenty-one-character password goes through:
+방금 전까지 100점을 받았던 11자 비밀번호는 이제 거부되는 반면, 21자 비밀번호는 통과합니다.
 
 ```bash
 echo 'Sel-Marin-9'           | pwscore
@@ -451,16 +383,12 @@ Password quality check failed:
 86
 ```
 
-Two remarks about this score. It is **not** an absolute security mark:
-`Sel-Marin-9` was worth 100 with a requirement of 6 and no longer passes with a
-requirement of 14. And a lower score (86) can correspond to a much better
-password: it is the rule in force that decides, not the number.
+이 점수에 대해 두 가지를 기억해야 합니다. 첫째, 절대적인 보안 등급이 **아닙니다**. `Sel-Marin-9`는 기준이 6자일 때는 100점이었지만 14자 기준에서는 아예 통과하지 못합니다. 둘째, 더 낮은 점수(86)라도 훨씬 안전한 비밀번호일 수 있습니다. 판단 기준은 점수가 아니라 현재 적용 중인 규칙입니다.
 
-The real effect is seen on `passwd`. From the session of the account concerned,
-the change is **refused**:
+실제 적용 효과는 `passwd` 명령에서 확인됩니다. 해당 사용자 세션에서는 변경이 **거부**됩니다.
 
 ```bash
-passwd                                     # in pwd-demo-lea's session
+passwd                                     # pwd-demo-lea 세션에서 실행
 ```
 
 ```text
@@ -469,7 +397,7 @@ passwd: Authentication token manipulation error
 passwd: password unchanged
 ```
 
-Whereas `root` is only **warned**, and still gets the change:
+반면 `root`에게는 **경고만 표시**되고 비밀번호 변경은 그대로 성공합니다.
 
 ```bash
 sudo passwd pwd-demo-lea
@@ -480,18 +408,13 @@ New password: BAD PASSWORD: The password is shorter than 14 characters
 Retype new password: passwd: password updated successfully
 ```
 
-(The `Current password:` and `New password:` prompts appear here on the same
-line because the input was sent through a pipe for the purposes of the capture;
-at the keyboard, they are displayed one after the other.)
+(출력 예시에서 `Current password:`와 `New password:` 프롬프트가 한 줄에 붙어 보이는 이유는 화면 캡처를 위해 파이프로 입력을 전달했기 때문이며, 키보드로 직접 입력할 때는 차례대로 표시됩니다.)
 
-> **Always check with an unprivileged account.** An administrator who tests
-> their policy with `sudo passwd <account>` sees the `BAD PASSWORD` message and
-> concludes that the rule applies, whereas the weak password has just been
-> accepted. Only the attempt made **by** the user proves that the rule bites.
+> **항상 비특권 계정으로 검증하세요.** 관리자가 `sudo passwd <account>`로 정책을 테스트하면 `BAD PASSWORD` 메시지만 보고 규칙이 정상 작동한다고 오해하기 쉽지만, 실제로는 취약한 비밀번호가 그대로 저장된 상태입니다. 규칙이 실질적으로 효력을 발휘하는지는 반드시 사용자가 **직접** 변경을 시도해 봐야 증명됩니다.
 
-### The trap of the `pwquality.conf.d` directory
+### `pwquality.conf.d` 디렉터리의 함정
 
-The manual announces a directory of fragments:
+매뉴얼에서는 분할 설정 파일을 두는 디렉터리를 안내합니다.
 
 ```bash
 man pwquality.conf
@@ -504,10 +427,7 @@ values of the same settings are overridden in the order the files are
 parsed.
 ```
 
-Read the **first** carefully. Unlike the habit taken with systemd or `sysctl.d`,
-where the fragment wins over the main file, here the fragments are read
-**first** and the main file, parsed afterwards, overwrites what they set. Check,
-with `minlen = 6` in the main file and `minlen = 30` in a fragment:
+여기서 **first**(먼저)라는 단어를 주의 깊게 읽어야 합니다. 분할 설정 파일이 주 설정 파일보다 우선하는 systemd나 `sysctl.d`의 관례와 달리, 여기서는 분할 파일이 **먼저** 읽히고 나중에 파싱되는 주 설정 파일이 그 값을 덮어씁니다. 주 설정 파일에 `minlen = 6`이 있고 분할 파일에 `minlen = 30`을 넣었을 때 어떻게 동작하는지 확인해 보겠습니다.
 
 ```bash
 echo 'minlen = 30' | sudo tee /etc/security/pwquality.conf.d/99-demo.conf
@@ -518,8 +438,7 @@ echo 'Mer-Rouge-Profonde-42' | pwscore
 100
 ```
 
-The fragment is ignored: 21 characters go through while 30 were required. Let us
-comment out the line of the main file, without changing anything else:
+분할 파일이 무시되었습니다. 30자를 요구했는데도 21자 비밀번호가 통과합니다. 이제 다른 것은 전혀 건드리지 않고 주 설정 파일의 해당 줄만 주석 처리해 보겠습니다.
 
 ```bash
 sudo sed -i 's/^minlen = 6$/# minlen = 6/' /etc/security/pwquality.conf
@@ -531,21 +450,16 @@ Password quality check failed:
  The password is shorter than 30 characters
 ```
 
-So the fragment was indeed read, but was losing the arbitration. Conclusion: a
-setting dropped into `pwquality.conf.d/` only takes effect if the same directive
-is **absent or commented out** from the main file. An audit that finds a
-compliant `minlen` in a fragment and a lax `minlen` in `pwquality.conf` must
-conclude that it is the lax one that applies.
+즉, 분할 파일은 실제로 읽혔지만 우선순위 경쟁에서 밀린 것입니다. 결론적으로 `pwquality.conf.d/`에 배치한 설정은 주 설정 파일에 동일한 지시어가 **없거나 주석 처리되어 있을 때만** 효력을 발휘합니다. 보안 감사에서 분할 파일에 기준에 맞는 `minlen`이 있고 `pwquality.conf`에 느슨한 `minlen`이 남아 있다면, 실제로 적용되는 쪽은 느슨한 설정이라고 판단해야 합니다.
 
-### Checking and auditing
+### 확인 및 감사하기
 
-Three commands are enough, and they do not say the same thing.
+점검과 감사는 세 가지 명령어면 충분하며, 각 명령어가 알려 주는 정보가 다릅니다.
 
-`chage -l <account>` gives the readable detail of one account. A user can run it
-on **themselves** without privilege, but not on another:
+`chage -l <account>`는 한 계정의 상세 정책을 읽기 쉽게 보여 줍니다. 일반 사용자도 별도 권한 없이 **자기 자신**의 정보는 조회할 수 있지만, 다른 계정은 조회할 수 없습니다.
 
 ```bash
-chage -l pwd-demo-tom     # from pwd-demo-tom's session
+chage -l pwd-demo-tom     # pwd-demo-tom 세션에서 실행
 ```
 
 ```text
@@ -554,8 +468,8 @@ Last password change					: Jul 22, 2026
 ```
 
 ```bash
-chage -l pwd-demo-lea     # from the same session, on another account
-chage -M 30 pwd-demo-tom  # any modification, even on yourself
+chage -l pwd-demo-lea     # 같은 세션에서 다른 계정 조회
+chage -M 30 pwd-demo-tom  # 자기 계정이더라도 모든 변경 시도
 ```
 
 ```text
@@ -563,8 +477,7 @@ chage: Permission denied.
 chage: Permission denied.
 ```
 
-`passwd -S` gives the same information on one line, and `passwd -Sa` gives it
-for all the accounts, which makes it the inventory tool:
+`passwd -S`는 같은 정보를 한 줄로 요약해 주며, `passwd -Sa`는 모든 계정에 대해 이를 출력하므로 전체 현황을 파악하는 감사 도구로 유용합니다.
 
 ```bash
 sudo passwd -Sa | grep '^pwd-demo'
@@ -575,15 +488,11 @@ pwd-demo-lea P 2026-07-22 3 45 10 -1
 pwd-demo-tom L 2026-07-22 3 45 10 -1
 ```
 
-The fields, in order: account, password state, date of the last change, minimum,
-maximum, warning, inactivity. The state is `P` (usable password), `L` (locked,
-or never set) or `NP` (no password, to be fixed urgently).
+필드 순서는 계정명, 비밀번호 상태, 마지막 변경일, 최소 사용 기간, 최대 사용 기간, 경고 기간, 비활성 유예 기간입니다. 비밀번호 상태는 `P`(사용 가능한 비밀번호 있음), `L`(잠김 또는 미설정), `NP`(비밀번호 없음 — 즉시 조치 필요) 중 하나로 표시됩니다.
 
-`passwd -S` says nothing about the expiry of the **account**: the guide insists
-on this point, it is `chage -l` that is authoritative to know whether an access
-is really closed.
+단, `passwd -S`는 **계정** 만료 여부를 보여 주지 않습니다. 연계 가이드에서도 강조하듯 접근이 실제로 차단되었는지 확인할 때는 반드시 `chage -l`을 기준으로 삼아야 합니다.
 
-Finally, applying the same policy to several accounts fits in a loop:
+마지막으로, 여러 계정에 동일한 정책을 적용할 때는 간단한 반복문으로 처리합니다.
 
 ```bash
 for u in pwd-demo-lea pwd-demo-tom; do
@@ -597,23 +506,22 @@ pwd-demo-lea P 2026-07-22 3 45 10 -1
 pwd-demo-tom L 2026-07-22 3 45 10 -1
 ```
 
-It is this kind of loop that catches up the existing accounts after a change to
-`/etc/login.defs`.
+`/etc/login.defs`를 수정한 뒤 기존 계정들에 정책을 소급 적용할 때 사용하는 방식이 바로 이런 반복문입니다.
 
-### Troubleshooting
+### 문제 해결 (트러블슈팅)
 
-| Symptom | Likely cause |
+| 증상 | 추정 원인 |
 |---|---|
-| The existing accounts keep `99999` after editing `login.defs` | normal: the file only serves at creation time. Go over each account again with `chage` |
-| `You must wait longer to change your password.` | the minimum delay (`-m`) has not elapsed. `sudo chage -m 0 <account>` lifts it |
-| `chage: Permission denied.` | `chage` on another account, or a modification, requires `sudo` |
-| `Password expires` does not match the expected computation | the date is computed from `Last password change`, not from the day you set the `-M` |
-| The weak password is accepted although `minlen` is set | the test was done as root: root is only warned. Redo the test with the account concerned |
-| `minlen` set in `pwquality.conf.d/` has no effect | the main file is parsed after the fragments and wins: comment the directive out in `pwquality.conf` |
-| All the passwords expire at once after a `chage -M` | the passwords were older than the new maximum. Spread it out with `chage -d` |
-| `passwd -S` shows `P` on an account you believed closed | `passwd -S` ignores the expiry of the account: read `Account expires` in `chage -l` |
+| `login.defs`를 편집했는데도 기존 계정이 `99999`로 유지됨 | 정상 동작: 이 파일은 계정 생성 시에만 사용됨. 기존 계정마다 `chage`로 개별 설정 필요 |
+| `You must wait longer to change your password.` 발생 | 최소 사용 기간(`-m`)이 아직 지나지 않음. `sudo chage -m 0 <account>`로 제한 해제 |
+| `chage: Permission denied.` 발생 | 다른 계정을 조회하거나 설정을 변경하려면 `sudo` 권한 필요 |
+| `Password expires`가 예상한 날짜와 다름 | 만료일은 `-M`을 설정한 날이 아니라 `Last password change` 날짜를 기준으로 계산됨 |
+| `minlen`을 설정했는데도 약한 비밀번호가 허용됨 | `root` 권한으로 테스트했기 때문(`root`에게는 경고만 표시됨). 대상 일반 계정으로 다시 테스트 필요 |
+| `pwquality.conf.d/`에 설정한 `minlen`이 적용되지 않음 | 주 설정 파일이 분할 파일 뒤에 파싱되어 값을 덮어씀. `pwquality.conf`의 해당 지시어를 주석 처리 필요 |
+| `chage -M` 적용 직후 모든 비밀번호가 한꺼번에 만료됨 | 기존 비밀번호가 새 최대 사용 기간보다 오래되었기 때문. `chage -d`로 만료 시점 분산 필요 |
+| 닫힌 줄 알았던 계정이 `passwd -S`에서 `P`로 표시됨 | `passwd -S`는 계정 만료를 표시하지 않음. `chage -l`의 `Account expires` 항목 확인 필요 |
 
-To undo everything and start over:
+모든 실습 구성을 원복하고 처음부터 다시 시작하려면 다음 명령을 실행합니다.
 
 ```bash
 sudo userdel -r pwd-demo-lea
@@ -623,10 +531,7 @@ sudo cp -a /etc/security/pwquality.conf.bak /etc/security/pwquality.conf
 sudo rm -f /etc/security/pwquality.conf.d/99-demo.conf
 ```
 
-These two restorations are not optional. A `minlen` left at a high value will
-prevent the next `passwd` on the machine, and a forgotten `PASS_MAX_DAYS` will
-be carved into every account created afterwards, long after the demonstration
-files have gone. Better check twice:
+이 두 설정 파일의 복원은 선택 사항이 아닙니다. `minlen`이 높은 값으로 남아 있으면 이후 머신에서 `passwd` 실행이 막히고, `PASS_MAX_DAYS`를 원복하지 않으면 시연 파일이 사라진 뒤에도 새로 생성되는 모든 계정에 그 값이 계속 기록됩니다. 복원 후에는 반드시 두 번 확인하세요.
 
 ```bash
 grep -E '^PASS_(MAX|MIN)_DAYS' /etc/login.defs

@@ -1,23 +1,23 @@
-# Lab — a first Bash script
+# 실습 — 첫 번째 Bash 스크립트
 
-## Reminder
+## 핵심 복습
 
-[**Write your first script on the companion guide**](https://www.stephane-robert.info/en/docs/linux/fundamentals/shell-efficiency/first-script/)
+[**연계 가이드에서 첫 스크립트 작성하기**](https://www.stephane-robert.info/en/docs/linux/fundamentals/shell-efficiency/first-script/) (영문)
 
-A script starts with a shebang (`#!/usr/bin/env bash`) and must be executable
-(`chmod +x`). `$1` is the first argument. A `while read` loop walks a file line
-by line, variables accumulate counters, `if` tests a condition, and `exit <n>`
-sets the return code the caller checks with `$?`.
+스크립트는 셔뱅(`#!/usr/bin/env bash`)으로 시작해야 하며 실행 권한(`chmod +x`)이 있어야
+합니다. `$1`은 첫 번째 인수입니다. `while read` 반복문으로 파일을 한 줄씩 읽고, 변수로
+카운터를 누적하며, `if`로 조건을 검사하고, `exit <n>`으로 호출자가 `$?`로 확인할 종료
+코드를 지정합니다.
 
-## The course
+## 개념 및 실습 강의
 
-The examples below work on a backup log, `backup-log.txt`, whose lines read
-`date site ok` or `date site fail`, and on a demonstration script `summary.sh`:
-the challenge itself will ask you for another file, other states and other
-counters. The point is to learn the method, not to copy a line.
+아래 예제에서는 각 줄이 `date site ok` 또는 `date site fail` 형식으로 기록된 백업 로그
+`backup-log.txt`와 시연용 스크립트 `summary.sh`를 사용합니다. 실제 과제에서는 다른 파일,
+다른 상태 값, 다른 카운터를 요구합니다. 목표는 명령어 한 줄을 그대로 베끼는 것이 아니라
+원리와 작성 방법을 익히는 것입니다.
 
-Every output reproduced here was obtained on an AlmaLinux 10 machine with
-`bash 5.2.26`. The demonstration file:
+본문에 수록된 모든 출력 결과는 `bash 5.2.26`이 설치된 AlmaLinux 10 머신에서 직접 실행해
+얻은 것입니다. 시연용 파일의 내용은 다음과 같습니다.
 
 ```text
 2026-07-19 accounting ok
@@ -28,10 +28,10 @@ Every output reproduced here was obtained on an AlmaLinux 10 machine with
 2026-07-21 mail ok
 ```
 
-### Three moves, and a script runs
+### 세 단계로 스크립트 실행하기
 
-A script is a plain text file. What makes it executable is a permission bit;
-what makes it callable by name is a path.
+스크립트는 일반 텍스트 파일입니다. 이를 실행 가능하게 만드는 것은 권한 비트이며, 이름으로
+호출할 수 있게 만드는 것은 경로입니다.
 
 ```bash
 cat > hello.sh <<'EOF'
@@ -45,7 +45,7 @@ ls -l hello.sh
 -rw-r--r--. 1 ansible ansible 51 Jul 22 13:35 hello.sh
 ```
 
-The file has no `x` at all. Running it fails:
+파일에 `x` 권한이 전혀 없으므로 실행하면 실패합니다.
 
 ```bash
 ./hello.sh
@@ -57,7 +57,7 @@ bash: ./hello.sh: Permission denied
 126
 ```
 
-`chmod +x` adds the execute permission, and the script runs:
+`chmod +x`로 실행 권한을 부여하면 스크립트가 정상 실행됩니다.
 
 ```bash
 chmod +x hello.sh
@@ -70,8 +70,8 @@ ls -l hello.sh
 Hello, ansible, on atelier
 ```
 
-The `./` is not decorative. Without it, the shell looks the name up in the
-directories of `PATH`, which does not include the current directory:
+앞에 붙인 `./`는 장식이 아닙니다. `./`를 생략하면 셸은 `PATH`에 등록된 디렉터리에서만
+해당 이름을 찾는데, `PATH`에는 현재 디렉터리가 포함되어 있지 않습니다.
 
 ```bash
 hello.sh
@@ -83,17 +83,17 @@ bash: hello.sh: command not found
 127
 ```
 
-Remember these two codes, they come back often: **126** means "found but not
-executable", **127** means "not found".
+자주 마주치게 되는 두 종료 코드를 기억해 두세요. **126**은 "파일을 찾았으나 실행 권한이
+없음"을, **127**은 "파일을 찾지 못함"을 뜻합니다.
 
-### The shebang, and what really happens when it is missing
+### 셔뱅(shebang)과 생략 시 실제 동작
 
-The first line of the file names the interpreter. It must be the very first
-one, with no space and no blank line before it.
+파일의 첫 번째 줄은 인터프리터를 지정합니다. 이 줄은 앞에 공백이나 빈 줄 없이 반드시 맨
+첫 줄에 와야 합니다.
 
-What happens if you forget it? The guide states that the system will not know
-it is a Bash script. The machine is more nuanced. With the same content, with
-no shebang:
+셔뱅을 빠뜨리면 어떻게 될까요? 연계 가이드에서는 시스템이 이를 Bash 스크립트로 인식하지
+못한다고 설명하지만, 실제 머신의 동작은 조금 더 미묘합니다. 셔뱅 없이 같은 내용으로
+스크립트를 만들어 실행해 보겠습니다.
 
 ```bash
 printf 'echo "effective shell: $0"\n' > no-shebang.sh
@@ -105,9 +105,9 @@ chmod +x no-shebang.sh
 effective shell: ./no-shebang.sh
 ```
 
-The script runs anyway. It is not the kernel that accepted it, it is the
-calling shell that caught its refusal. You can see it by asking the kernel for
-the execution directly, without going through a shell:
+스크립트가 그대로 실행됩니다. 하지만 이는 커널이 허용한 것이 아니라, 호출한 셸이 커널의
+거부를 대신 떠안아 실행해 준 것입니다. 셸을 거치지 않고 커널에 직접 실행을 요청해 보면
+실제 결과를 확인할 수 있습니다.
 
 ```bash
 python3 -c "import os; os.execv('./no-shebang.sh', ['./no-shebang.sh'])"
@@ -117,12 +117,13 @@ python3 -c "import os; os.execv('./no-shebang.sh', ['./no-shebang.sh'])"
 OSError: [Errno 8] Exec format error
 ```
 
-The same command on a file that has a shebang goes through without complaint.
-The lesson: without a shebang, your script no longer depends on itself but on
-whoever runs it. Anything that calls it other than a shell (`cron`, a service,
-another program) will get this error. The shebang is not a courtesy.
+셔뱅이 있는 파일에 같은 명령을 실행하면 아무 문제 없이 통과합니다. 여기서 얻을 교훈은
+분명합니다. 셔뱅이 없으면 스크립트의 실행 방식이 스크립트 자신이 아니라 누가 실행하는지에
+달려 있게 됩니다. 셸이 아닌 다른 주체(`cron`, 시스템 서비스, 다른 프로그램)가 호출하면
+곧바로 이 오류가 발생합니다. 셔뱅은 단순한 관례가 아닙니다.
 
-A shebang naming an interpreter that does not exist gives, on AlmaLinux 10:
+존재하지 않는 인터프리터를 지정한 셔뱅을 실행하면 AlmaLinux 10에서는 다음과 같은 결과가
+나옵니다.
 
 ```bash
 printf '#!/bin/bsh\necho hello\n' > bad-shebang.sh
@@ -136,15 +137,14 @@ bash: ./bad-shebang.sh: cannot execute: required file not found
 127
 ```
 
-> **This message does not say `bad interpreter`.** Many documents announce
-> `bad interpreter: No such file or directory`: that is the wording of older
-> versions of Bash. With `bash 5.2`, it is
-> `cannot execute: required file not found`. The diagnosis is the same: read
-> the first line again.
+> **이 메시지에는 `bad interpreter`라는 문구가 나오지 않습니다.** 많은 문서에서
+> `bad interpreter: No such file or directory`가 출력된다고 안내하지만, 이는 구버전
+> Bash의 표현입니다. `bash 5.2`에서는 `cannot execute: required file not found`로
+> 표시됩니다. 원인은 동일하므로 첫 번째 줄을 다시 확인하세요.
 
-Twin trap, and the nastiest one: a file written under Windows. Every line ends
-with a `\r`, including the shebang, which then names an interpreter called
-`/bin/bash\r`.
+이와 쌍둥이처럼 닮았지만 훨씬 까다로운 함정은 Windows에서 작성한 파일입니다. 셔뱅 줄을
+포함해 모든 줄 끝마다 `\r` 문자가 붙기 때문에, 시스템은 `/bin/bash\r`이라는 이름의
+인터프리터를 찾으려 시도합니다.
 
 ```bash
 cat -A crlf.sh
@@ -165,22 +165,22 @@ sed -i 's/\r$//' crlf.sh
 ./crlf.sh            # EQUAL
 ```
 
-The `$` at the end of the line is normal in `cat -A`, the `^M` is not. Note
-that forcing `bash crlf.sh` does bypass the shebang, but fails further on: the
-`fi\r` is not recognised as a `fi`.
+`cat -A` 출력에서 줄 끝의 `$`는 정상이지만 `^M`은 비정상입니다. `bash crlf.sh`로 강제
+실행하면 셔뱅 오류는 우회할 수 있지만, 결국 뒤에서 `fi\r`을 `fi`로 인식하지 못해 구문
+오류로 실패합니다.
 
-`#!/bin/bash` and `#!/usr/bin/env bash` are both accepted. On this machine they
-end up on the same binary, `/bin` being a link to `usr/bin`:
+`#!/bin/bash`와 `#!/usr/bin/env bash`는 둘 다 허용됩니다. 이 머신에서는 `/bin`이
+`usr/bin`을 가리키는 심볼릭 링크이므로 결국 같은 바이너리를 실행합니다.
 
 ```text
 lrwxrwxrwx. 1 root root 7 Apr  2  2025 /bin -> usr/bin
 ```
 
-### Variables, and the two mistakes that cost the most
+### 변수와 가장 흔히 겪는 두 가지 실수
 
-A variable is declared **with no space** around the `=`, and read back with
-`$`. The space is not a style mistake, it is a change of meaning: the shell
-then reads a command name followed by arguments.
+변수는 `=` 양옆에 **공백 없이** 선언하고, 값을 읽을 때는 `$`를 붙입니다. 여기 들어간
+공백은 단순한 스타일 실수가 아니라 의미 자체를 바꾸어 버립니다. 셸이 이를 명령어 이름과
+인수로 해석하기 때문입니다.
 
 ```bash
 name = "alice"
@@ -194,11 +194,12 @@ bash: name: command not found
 0
 ```
 
-Look at that last `0`: the faulty line broke nothing visible, the variable
-simply stayed empty and the script carried on. This is the kind of failure you
-only find after an hour.
+맨 마지막 `0`에 주목하세요. 잘못된 줄 때문에 눈에 띄게 중단된 것이 아니라 변수가 빈 값으로
+남은 채 스크립트가 계속 실행되었습니다. 이런 유형의 오류는 원인을 찾는 데 한 시간씩 걸리기
+쉽습니다.
 
-The second mistake is missing quotes. Take a file whose name contains a space:
+두 번째 실수는 따옴표를 빼먹는 것입니다. 이름에 공백이 들어 있는 파일을 예로 들어
+보겠습니다.
 
 ```bash
 f="evening backup log.txt"
@@ -212,8 +213,8 @@ wc: log.txt: No such file or directory
 0 total
 ```
 
-Without quotes, the shell split the value into three words before passing them
-to `wc`. With quotes, a single argument:
+따옴표가 없으면 셸이 변수 값을 세 단어로 쪼갠 뒤 `wc`에 전달합니다. 따옴표로 감싸면
+하나의 인수로 전달됩니다.
 
 ```bash
 wc -l "$f"
@@ -223,7 +224,7 @@ wc -l "$f"
 2 evening backup log.txt
 ```
 
-The same trap in a test produces an error, then a **wrong answer**:
+같은 실수를 조건 검사에서 저지르면 오류가 발생한 뒤 **잘못된 결과**가 나옵니다.
 
 ```bash
 if [ -f $f ]; then echo found; else echo "not found"; fi
@@ -242,14 +243,14 @@ if [ -f "$f" ]; then echo found; else echo "not found"; fi
 found
 ```
 
-Worth noting: double brackets `[[ ]]` do not split the content of a variable,
-`[[ -f $f ]]` correctly answers `found` even without quotes. That is no reason
-to drop the quotes, `[ ]` is everywhere, but it explains why the same test
-behaves differently depending on the syntax used.
+참고로 이중 대괄호 `[[ ]]`는 변수 내용을 단어로 분할하지 않으므로 `[[ -f $f ]]`는 따옴표가
+없어도 `found`를 올바르게 출력합니다. 그렇다고 따옴표를 생략해도 되는 것은 아니지만(`[ ]`는
+어디서나 널리 쓰입니다), 사용하는 구문에 따라 같은 검사가 다르게 동작하는 이유를 이해하는
+데 도움이 됩니다.
 
-### Arguments: `$1`, `$#`, `$0`
+### 인수: `$1`, `$#`, `$0`
 
-A script receives whatever you write after its name.
+스크립트는 이름 뒤에 전달된 모든 항목을 인수로 받습니다.
 
 ```bash
 cat > args.sh <<'EOF'
@@ -272,8 +273,8 @@ $# = 2
 $@ = backup-log.txt accounting
 ```
 
-With no argument at all, `$1` is not an error: it is an empty string, and `$#`
-is `0`.
+인수를 하나도 넘기지 않아도 `$1`은 오류가 되지 않습니다. 빈 문자열이 되며 `$#`은 `0`이
+됩니다.
 
 ```text
 $0 = ./args.sh
@@ -283,7 +284,7 @@ $# = 0
 $@ =
 ```
 
-Quotes at call time group an argument that contains spaces:
+호출할 때 따옴표로 감싸면 공백이 포함된 문자열을 하나의 인수로 묶어 전달할 수 있습니다.
 
 ```bash
 ./args.sh "evening backup log.txt"
@@ -297,10 +298,10 @@ $# = 1
 $@ = evening backup log.txt
 ```
 
-### Validate before acting
+### 실행 전 입력 검증하기
 
-A serious script refuses to work on absurd input, and says so on **standard
-error** (`>&2`) so as not to pollute its useful output.
+제대로 작성된 스크립트는 잘못된 입력을 거부하며, 정상 출력을 오염시키지 않도록 오류
+메시지를 **표준 오류**(`>&2`)로 보냅니다.
 
 ```bash
 if [ "$#" -ne 1 ]; then
@@ -316,13 +317,13 @@ if [ ! -f "$log" ]; then
 fi
 ```
 
-Code `2` is the convention for "wrong usage", distinct from the `1` of a
-processing error. Separating the two lets the caller know whether to fix its
-command line or look at the data.
+종료 코드 `2`는 "잘못된 사용법"을 나타내는 관례로, 처리 오류를 뜻하는 `1`과 구분됩니다.
+둘을 분리해 두면 호출자 쪽에서 명령줄을 고쳐야 하는지 데이터를 확인해야 하는지 바로 알 수
+있습니다.
 
-### Walking a file line by line
+### 파일을 한 줄씩 읽기
 
-The pattern is `while read`, fed by a **redirection** placed after the `done`:
+기본 패턴은 `done` 뒤에 **리다이렉션**을 붙여 입력을 공급하는 `while read` 반복문입니다.
 
 ```bash
 n=0
@@ -343,23 +344,23 @@ iteration 6: date=2026-07-21 site=mail state=ok
 total after the loop: n=6
 ```
 
-`read` splits the line on spaces and fills the variables in order. `-r`
-disables backslash interpretation: always use it.
+`read`는 공백을 기준으로 한 줄을 나누어 변수에 순서대로 채웁니다. `-r` 옵션은 백슬래시
+해석을 비활성화하므로 항상 붙이세요.
 
-Three behaviours of `read` are worth knowing.
+`read`의 세 가지 동작 특성은 꼭 알아 두어야 합니다.
 
-**The last variable collects everything left.** A four-field line read with
-three variables gives:
+**마지막 변수는 남은 내용을 모두 받아들입니다.** 필드가 네 개인 줄을 변수 세 개로 읽으면
+다음과 같이 들어갑니다.
 
 ```text
 date=[2026-07-19] site=[accounting] state=[ok cold-archive]
 ```
 
-That is handy for a "comment" field at the end of a line, and it is a trap if
-you then compare `"$state"` to an exact value.
+줄 끝에 "주석" 필드가 있을 때는 편리하지만, 이후 `"$state"`를 정확한 값과 비교해야 한다면
+함정이 됩니다.
 
-**A last line without a trailing newline is lost.** The following file contains
-three lines, but its last byte is `l`, not `\n`:
+**줄바꿈 없이 끝나는 마지막 줄은 누락됩니다.** 다음 파일에는 세 줄이 들어 있지만 마지막
+바이트가 `\n`이 아니라 `l`입니다.
 
 ```bash
 od -c no-newline.txt
@@ -376,7 +377,8 @@ read: b ok
 lines read = 2  (the file contains 3)
 ```
 
-The safeguard is to keep going as long as the variable is not empty:
+이를 방지하는 안전장치는 변수가 비어 있지 않은 동안 반복을 계속하도록 조건을 추가하는
+것입니다.
 
 ```bash
 while read -r name state || [ -n "$name" ]; do ...; done < no-newline.txt
@@ -389,26 +391,27 @@ read: c fail
 lines read = 3
 ```
 
-**`IFS=` preserves leading spaces.** On an indented line:
+`IFS=`는 **행 앞의 공백을 유지합니다.** 들여쓰기된 줄을 읽으면 다음과 같은 차이가
+생깁니다.
 
 ```text
 without IFS= : [indented ok]
 with IFS=    : [   indented ok]
 ```
 
-When you split into fields, leave `IFS` at its default. When you want the raw
-line, write `while IFS= read -r line`.
+줄을 필드로 나눌 때는 `IFS`를 기본값 그대로 두세요. 줄 원본을 그대로 읽고 싶을 때만
+`while IFS= read -r line` 형태로 작성합니다.
 
-### The trap that costs the most hours: the loop in a subshell
+### 가장 많은 시간을 잡아먹는 함정: 서브셸에서 도는 반복문
 
-Here are two scripts that differ only in the way the loop is fed.
+반복문에 입력을 공급하는 방식만 다른 두 스크립트를 비교해 보겠습니다.
 
 ```bash
 #!/bin/bash
 n=0
 while read -r date site state; do
     n=$((n + 1))
-done < "$1"                   # redirection
+done < "$1"                   # 리다이렉션
 echo "total after the loop: n=$n"
 ```
 
@@ -421,7 +424,7 @@ total after the loop: n=6
 n=0
 cat "$1" | while read -r date site state; do
     n=$((n + 1))
-done                          # pipe
+done                          # 파이프
 echo "total after the loop: n=$n"
 ```
 
@@ -429,28 +432,28 @@ echo "total after the loop: n=$n"
 total after the loop: n=0
 ```
 
-No error, no message: simply a counter left at zero. Every link of a pipeline
-runs in a **subshell**, a child process. The loop did count, but in a copy of
-the variables, which dies with the subshell. The final `echo` reads the
-original, still at `0`.
+오류도 메시지도 없이 카운터만 0으로 남습니다. 파이프라인의 각 단계는 자식 프로세스인
+**서브셸**에서 실행되기 때문입니다. 반복문 자체는 정상적으로 숫자를 셌지만, 변수의 복사본
+안에서 증가시켰기 때문에 서브셸이 종료되면서 그 값도 함께 사라집니다. 마지막 `echo`는
+여전히 `0`인 원본 변수를 출력합니다.
 
-Two correct ways to do it:
+올바른 두 가지 작성 방법은 다음과 같습니다.
 
 ```bash
-done < "$file"                # redirection, when the source is a file
-done < <(sort "$file")        # process substitution, when a command is needed
+done < "$file"                # 리다이렉션(소스가 파일일 때)
+done < <(sort "$file")        # 프로세스 치환(명령어 출력이 필요할 때)
 ```
 
-The second form does give the expected result:
+두 번째 형태도 기대한 대로 정확한 결과를 반환합니다.
 
 ```text
 failures counted after a sort: n=2
 ```
 
-### Count, test, decide
+### 집계, 조건 검사, 분기 결정
 
-Two counters, a `case` to sort the states, and the arithmetic increment
-`$(( ))`:
+두 개의 카운터, 상태 값을 분류하는 `case`, 그리고 산술 증감 표현 `$(( ))`을 조합한
+예제입니다.
 
 ```bash
 passed=0
@@ -465,13 +468,12 @@ while read -r date site state; do
 done < "$log"
 ```
 
-An `if` would do just as well for two cases; `case` will stay readable when
-there are five. The line `[ -z "$date" ] && continue` skips blank lines.
+경우의 수가 두 개뿐이라면 `if`를 써도 무방하지만, 다섯 개 이상으로 늘어나도 가독성을
+유지하려면 `case`가 훨씬 낫습니다. `[ -z "$date" ] && continue` 줄은 빈 줄을 건너뜁니다.
 
-### The return code
+### 종료 코드
 
-`exit <n>` sets the code the caller will receive, and the caller reads it in
-`$?`.
+`exit <n>`은 호출자가 전달받을 종료 코드를 설정하며, 호출자는 이를 `$?` 변수에서 읽습니다.
 
 ```bash
 if [ "$failed" -gt 0 ]; then
@@ -480,43 +482,43 @@ fi
 exit 0
 ```
 
-Four things to know, all verifiable in one line.
+한 줄만으로 직접 검증할 수 있는 네 가지 사항을 꼭 알아 두세요.
 
-**`$?` does not survive the next command.** It holds the code of the **last**
-command run, `echo` included:
+`$?` 값은 **다음 명령이 실행되면 사라집니다.** `$?`에는 `echo`를 포함해 **가장 마지막에**
+실행된 명령의 종료 코드가 담깁니다.
 
 ```text
 first  echo $? : 3
 second echo $? : 0
 ```
 
-If you have to do anything with it, save it immediately:
+이 값을 나중에 사용해야 한다면 즉시 다른 변수에 저장해 두세요.
 
 ```bash
 ./summary.sh backup-log.txt > /dev/null
 code=$?
 ```
 
-**Codes are bounded to 0-255.** An `exit 256` is taken modulo 256 and therefore
-reports a success:
+**종료 코드는 0~255 범위로 제한됩니다.** `exit 256`은 256으로 나눈 나머지가 적용되므로
+오히려 성공(`0`)으로 보고됩니다.
 
 ```text
 exit 256 -> $? = 0
 exit -1  -> $? = 255
 ```
 
-**A script with no `exit` returns the code of its last command.** The same
-script, with a simple `echo "done"` added at the end, lies about its result:
+**명시적인 `exit`가 없는 스크립트는 마지막 명령의 종료 코드를 반환합니다.** 실패한
+스크립트라도 끝에 단순한 `echo "done"` 한 줄을 추가하면 실행 결과를 속이게 됩니다.
 
 ```text
 without exit                    -> $? = 1
 without exit, but a final echo  -> $? = 0
 ```
 
-That is why a script ends with an explicit `exit`.
+스크립트를 항상 명시적인 `exit`로 마무리해야 하는 이유가 바로 이것입니다.
 
-**A return code is consumed without `$?`.** `if`, `&&` and `||` take the
-command directly:
+**종료 코드는 `$?` 없이도 바로 활용할 수 있습니다.** `if`, `&&`, `||`는 명령어의 종료
+코드를 직접 받아 판단합니다.
 
 ```bash
 if ./summary.sh backup-log.txt > /dev/null; then
@@ -535,15 +537,15 @@ nothing to report
 look at the log
 ```
 
-That is the whole point of an honest return code: it makes the script usable in
-a chain (cron, CI, `&&`) without anyone having to read its output.
+정직한 종료 코드를 반환해야 하는 핵심 이유가 여기에 있습니다. 출력 문자열을 사람이 일일이
+읽지 않아도 cron, CI, `&&` 같은 자동화 흐름에 스크립트를 그대로 연결해 쓸 수 있습니다.
 
-### The complete example
+### 전체 완성 예제
 
 ```bash
 #!/bin/bash
-# summary.sh: counts the successful and failed backups of a log.
-# Usage: ./summary.sh <log>
+# summary.sh: 로그에서 성공 및 실패한 백업 수를 집계합니다.
+# 사용법: ./summary.sh <log>
 
 if [ "$#" -ne 1 ]; then
     echo "Usage: $0 <log>" >&2
@@ -577,7 +579,7 @@ fi
 exit 0
 ```
 
-The four runs, exactly as the machine produced them:
+네 가지 시나리오로 실행한 실제 결과는 다음과 같습니다.
 
 ```bash
 ./summary.sh backup-log.txt ; echo "code: $?"
@@ -617,14 +619,14 @@ Error: '/tmp/not-here.txt' is not a readable file.
 code: 2
 ```
 
-The second case is the only one that proves anything about the logic: a script
-that always exited with an error would pass the first test and fail that one.
-Always test yours on a data set that must return `0`.
+로직이 제대로 작동하는지 진짜로 검증해 주는 것은 두 번째 테스트입니다. 무조건 오류를
+반환하는 스크립트도 첫 번째 테스트는 통과하지만 두 번째 테스트에서는 실패하기 때문입니다.
+직접 작성한 스크립트도 반드시 `0`을 반환해야 하는 데이터셋으로 함께 테스트하세요.
 
-### Debugging: `bash -x`, then `shellcheck`
+### 디버깅: `bash -x`와 `shellcheck`
 
-`bash -x` prints every command, variables already substituted, prefixed with a
-`+`. On a log reduced to two lines:
+`bash -x`는 변수가 이미 치환된 상태의 모든 실행 명령을 앞에 `+`를 붙여 출력합니다. 두
+줄짜리 짧은 로그로 실행해 보겠습니다.
 
 ```bash
 bash -x ./summary.sh short.txt
@@ -653,12 +655,12 @@ FAILED=1
 + exit 3
 ```
 
-You read the loop iteration by iteration, and above all the **actual value** of
-the variables at the time of the test. `set -x` and `set +x` limit the trace to
-a portion of the script.
+반복문의 매 회차 흐름과, 무엇보다 조건 검사 시점에 변수에 들어 있던 **실제 값**을 그대로
+확인할 수 있습니다. 스크립트의 일부 구간만 추적하고 싶다면 `set -x`와 `set +x`로 감싸면
+됩니다.
 
-`shellcheck` does the same job without running the script. On AlmaLinux 10 it is
-not in the base repositories:
+`shellcheck`는 스크립트를 실행하지 않고도 같은 종류의 결함을 찾아냅니다. AlmaLinux 10의
+기본 리포지토리에는 포함되어 있지 않으므로 EPEL을 추가해 설치합니다.
 
 ```bash
 sudo dnf list --available ShellCheck
@@ -667,7 +669,7 @@ sudo dnf -y install epel-release
 sudo dnf -y install ShellCheck
 ```
 
-Let us hand it a fragile version of the loop:
+취약하게 작성된 반복문 스크립트를 검사해 보겠습니다.
 
 ```bash
 #!/bin/bash
@@ -695,8 +697,8 @@ echo "lines: $n"
              ^-- SC2031 (info): n was modified in a subshell. That change might be lost.
 ```
 
-It found the four defects seen above, including the subshell, without running
-anything. On `summary.sh`, only one warning is left:
+스크립트를 단 한 번도 실행하지 않고도 서브셸 문제를 포함해 앞서 살펴본 네 가지 결함을 모두
+짚어 냈습니다. 반면 `summary.sh`를 검사하면 경고 하나만 남습니다.
 
 ```text
 In summary.sh line 20:
@@ -704,23 +706,23 @@ while read -r date site state; do
                    ^--^ SC2034 (warning): site appears unused.
 ```
 
-That is correct: the middle field is read but never used. The convention to say
-so explicitly is to name it `_`; `shellcheck` then goes completely silent, and
-the script gives the same result:
+정확한 지적입니다. 가운데 필드를 읽기는 하지만 실제로 사용하지 않기 때문입니다. 사용하지
+않는 필드임을 명시하는 관례는 변수 이름을 `_`로 지정하는 것입니다. 이렇게 고치면
+`shellcheck`가 아무 경고도 내지 않으며 스크립트도 동일하게 동작합니다.
 
 ```bash
 while read -r date _ state; do
 ```
 
-### When `set -euo pipefail` does not catch what you think
+### `set -euo pipefail`이 생각과 다르게 동작하는 경우
 
-`set -e` stops the script at the first command that fails, `set -u` forbids
-undefined variables, `set -o pipefail` propagates the failure of a pipeline
-link. That is the right line to put right after the shebang of a production
-script. You still need to know what it does **not** do.
+`set -e`는 처음으로 실패하는 명령에서 스크립트를 중단하고, `set -u`는 정의되지 않은 변수
+사용을 금지하며, `set -o pipefail`은 파이프라인 중간 단계의 실패를 바깥으로 전파합니다.
+운영용 스크립트에서 셔뱅 바로 아래에 두기 좋은 설정이지만, 이 설정이 무엇을 잡아내지
+**못하는지**도 함께 알아 두어야 합니다.
 
-**`set -e` ignores what is already tested.** A command whose result you use is
-not treated as a failure:
+`set -e`는 **이미 조건으로 검사되는 명령의 실패를 무시합니다.** 반환 결과를 분기 판단에
+사용하는 명령은 실패로 간주하지 않습니다.
 
 ```bash
 #!/bin/bash
@@ -742,11 +744,11 @@ echo "3. this line must never be printed"
 code=1
 ```
 
-The third line is not printed: it is the only untested `grep` that killed the
-script. The first two went through without a sound.
+세 번째 줄은 출력되지 않았습니다. 조건 검사를 거치지 않은 마지막 `grep`만 스크립트를
+중단시켰고, 앞의 두 `grep`은 아무 문제 없이 지나갔습니다.
 
-**`set -e` kills the script on an increment.** The most baffling trap of all,
-because it hits exactly the code of a counter:
+`set -e`는 **증감 연산에서 스크립트를 중단시킬 수 있습니다.** 가장 당황스러운 함정으로,
+정확히 카운터를 다루는 코드에서 발생합니다.
 
 ```bash
 #!/bin/bash
@@ -762,10 +764,10 @@ before
 code=1
 ```
 
-The script stopped, without a single message. `((n++))` returns the value
-**before** the increment, so `0`, and a null arithmetic expression means a
-non-zero return code. `set -e` concludes it is a failure. The assignment form
-does not have this defect:
+아무 메시지 없이 스크립트가 멈춰 버렸습니다. `((n++))`는 증가 **이전** 값인 `0`을
+평가 결과로 반환하는데, 산술 표현식의 결과가 `0`이면 종료 코드는 0이 아닌 값(`1`)이
+됩니다. 그러면 `set -e`가 이를 명령 실패로 판단합니다. 반면 대입 형태를 쓰면 이 문제가
+생기지 않습니다.
 
 ```bash
 n=$((n + 1))
@@ -777,7 +779,7 @@ after: n=1
 code=0
 ```
 
-**`$?` after a pipe only speaks for the last link.**
+파이프 뒤의 `$?`는 **마지막 명령의 결과만 반영합니다.**
 
 ```bash
 cat missing-file.txt | wc -l
@@ -796,33 +798,33 @@ cat: missing-file.txt: No such file or directory
 with pipefail: 1
 ```
 
-Without `pipefail`, the pipeline declares itself a success even though `cat`
-failed: `wc -l` did its job on an empty input, and it is the one that has the
-last word. The detail link by link stays available in the `PIPESTATUS` array:
+`pipefail`이 없으면 `cat`이 실패했는데도 파이프라인 전체가 성공으로 보고됩니다. `wc -l`이
+빈 입력을 정상 처리했고 마지막 단계의 결과가 전체를 대변하기 때문입니다. 각 단계별 종료
+코드는 `PIPESTATUS` 배열에서 확인할 수 있습니다.
 
 ```text
 PIPESTATUS = 1 0
 ```
 
-### Troubleshooting
+### 문제 해결 (트러블슈팅)
 
-| Symptom | Likely cause |
+| 증상 | 추정 원인 |
 |---|---|
-| `Permission denied`, code 126 | the `x` bit is missing: `chmod +x` |
-| `command not found` on your own script, code 127 | the `./` is missing in front of the name |
-| `cannot execute: required file not found`, code 127 | shebang pointing at an interpreter that does not exist, or CRLF line endings |
-| `syntax error: unexpected end of file` with `bash script.sh` | CRLF line endings; check with `cat -A`, fix with `sed -i 's/\r$//'` |
-| `name: command not found` on an assignment line | spaces around the `=` |
-| `[: too many arguments` | unquoted variable containing a space: write `[ -f "$f" ]` |
-| The counter is `0` after the loop | loop fed by a pipe, therefore run in a subshell: `done < file` or `done < <(command)` |
-| The last line of the file is never read | no trailing newline: add `\|\| [ -n "$var" ]` to the `while` condition |
-| The script stops with no message right after a `((n++))` | `set -e` plus an arithmetic expression worth `0`: write `n=$((n + 1))` |
-| `$?` is `0` while the first command of the pipe failed | only the last link counts: `set -o pipefail`, or read `${PIPESTATUS[0]}` |
-| The return code is `0` while the script does `exit 256` | codes are bounded to 0-255, stay within 1-255 |
-| The return code is `0` while a command failed | no explicit `exit`: the code is that of the last `echo`, which succeeded |
-| `shellcheck: command not found` on AlmaLinux 10 | absent from the base repositories: `sudo dnf -y install epel-release` then `sudo dnf -y install ShellCheck` |
+| `Permission denied`, 코드 126 | `x` 실행 비트가 없음: `chmod +x` 실행 |
+| 직접 만든 스크립트에서 `command not found`, 코드 127 | 이름 앞에 `./` 누락 |
+| `cannot execute: required file not found`, 코드 127 | 존재하지 않는 인터프리터를 가리키는 셔뱅이거나 CRLF 줄바꿈 |
+| `bash script.sh` 실행 시 `syntax error: unexpected end of file` | CRLF 줄바꿈: `cat -A`로 확인 후 `sed -i 's/\r$//'`로 변환 |
+| 변수 대입 줄에서 `name: command not found` | `=` 양옆에 공백이 들어감 |
+| `[: too many arguments` | 공백이 포함된 변수를 따옴표로 감싸지 않음: `[ -f "$f" ]`로 작성 |
+| 반복문 종료 후 카운터가 `0` | 파이프로 입력을 넘겨 서브셸에서 실행됨: `done < file` 또는 `done < <(command)` 사용 |
+| 파일의 마지막 줄이 읽히지 않음 | 파일 끝에 줄바꿈이 없음: `while` 조건에 `\|\| [ -n "$var" ]` 추가 |
+| `((n++))` 직후 메시지 없이 스크립트가 종료됨 | `set -e` 환경에서 산술 평가 결과가 `0`이 됨: `n=$((n + 1))`로 작성 |
+| 파이프 첫 명령이 실패했는데 `$?`가 `0` | 마지막 단계 결과만 반영됨: `set -o pipefail` 설정 또는 `${PIPESTATUS[0]}` 확인 |
+| `exit 256`을 실행했는데 종료 코드가 `0` | 종료 코드는 0~255로 제한되므로 1~255 범위 유지 |
+| 중간 명령이 실패했는데 종료 코드가 `0` | 명시적인 `exit`가 없어 성공한 마지막 `echo`의 코드가 반환됨 |
+| AlmaLinux 10에서 `shellcheck: command not found` | 기본 리포지토리에 없음: `sudo dnf -y install epel-release` 후 `sudo dnf -y install ShellCheck` 실행 |
 
-To undo everything and start over:
+모든 실습 구성을 원복하고 처음부터 다시 시작하려면 다음 명령을 실행하세요.
 
 ```bash
 rm -rf ~/script-workshop

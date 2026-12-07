@@ -1,90 +1,50 @@
-# Lab — Identify your Linux machine
+# 실습 — Linux 머신 정보 파악
 
-## Reminder
+## 핵심 복습
 
-[**Install Linux in a virtual machine**](https://www.stephane-robert.info/en/docs/linux/fundamentals/discover-linux/install-vm/)
+[**가상 머신에 Linux 설치하기**](https://www.stephane-robert.info/en/docs/linux/fundamentals/discover-linux/install-vm/) (영문)
 
-To learn Linux administration, you need a system to practise on. The guide
-settles on the **virtual machine** installed on your workstation: you get a
-complete, isolated server that you can break and recreate at will without
-touching your main system. It walks through choosing the virtualisation
-software, downloading the ISO, creating the machine and the minimal
-installation. This lab adds what reading alone does not tell you: why the three
-other ways of having a Linux at hand are not equivalent for this job, how to
-check that hardware virtualisation is really there before losing an hour, and
-what makes a study machine useful or painful to live with.
+Linux 시스템 관리를 배우려면 직접 실습할 수 있는 시스템이 필요합니다. 연계 가이드에서는 로컬 워크스테이션에 설치하는 **가상 머신**을 선택합니다. 메인 시스템에는 전혀 손을 대지 않으면서도 원하는 만큼 망가뜨리고 다시 만들 수 있는 완전하고 격리된 서버를 확보할 수 있기 때문입니다. 가이드에서는 가상화 소프트웨어 선택, ISO 다운로드, 머신 생성, 최소 설치 과정을 단계별로 안내합니다. 이 실습에서는 글만 읽어서는 알기 어려운 내용을 덧붙입니다. Linux를 사용하는 다른 세 가지 방식이 왜 시스템 관리 학습에 동등하지 않은지, 한 시간을 허비하기 전에 하드웨어 가상화 지원 여부를 어떻게 미리 확인하는지, 그리고 학습용 머신을 쾌적하게 쓰거나 반대로 불편하게 만드는 요소가 무엇인지 살펴봅니다.
 
-## The course
+## 개념 및 실습 강의
 
-The examples below do not deal with the challenge: they look at the workstation
-that hosts the machines of this training, not at yours. None of them writes
-anything.
+아래 예제는 챌린지 과제 자체가 아니라, 본인의 머신이 아닌 이 과정의 실습 머신들을 호스팅하는 워크스테이션을 살펴봅니다. 어느 명령어도 시스템에 아무것도 쓰지 않습니다.
 
-Every output reproduced here was taken on the host workstation of the training
-fleet, an **Ubuntu 24.04.2 LTS**, with **read-only** commands and **without a
-single `sudo`**: the account used belongs to the `kvm` and `libvirt` groups
-(checked with `id -nG`), which is enough to query the hypervisor.
+아래에 수록된 모든 출력 결과는 이 교육 플릿의 호스트 워크스테이션인 **Ubuntu 24.04.2 LTS**에서 **읽기 전용** 명령어만 사용해 `sudo`를 **단 한 번도 쓰지 않고** 수집한 것입니다. 사용된 계정은 `kvm`과 `libvirt` 그룹에 속해 있으며(`id -nG`로 확인), 이 권한만으로 하이퍼바이저를 조회하기에 충분합니다.
 
-### Four ways of having a Linux, and what they let you administer
+### Linux를 사용하는 네 가지 방법과 관리 범위
 
-The fundamentals guide says it in one line: you need "a Linux terminal (VM, WSL,
-cloud server…)". Those routes all exist, but they do not put the same machine
-into your hands.
+기초 가이드에서는 한 줄로 이렇게 말합니다. "Linux 터미널(VM, WSL, 클라우드 서버 등)이 필요합니다." 이 방법들은 모두 존재하지만, 사용자가 실제로 다루게 되는 머신의 성격은 서로 다릅니다.
 
-| Route | What you get | What is missing to learn administration |
+| 방식 | 제공되는 환경 | 시스템 관리 학습에 부족한 점 |
 |---|---|---|
-| **Local VM** (VirtualBox, VMware, KVM/libvirt) | a complete operating system, with its own kernel | nothing: this is the guide's choice |
-| **Container** (Docker, Podman) | an application and its dependencies, on the host kernel | the kernel is not yours, the isolation is weaker |
-| **WSL2** (Windows) | a Linux kernel compiled by Microsoft, integrated into Windows | it is neither your kernel nor your machine lifecycle |
-| **Remote server** (hosting provider) | a machine reachable over SSH | no console if you cut the network |
+| **로컬 VM** (VirtualBox, VMware, KVM/libvirt) | 자체 커널을 갖춘 완전한 운영체제 | 없음: 가이드가 권장하는 방식 |
+| **컨테이너** (Docker, Podman) | 호스트 커널 위에서 실행되는 애플리케이션과 종속성 | 커널이 본인 소유가 아니며 격리 수준이 낮음 |
+| **WSL2** (Windows) | Windows에 통합된 Microsoft 컴파일 Linux 커널 | 본인의 커널도, 독립된 머신 수명 주기도 아님 |
+| **원격 서버** (호스팅 업체) | SSH로 접속할 수 있는 머신 | 네트워크가 끊기면 복구용 콘솔이 없음 |
 
-The beginner's first reflex is to grab whatever installs fastest. That is often
-the container, and that is where the disappointment comes, later.
+입문자가 가장 먼저 하는 선택은 설치가 가장 빠른 것을 고르는 일입니다. 대개 컨테이너를 고르게 되고, 실망은 나중에 찾아옵니다.
 
-The guide on virtual machines is clear on this point: **a container is not a
-small VM**. A VM carries a complete operating system, kernel included, whereas a
-container **shares the host kernel** and carries only the application and its
-direct dependencies. Hence the table in the guide:
+가상 머신 가이드는 이 점을 분명히 짚습니다. **컨테이너는 작은 VM이 아닙니다**. VM은 커널까지 포함한 완전한 운영체제를 통째로 담고 있는 반면, 컨테이너는 **호스트 커널을 공유**하며 애플리케이션과 그 직접 종속성만 담습니다. 가이드에 정리된 비교표는 다음과 같습니다.
 
-| Question | VM | Container |
+| 항목 | VM | 컨테이너 |
 |---|---|---|
-| How much does it weigh? | several GB | a few MB |
-| Startup time | minutes | seconds |
-| Isolation level | strong (separate systems) | medium (shared kernel) |
-| Learning and experimenting | **recommended** | at a later stage |
+| 용량 | 수 GB | 수 MB |
+| 시작 시간 | 수 분 | 수 초 |
+| 격리 수준 | 강함(독립된 시스템) | 중간(커널 공유) |
+| 학습 및 실험 용도 | **권장** | 이후 단계에서 활용 |
 
-The consequence is direct: since there is **only one kernel**, the host's,
-everything that belongs to the kernel is out of the container's reach. Yet
-system administration is largely made of that: rebooting and checking that the
-configuration survived, partitioning and formatting a disk, setting up a
-firewall. Note in passing that containers only run natively on Linux: Docker on
-Windows or on macOS relies on a hidden Linux VM.
+그에 따른 결과는 직접적입니다. 호스트의 **커널이 하나뿐**이므로, 커널 영역에 속하는 모든 작업은 컨테이너의 범위를 벗어납니다. 그런데 시스템 관리의 상당 부분이 바로 그런 작업들로 이루어져 있습니다. 재부팅 후 설정이 유지되는지 확인하기, 디스크 파티션 분할 및 포맷하기, 방화벽 구성하기가 대표적입니다. 덧붙여 컨테이너는 Linux에서만 네이티브로 실행되며, Windows나 macOS에서 실행하는 Docker 역시 내부에 숨겨진 Linux VM에 의존합니다.
 
-**WSL2** is a case apart, and a good tool: it is a real Linux kernel, but
-compiled by Microsoft, not the one from your distribution. Unlike a classic VM
-that reserves CPU and RAM in advance, WSL2 shares the workstation's resources
-dynamically, and it is **Windows** that holds the controls of the machine:
-`wsl --shutdown` stops everything, `wsl --terminate Ubuntu` stops one
-distribution, and a `.wslconfig` file on the Windows side sets the memory and
-the number of processors. You administer a Linux, without administering the
-machine that carries it.
+**WSL2**는 별도의 사례이자 훌륭한 도구입니다. 실제 Linux 커널을 사용하지만 배포판이 제공하는 커널이 아니라 Microsoft가 컴파일한 커널입니다. CPU와 RAM을 미리 예약하는 기존 VM과 달리 WSL2는 워크스테이션의 자원을 동적으로 공유하며, 머신의 제어권은 **Windows**가 쥐고 있습니다. `wsl --shutdown`으로 전체를 종료하고, `wsl --terminate Ubuntu`로 특정 배포판을 중지하며, Windows 쪽의 `.wslconfig` 파일로 메모리와 프로세서 수를 지정합니다. 즉, Linux를 관리하긴 하지만 그 Linux를 실행하는 머신 자체를 관리하는 것은 아닙니다.
 
-The **remote server at a hosting provider** asks nothing of your workstation and
-is worked on over SSH, exactly as the guide teaches you to work on your VM. The
-fundamentals block does not detail it; remember that a network or firewall
-mistake leaves you there with no emergency door, whereas the console of a local
-VM always stays accessible.
+**호스팅 업체의 원격 서버**는 로컬 워크스테이션 자원을 전혀 쓰지 않으며, 가이드에서 VM에 접속하는 방식 그대로 SSH로 작업합니다. 기초 과정에서는 자세히 다루지 않지만, 네트워크나 방화벽 설정을 잘못 건드리면 비상구가 사라진다는 점을 기억하세요. 반면 로컬 VM은 콘솔에 언제든 직접 접근할 수 있습니다.
 
-### Hardware virtualisation is checked, not assumed
+### 하드웨어 가상화는 추측하지 말고 직접 확인하세요
 
-The KVM installation guide is categorical: without the **Intel VT-x** or
-**AMD-V** extensions, your virtual machines run in **pure emulation**, that is
-to say very slowly. And the troubleshooting table of the VM installation guide
-puts the "VT-x is not available" message down to a single cause:
-virtualisation disabled in the workstation's BIOS/UEFI. Four checks, from the
-fastest to the most precise.
+KVM 설치 가이드는 단호하게 말합니다. **Intel VT-x** 또는 **AMD-V** 확장이 없으면 가상 머신이 **순수 에뮬레이션**으로 동작해 매우 느려집니다. 또한 VM 설치 가이드의 트러블슈팅 표에서도 "VT-x is not available" 메시지의 원인을 단 하나로 지목합니다. 바로 워크스테이션의 BIOS/UEFI에서 가상화 기능이 비활성화되어 있는 경우입니다. 가장 빠른 확인 방법부터 가장 정확한 방법까지 네 가지 점검 절차를 살펴보겠습니다.
 
-**1. What the processor announces.**
+**1. 프로세서가 알리는 정보.**
 
 ```console
 $ lscpu | grep -i virtu
@@ -92,35 +52,27 @@ Address sizes:                           39 bits physical, 48 bits virtual
 Virtualization:                          VT-x
 ```
 
-Only the second line counts: the first only shows up because `-i` matches
-"virtual" inside "48 bits virtual". `VT-x` denotes an Intel processor; on AMD,
-that line shows `AMD-V`.
+중요한 줄은 두 번째 줄뿐입니다. 첫 번째 줄은 `-i` 옵션이 "48 bits virtual" 안의 "virtual"까지 일치시켜서 함께 나온 것입니다. `VT-x`는 Intel 프로세서를 뜻하며, AMD 프로세서라면 이 줄에 `AMD-V`가 표시됩니다.
 
-**2. The count of cores that carry the extension.**
+**2. 가상화 확장을 지원하는 코어 수.**
 
 ```console
 $ grep -Ec '(vmx|svm)' /proc/cpuinfo
 32
 ```
 
-The guide gives the reading of that number: `0` means no support or support
-disabled in the BIOS, any higher value means that virtualisation is active.
-`vmx` is the Intel extension, `svm` the AMD one.
+가이드에서 알려 주는 해석 기준은 단순합니다. `0`이면 하드웨어 지원이 없거나 BIOS에서 비활성화된 상태이고, `0`보다 큰 값이면 가상화가 활성화된 상태입니다. `vmx`는 Intel 확장, `svm`은 AMD 확장입니다.
 
-**3. The kernel's entry point.**
+**3. 커널 진입점 확인.**
 
 ```console
 $ ls -l /dev/kvm
 crw-rw---- 1 root kvm 10, 232 juil. 22 20:02 /dev/kvm
 ```
 
-The file exists: the kernel exposes hardware acceleration. If it is missing, the
-KVM guide points to the same cause as above, virtualisation disabled in the
-BIOS. Note the owning group `kvm` and the `rw-` rights granted to it: this is
-what lets an account that is a member of that group use it without becoming
-administrator.
+이 파일이 존재한다는 것은 커널이 하드웨어 가속을 제공하고 있다는 뜻입니다. 파일이 없다면 KVM 가이드가 앞선 항목과 같은 원인, 즉 BIOS에서 가상화가 비활성화된 상태를 지목합니다. 소유 그룹이 `kvm`이고 여기에 `rw-` 권한이 부여되어 있다는 점에 주목하세요. 덕분에 `kvm` 그룹에 속한 일반 계정은 관리자 권한 없이도 KVM을 사용할 수 있습니다.
 
-**4. The modules actually loaded.**
+**4. 실제로 로드된 커널 모듈.**
 
 ```console
 $ lsmod | grep kvm
@@ -129,37 +81,30 @@ kvm                  1404928  16 kvm_intel
 irqbypass              12288  1 kvm
 ```
 
-The specific module confirms the vendor: `kvm_intel` goes with `vmx`, `kvm_amd`
-would go with `svm`. The `41` on the first line is the number of users of the
-module: on this workstation, virtual machines are using it right now.
+특정 모듈 이름으로 제조사를 최종 확인할 수 있습니다. `kvm_intel`은 `vmx`와 짝을 이루며, `kvm_amd`는 `svm`과 짝을 이룹니다. 첫 번째 줄의 `41`은 해당 모듈을 사용 중인 수입니다. 즉, 이 워크스테이션에서는 지금 이 순간에도 여러 가상 머신이 모듈을 사용하고 있습니다.
 
-These four checks also apply to **WSL2**, which relies on Hyper-V: its guide
-lists "Virtualization disabled" among the common errors, with the same fix in
-the BIOS.
+이 네 가지 점검은 Hyper-V에 기반하는 **WSL2**에도 동일하게 적용됩니다. WSL2 가이드 역시 흔한 오류 목록에 "Virtualization disabled"를 올려 두고 있으며, 해결책도 마찬가지로 BIOS 설정 변경입니다.
 
-### Sizing a study machine
+### 학습용 머신 사양 산정
 
-The guide gives the format that is enough to learn, and the prerequisites on the
-workstation side: at least **4 GB of RAM** and **20 GB of disk space**
-available.
+가이드에서는 학습에 충분한 VM 사양과 호스트 워크스테이션의 최소 요구 사항을 제시합니다. 호스트에는 최소 **4 GB RAM**과 **20 GB 디스크 여유 공간**이 필요합니다.
 
-| Resource | Value recommended by the guide |
+| 자원 | 가이드 권장 값 |
 |---|---|
 | RAM | 2 GB |
 | CPU | 2 vCPU |
-| Disk | 20 GB, dynamically allocated |
-| Network | NAT |
+| 디스크 | 20 GB, 동적 할당 |
+| 네트워크 | NAT |
 
-This is not a theoretical ideal. The fleet of this training is declared in the
-`meta.yml` file of the repository, and it lives below those values:
+이 수치는 이론적인 이상치가 아닙니다. 이 교육 과정의 실습 플릿은 저장소의 `meta.yml` 파일에 선언되어 있으며, 실제로 이 기준보다 더 적은 자원으로도 충분히 동작합니다.
 
-| Machine | RAM | vCPU | Disk |
+| 머신 | RAM | vCPU | 디스크 |
 |---|---|---|---|
-| main RHCSA target | 2048 MB | 2 | 20 GB (+ 10 GB) |
-| second RHCSA target | 1536 MB | 1 | 15 GB |
-| LFCS target | 1536 MB | 1 | 15 GB |
+| 주 RHCSA 타깃 | 2048 MB | 2 | 20 GB (+ 10 GB) |
+| 보조 RHCSA 타깃 | 1536 MB | 1 | 15 GB |
+| LFCS 타깃 | 1536 MB | 1 | 15 GB |
 
-Result on the host workstation, at the time of the capture:
+출력 시점의 호스트 워크스테이션 실행 상태는 다음과 같습니다.
 
 ```console
 $ virsh list
@@ -174,65 +119,39 @@ $ virsh list
  25   alma-rhcsa-1.lab       running
 ```
 
-Several complete systems run at the same time, precisely because none of them
-exceeds 2 GB. A server with no graphical interface makes do with very little:
-this is why the guide insists on the **minimal** installation, with no desktop
-and no web server.
+완전한 시스템 여러 대가 동시에 실행되고 있는데, 각 머신이 2 GB를 넘지 않기 때문에 가능한 일입니다. 그래픽 인터페이스가 없는 서버는 아주 적은 자원만으로 동작합니다. 가이드에서 데스크톱 환경과 웹 서버를 제외한 **최소** 설치를 강조하는 이유가 바로 여기에 있습니다.
 
-Two sharing rules, taken from the guide on virtual machines: **the CPU is lent**,
-the hypervisor handing out compute time in turn, so that promising more vCPUs
-than there are real cores works as long as the machines are not all working flat
-out at the same time; **the memory, on the other hand, is reserved**, and giving
-4 GB to a machine takes 4 GB away from the workstation even if it only uses
-500 MB. So it is memory that limits the number of machines you will be able to
-start.
+가상 머신 가이드에서 가져온 두 가지 자원 공유 규칙이 있습니다. 첫째, **CPU는 빌려 쓰는 자원**입니다. 하이퍼바이저가 연산 시간을 차례로 배분하므로, 모든 머신이 동시에 최대 부하로 돌지 않는 한 실제 물리 코어 수보다 많은 vCPU를 할당해도 문제없이 동작합니다. 둘째, **메모리는 예약되는 자원**입니다. 한 머신에 4 GB를 할당하면 실제 사용량이 500 MB에 불과하더라도 호스트 워크스테이션에서 4 GB가 빠져나갑니다. 따라서 동시에 실행할 수 있는 가상 머신 수를 결정짓는 병목은 메모리입니다.
 
-### Fixed-size or dynamically allocated disk
+### 고정 크기 디스크 vs 동적 할당 디스크
 
-The disk of a virtual machine is a **file** on the host workstation. Two ways of
-filling it, independent of the file format (`.vdi` for VirtualBox, `.qcow2` for
-KVM, `.vmdk` for VMware):
+가상 머신의 디스크는 호스트 워크스테이션 위에 놓인 하나의 **파일**입니다. 파일 형식(VirtualBox는 `.vdi`, KVM은 `.qcow2`, VMware는 `.vmdk`)과 무관하게 공간을 채우는 방식은 두 가지입니다.
 
-| Criterion | Dynamic allocation (thin) | Fixed size (thick) |
+| 기준 | 동적 할당 (thin) | 고정 크기 (thick) |
 |---|---|---|
-| Space consumed | what is actually written | everything, from creation onwards |
-| Creation | fast | slower, the space is reserved |
-| Performance | variable, space is allocated on the fly | constant |
-| Risk | workstation saturation if you do not watch it | space tied up for nothing |
-| Use case chosen by the guide | labs, tests | critical production, databases |
+| 실제 사용 공간 | 실제로 기록된 데이터만큼만 차지 | 생성 시점에 전체 용량을 모두 차지 |
+| 생성 속도 | 빠름 | 전체 공간을 예약하므로 느림 |
+| 성능 | 실행 중 공간을 할당하므로 가변적 | 일정함 |
+| 위험 요소 | 관리하지 않으면 호스트 디스크 포화 | 쓰지 않는 공간이 미리 묶임 |
+| 가이드의 권장 용도 | 실습, 테스트 환경 | 핵심 운영 환경, 데이터베이스 |
 
-Concretely, a 100 GB disk declared as dynamic starts at a few MB; after
-installing a system that takes up 8 GB, the file is about 8 GB, while the
-machine still sees 100 GB. Hence the guide's **20 GB dynamically allocated**:
-some margin, without paying for the space right away. The downside is real,
-several machines growing at the same time can fill the workstation's disk, and
-it is the workstation that goes down, not only the offending machine.
+구체적으로 동적 할당으로 선언한 100 GB 디스크는 처음에 몇 MB로 시작합니다. 8 GB짜리 시스템을 설치하고 나면 호스트 파일 크기는 약 8 GB가 되지만, 가상 머신 내부에서는 여전히 100 GB로 보입니다. 가이드가 **동적 할당 20 GB**를 선택한 이유도 여기에 있습니다. 여유 용량은 넉넉히 확보하되 당장 공간을 전부 소비하지 않기 위함입니다. 물론 단점도 분명합니다. 여러 머신의 디스크가 동시에 커지면 호스트 워크스테이션의 디스크가 가득 찰 수 있으며, 그 순간 문제가 생긴 VM 하나만 멈추는 것이 아니라 워크스테이션 전체가 마비됩니다.
 
-### The snapshot, the safety net of the learner
+### 스냅샷: 학습자를 위한 안전망
 
-This is what changes everything when you start, because learning consists
-precisely in breaking things. The guide distinguishes three moves that are often
-confused:
+입문자에게 상황을 완전히 바꿔 주는 기능이 바로 스냅샷입니다. 학습이란 본질적으로 직접 망가뜨려 보며 익히는 과정이기 때문입니다. 가이드에서는 자주 혼동되는 세 가지 작업을 명확히 구분합니다.
 
-| Move | What it is | Independent of the original disk? |
+| 작업 | 개념 | 원본 디스크와 독립적인가? |
 |---|---|---|
-| **Snapshot** | a photograph of the state at a given instant | no |
-| **Clone** | a complete copy of the machine | yes |
-| **Backup** | the export of the configuration and of the disk | yes |
+| **스냅샷** | 특정 시점의 머신 상태를 찍어 둔 사진 | 아니오 |
+| **클론** | 머신 전체의 완전한 복제본 | 예 |
+| **백업** | 설정과 디스크를 외부로 내보낸 사본 | 예 |
 
-It is almost instantaneous to create and costs little space: with a QCOW2 disk,
-the original disk is frozen read-only and subsequent writes go into a difference
-file, which reverting consists in throwing away. The counterpart holds in two
-points that the guide does not hide: the snapshot **depends** on the original
-disk, and stacking them degrades performance, since each read has to travel
-through the chain.
+스냅샷은 거의 즉각적으로 생성되며 공간도 적게 차지합니다. QCOW2 디스크의 경우 원본 디스크를 읽기 전용으로 동결하고 이후의 쓰기 작업은 차분(difference) 파일에 기록하므로, 되돌리기는 그 차분 파일을 버리는 것만으로 끝납니다. 가이드가 숨기지 않고 밝히는 대가도 두 가지 있습니다. 스냅샷은 원본 디스크에 **의존**하며, 스냅샷을 여러 겹 쌓으면 읽기 요청마다 체인을 거쳐야 하므로 성능이 저하됩니다.
 
-The golden rule is remembered in one sentence: **a snapshot protects against
-logical mistakes, not against hardware failures**. It lives in the same storage
-as the machine; if the workstation's disk dies, both disappear together. For a
-real backup, you must export the machine elsewhere.
+황금률은 한 문장으로 기억하세요. **스냅샷은 논리적 실수로부터 보호해 주지만 하드웨어 장애로부터는 보호하지 못합니다**. 스냅샷은 가상 머신과 같은 스토리지에 저장되므로, 호스트 디스크가 고장 나면 머신과 스냅샷이 함께 사라집니다. 진정한 백업이 필요하다면 머신을 다른 저장 매체로 내보내야 합니다.
 
-The commands, depending on the tool:
+도구별 명령어는 다음과 같습니다.
 
 ```bash
 # VirtualBox
@@ -248,22 +167,18 @@ virsh snapshot-list ma-vm
 virsh snapshot-revert ma-vm --snapshotname avant-upgrade
 ```
 
-Get into the habit of naming the snapshot after what it precedes
-(`avant-upgrade-noyau`, `2026-01-31-stable`) and of taking it **before** the
-risky operation, never after. Reverting stops the machine if it is running,
-restores the disk and loses everything done since: that is exactly the intended
-effect.
+스냅샷 이름은 어떤 작업 직전 상태인지 드러나도록 짓고(`avant-upgrade-noyau`, `2026-01-31-stable`), 반드시 위험한 작업을 하기 **전**에 찍는 습관을 들이세요. 작업 후에 찍어서는 소용없습니다. 스냅샷으로 되돌리면 실행 중이던 머신이 중지되고 디스크가 복원되며 그 이후 변경 사항은 모두 사라집니다. 바로 그것이 스냅샷을 쓰는 목적입니다.
 
-### Troubleshooting
+### 문제 해결 (트러블슈팅)
 
-| Symptom | Likely cause | Check or fix |
+| 증상 | 추정 원인 | 확인 또는 해결 방법 |
 |---|---|---|
-| "VT-x is not available" when starting the VM | virtualisation disabled in the BIOS/UEFI | enable Intel VT-x or AMD-V, then `grep -Ec '(vmx\|svm)' /proc/cpuinfo` must be greater than 0 |
-| the VM starts but everything is abnormally slow | no hardware acceleration, the system is emulated | `ls -l /dev/kvm` and `lsmod \| grep kvm` |
-| the VM does not boot on the ISO | wrong boot order | put the CD/DVD drive first |
-| black screen after the final reboot | the ISO is still mounted | remove the media from the virtual drive and reboot |
-| no network after the installation | interface not configured | `ip link` must show the interface UP, then restart the DHCP |
-| `ping` works but the package update fails | no DNS resolution | check `/etc/resolv.conf` |
-| cannot reach the VM over SSH from the workstation, in NAT mode | the VM is not exposed | add a port forwarding rule, then `ssh -p 2222 user@127.0.0.1` |
-| under Windows, "Virtualization disabled" when installing WSL2 | same cause as the first line | enable VT-x/AMD-V in the BIOS |
-| the workstation saturates while the VMs look small | dynamically allocated disks that have grown | watch the space actually consumed on the host |
+| VM 시작 시 "VT-x is not available" 발생 | BIOS/UEFI에서 가상화 비활성화 | Intel VT-x 또는 AMD-V를 활성화한 뒤 `grep -Ec '(vmx\|svm)' /proc/cpuinfo` 결과가 0보다 큰지 확인 |
+| VM이 부팅되지만 모든 동작이 비정상적으로 느림 | 하드웨어 가속 없이 에뮬레이션으로 실행 중 | `ls -l /dev/kvm`과 `lsmod \| grep kvm` 확인 |
+| VM이 ISO 이미지로 부팅되지 않음 | 부팅 순서가 잘못됨 | CD/DVD 드라이브를 첫 번째 부팅 순서로 지정 |
+| 설치 완료 후 최종 재부팅 시 검은 화면 표시 | ISO 이미지가 여전히 마운트되어 있음 | 가상 드라이브에서 미디어를 제거한 뒤 재부팅 |
+| 설치 후 네트워크 연결 안 됨 | 네트워크 인터페이스 미구성 | `ip link`로 인터페이스가 UP 상태인지 확인 후 DHCP 재시작 |
+| `ping`은 되는데 패키지 업데이트가 실패함 | DNS 이름 해석 불가 | `/etc/resolv.conf` 확인 |
+| NAT 모드에서 호스트 워크스테이션에서 VM으로 SSH 접속 불가 | VM 포트가 외부에 노출되지 않음 | 포트 포워딩 규칙 추가 후 `ssh -p 2222 user@127.0.0.1`로 접속 |
+| Windows에서 WSL2 설치 시 "Virtualization disabled" 발생 | 첫 번째 항목과 동일한 원인 | BIOS에서 VT-x/AMD-V 활성화 |
+| VM은 작아 보이는데 호스트 디스크가 가득 참 | 동적 할당 디스크 파일이 계속 커짐 | 호스트에서 실제 사용 중인 디스크 공간 모니터링 |

@@ -1,76 +1,77 @@
-# Drill — partitions, LVM and swap
+# 드릴 — 파티션, LVM, 스왑
 
-**5 tasks, 100 points, 25 minutes. No hints.** Shared between RHCSA and LFCS:
-`parted`, LVM, XFS and swap behave identically on AlmaLinux and on Ubuntu. The
-extra disk `/dev/vdb` is attached and blank.
+**5개 과제, 100점, 25분. 힌트 없음.** RHCSA와 LFCS 공통 드릴입니다. `parted`, LVM,
+XFS, 스왑은 AlmaLinux와 Ubuntu에서 완전히 동일하게 동작합니다. 추가 디스크
+`/dev/vdb`가 비어 있는 상태로 연결되어 있습니다.
 
-## What a drill is
+## 드릴(실전 훈련)이란
 
-A drill is not a lab. There is no course here, and that is deliberate: you are
-in exam conditions. You are given a statement, a stopwatch and a machine, and
-you must find on your own the moves you have already practised.
+드릴은 일반 실습 랩이 아닙니다. 여기에는 강의 내용이 없으며, 이는 의도된 구성입니다.
+실제 시험 환경과 같은 조건이기 때문입니다. 과제 목록과 타이머, 그리고 머신 한 대만
+주어지며, 이미 연습해 둔 조작을 스스로 떠올려 수행해야 합니다.
 
-The difference with a lab comes down to three points:
+일반 실습 랩과의 차이는 세 가지로 요약됩니다.
 
-- **no hint is available**, not even in exchange for points;
-- **time counts**: 25 minutes for five tasks is the pace of the exam, not that
-  of learning;
-- **the tasks follow on from each other**. That is the particularity of
-  storage: the chain goes from the partition to the mount, and a missing link
-  makes everything that comes after worthless. If a link resists, repair it
-  before moving on.
+- **힌트를 사용할 수 없습니다**. 점수를 차감하는 방식으로도 제공되지 않습니다.
+- **시간이 중요합니다**: 다섯 개 과제를 25분 안에 해결하는 것은 학습 속도가 아니라
+  실제 시험 속도입니다.
+- **각 과제가 순서대로 이어집니다**. 이것이 스토리지 영역의 특징입니다. 파티션 생성부터
+  마운트까지 하나의 사슬처럼 연결되어 있어, 중간 고리 하나라도 빠지면 그 뒤에 이어지는
+  작업이 모두 무용지물이 됩니다. 어느 단계에서 막히면 먼저 그 고리를 바로잡은 뒤 다음으로
+  넘어가세요.
 
-The pass mark is set at **70 points out of 100**.
+합격 기준은 **100점 만점에 70점**입니다.
 
-## What you need to know before attempting it
+## 시작 전 알아둘 사항
 
-This is the topic where candidates lose the most points, because the chain is
-long and no shortcut exists. If one of the links below is not familiar to you,
-play the corresponding lab **first**: there you will find the course, the hints
-and the right to make mistakes that the drill will not give you.
+스토리지는 응시자가 가장 많은 점수를 잃는 영역입니다. 작업 단계가 길게 이어지고
+지름길이 없기 때문입니다. 아래 단계 가운데 아직 익숙하지 않은 내용이 있다면 해당하는
+실습 랩을 **먼저** 진행하세요. 드릴에서는 제공되지 않는 강의 설명과 힌트, 그리고
+마음껏 시행착오를 겪을 수 있는 환경이 그곳에 준비되어 있습니다.
 
-| What the drill exercises | The lab where it is taught |
+| 드릴에서 훈련하는 항목 | 학습할 수 있는 랩 |
 |---|---|
-| GPT partition table and splitting a disk | `l2-partition-gpt` |
-| Physical volume, volume group, logical volume | `l2-lvm-extend-persist` |
-| Extending a volume and making the filesystem follow | `l2-lvm-extend-persist` |
-| Creating and labelling an XFS filesystem | `l2-filesystem-create-xfs` |
-| Mounting by UUID persistently | `l2-fstab-persist-uuid` |
-| Creating, activating and making swap persistent | `l2-swap-management` |
-| Reading the space really available, and what eats it | `l2-disk-space-troubleshoot` |
+| GPT 파티션 테이블 생성과 디스크 분할 | `l2-partition-gpt` |
+| 물리 볼륨(PV), 볼륨 그룹(VG), 논리 볼륨(LV) 구성 | `l2-lvm-extend-persist` |
+| 논리 볼륨 확장 및 파일 시스템 크기 반영 | `l2-lvm-extend-persist` |
+| XFS 파일 시스템 생성 및 레이블 지정 | `l2-filesystem-create-xfs` |
+| UUID 기준 영구 마운트 설정 | `l2-fstab-persist-uuid` |
+| 스왑 생성, 활성화 및 영구 설정 | `l2-swap-management` |
+| 실제 가용 공간과 디스크 사용량 파악 | `l2-disk-space-troubleshoot` |
 
-## Getting into exam conditions
+## 시험 환경으로 들어가기
 
-Start the stopwatch before opening the statement, not after. Twenty-five
-minutes go by fast, and the first exam reflex is to **read the five tasks
-first** to see how they chain together.
+과제 목록을 연 뒤가 아니라 열기 전에 타이머를 시작하세요. 25분은 금방 지나가므로,
+시험에서 가장 먼저 몸에 배어야 할 습관은 **다섯 개 과제를 먼저 끝까지 읽고** 각
+단계가 어떻게 이어지는지 파악하는 것입니다.
 
-Three precautions specific to storage, and the first one prevails over all:
+스토리지 작업에서 특히 지켜야 할 세 가지 주의 사항이며, 그중 첫 번째가 무엇보다
+중요합니다.
 
-- **never get the wrong disk**. Run `lsblk -f` before every destructive command
-  and read the whole output: the target disk must be the one the statement
-  designates, and it must carry nothing mounted. A partition table overwritten
-  on the wrong disk cannot be recovered in twenty-five minutes;
-- **check link by link**, with the tool of each layer rather than with your
-  memory: `lsblk` for the partitions, `pvs`, `vgs` and `lvs` for LVM, `blkid`
-  for the UUID and the filesystem type, `findmnt` for what is really mounted,
-  `swapon --show` for swap. Each of these five tools says something the others
-  do not;
-- **test `/etc/fstab` before you leave**. A faulty entry has no visible effect
-  right away and blocks the boot later. Once you have written your lines,
-  unmount and run `mount -a` again: if the command goes through silently, the
-  persistence holds.
+- **작업 대상 디스크를 절대로 혼동하지 마세요**. 디스크를 변경하는 명령을 실행하기
+  전에는 매번 `lsblk -f`를 실행하고 출력 전체를 확인하세요. 대상 디스크는 과제에서
+  지정한 장치여야 하며 마운트된 항목이 하나도 없어야 합니다. 잘못된 디스크의 파티션
+  테이블을 덮어쓰면 25분 안에 복구할 수 없습니다.
+- **기억에 의존하지 말고 계층별 도구로 단계마다 확인하세요**. 파티션은 `lsblk`,
+  LVM은 `pvs`, `vgs`, `lvs`, UUID와 파일 시스템 유형은 `blkid`, 실제 마운트 상태는
+  `findmnt`, 스왑은 `swapon --show`로 확인합니다. 이 다섯 가지 도구는 각자 다른
+  도구가 보여 주지 않는 고유한 정보를 알려 줍니다.
+- **작업을 마치기 전에 `/etc/fstab`을 반드시 테스트하세요**. 잘못된 항목은 당장 눈에
+  띄지 않다가 나중에 부팅을 막아 버립니다. 항목을 작성한 뒤에는 마운트 해제하고
+  `mount -a`를 다시 실행하세요. 명령이 오류 없이 조용히 통과하면 영구 마운트 설정이
+  정상적으로 작동하는 것입니다.
 
-A classic and costly trap: enlarging a logical volume does not enlarge the
-filesystem it carries. As long as `df -h` does not display the new size, the
-space does not exist for the users, and the task is worth zero.
+자주 빠지지만 치명적인 함정이 하나 있습니다. 논리 볼륨(LV)을 확장한다고 해서 그 위의
+파일 시스템까지 자동으로 커지지는 않습니다. `df -h` 출력에 늘어난 크기가 표시되지
+않는 한 사용자 입장에서는 그 공간이 존재하지 않는 것과 같으며, 해당 과제 역시 0점
+처리됩니다.
 
-## Afterwards
+## 실습을 마친 뒤
 
-The correction does not only tell you how many points you scored: it tells you
-**which task** failed and **what the system contained** at the moment of the
-check. Read it again before replaying.
+채점 결과는 획득한 점수만 알려 주지 않습니다. **어느 과제**에서 실패했는지, 그리고
+검증 시점에 **시스템에 실제로 어떤 상태가 기록되어 있었는지**까지 함께 보여 줍니다.
+다시 도전하기 전에 결과를 꼼꼼히 읽어 보세요.
 
-A drill can be replayed. The second attempt serves to measure what you retained
-from your mistakes, not to memorise answers: the exact values matter less than
-the moves, which transpose to any statement.
+드릴은 반복해서 훈련하도록 설계되었습니다. 두 번째 시도는 정답을 외우기 위한 것이
+아니라 이전 실수에서 무엇을 체득했는지 확인하는 과정입니다. 구체적인 설정 값보다
+중요한 것은 어떤 문제 문구에도 그대로 적용할 수 있는 기본 조작과 절차입니다.

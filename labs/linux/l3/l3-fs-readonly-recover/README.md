@@ -1,29 +1,20 @@
-# Lab — recover a read-only filesystem
+# 실습 — 읽기 전용 파일 시스템 복구
 
-## Reminder
+## 핵심 복습
 
-[**Read-only filesystem recovery on the companion guide**](https://www.stephane-robert.info/en/docs/linux/troubleshoot/read-only-filesystem/)
+[**읽기 전용 파일 시스템 복구 연계 가이드**](https://www.stephane-robert.info/en/docs/linux/troubleshoot/read-only-filesystem/) (영문)
 
-`findmnt <mnt>` shows the live options of a mount (`ro` vs `rw`).
-`mount -o remount,rw <mnt>` switches it without unmounting. A bad option in
-`/etc/fstab` makes `mount -a` fail — and a real boot would drop to emergency mode —
-so always test fstab with `mount -a` after editing it.
+`findmnt <mnt>`는 마운트에 현재 적용된 옵션(`ro`인지 `rw`인지)을 보여 줍니다. `mount -o remount,rw <mnt>`를 사용하면 마운트 해제하지 않고도 읽기-쓰기 모드로 전환할 수 있습니다. `/etc/fstab`에 잘못된 옵션이 들어가면 `mount -a`가 실패하고 실제 부팅 시에는 응급 모드(emergency mode)로 빠지므로, `fstab`을 편집한 뒤에는 반드시 `mount -a`로 검증하세요.
 
-## The course
+## 개념 및 실습 강의
 
-The examples below work on a scratch disk, `/dev/vdb`, split in two:
-`/dev/vdb1` in ext4 mounted on `/mnt/depot`, `/dev/vdb2` in xfs mounted on
-`/mnt/archive`. The challenge will give you another mount, elsewhere, with
-another failure. The goal is to learn the method.
+아래 예제에서는 임시 연습용 디스크인 `/dev/vdb`를 두 파티션으로 나누어 실습합니다. ext4로 포맷한 `/dev/vdb1`은 `/mnt/depot`에, xfs로 포맷한 `/dev/vdb2`는 `/mnt/archive`에 마운트되어 있습니다. 실제 챌린지에서는 다른 경로의 마운트와 다른 유형의 장애가 주어집니다. 목표는 문제 해결 방법론을 익히는 것입니다.
 
-> **Never reproduce these operations on `/`.** A scratch filesystem can be broken
-> and repaired without consequence; the root filesystem cannot. Check with
-> `lsblk` which device you are on before every destructive command.
+> **절대로 `/`에서 이 작업들을 재현하지 마세요.** 연습용 파일 시스템은 망가뜨리고 복구해도 아무런 문제가 없지만, 루트 파일 시스템은 다릅니다. 파괴적인 명령어를 실행하기 전에는 매번 `lsblk`로 대상 장치를 먼저 확인하세요.
 
-### Observing: the message, the options, the log
+### 상태 확인: 오류 메시지, 마운트 옵션, 커널 로그
 
-Three sources, and they do not say the same thing. Start with the message the
-application receives:
+원인을 파악할 수 있는 단서는 세 곳에 있으며, 각 단서가 말해 주는 내용이 다릅니다. 먼저 애플리케이션이 받는 오류 메시지부터 확인하세요.
 
 ```bash
 sudo touch /mnt/depot/essai
@@ -33,7 +24,7 @@ sudo touch /mnt/depot/essai
 touch: cannot touch '/mnt/depot/essai': Read-only file system
 ```
 
-Then the options actually active on the mount:
+다음으로 해당 마운트에 실제로 적용되어 있는 옵션을 확인합니다.
 
 ```bash
 findmnt -o TARGET,SOURCE,FSTYPE,OPTIONS /mnt/depot
@@ -44,17 +35,11 @@ TARGET     SOURCE    FSTYPE OPTIONS
 /mnt/depot /dev/vdb1 ext4   ro,relatime,seclabel
 ```
 
-To sweep the whole machine in one go, `findmnt -O ro -o TARGET,SOURCE,FSTYPE`
-lists the mounts carrying the `ro` option (the `tmpfs` mounts of
-`/run/credentials` always show up, they are intentional read-only mounts).
+머신 전체를 한 번에 훑어보려면 `findmnt -O ro -o TARGET,SOURCE,FSTYPE` 명령어로 `ro` 옵션이 붙은 마운트 목록을 조회합니다(`/run/credentials`의 `tmpfs` 마운트는 항상 표시되는데, 이는 의도된 읽기 전용 마운트입니다).
 
-> **Beware of `grep` on the output of `mount`.** The often-quoted pattern,
-> `mount | grep ' ro,'`, brings back nothing: `mount` writes the options between
-> parentheses, so the line is `/dev/vdb1 on /mnt/depot type ext4 (ro,relatime,seclabel)`.
-> You need `mount | grep '(ro,'`, or better `findmnt -O ro`, which queries the
-> mount table rather than text.
+> **주의: `mount` 출력에 `grep`을 사용할 때 함정이 있습니다.** 흔히 인용되는 `mount | grep ' ro,'` 패턴은 아무것도 찾지 못합니다. `mount`는 옵션을 괄호 안에 출력하므로 실제 줄이 `/dev/vdb1 on /mnt/depot type ext4 (ro,relatime,seclabel)` 형태이기 때문입니다. 따라서 `mount | grep '(ro,'`를 사용하거나, 더 나은 방법으로 텍스트 대신 마운트 테이블을 직접 조회하는 `findmnt -O ro`를 사용하세요.
 
-Finally, the kernel log, the only one that says **why**:
+마지막으로 **왜** 그렇게 되었는지를 알려 주는 유일한 출처인 커널 로그를 확인합니다.
 
 ```bash
 sudo dmesg | grep -iE 'EXT4-fs|XFS|read-only'
@@ -65,22 +50,18 @@ sudo dmesg | grep -iE 'EXT4-fs|XFS|read-only'
 [ 2619.711686] EXT4-fs (vdb1): re-mounted 5a73ff73-[...] ro.
 ```
 
-Read that last line carefully: `re-mounted ... ro.` is the trace of an
-administrator action, not of an error. The kernel says it was asked for a
-read-only remount. Remember that wording, it contrasts with the next one.
+마지막 줄을 유심히 읽어 보세요. `re-mounted ... ro.`는 오류가 아니라 관리자의 조작 흔적입니다. 커널이 읽기 전용으로 다시 마운트하라는 요청을 받았다고 알려 주는 것입니다. 이 문구를 기억해 두세요. 바로 다음에 나오는 메시지와 뚜렷하게 대비됩니다.
 
-### Intended or suffered: two failures that are not repaired the same way
+### 의도된 제한인가, 장애로 인한 보호인가: 복구 방법이 다른 두 가지 상황
 
-The error message points at the cause, and that is the heart of the diagnosis:
+오류 메시지가 원인을 가리키며, 이것이 진단의 핵심입니다.
 
-| Message obtained | Code | What it means |
+| 출력된 메시지 | 오류 코드 | 의미 |
 |---|---|---|
-| `Read-only file system` | `EROFS` | The mount is read-only **on purpose** |
-| `Input/output error` | `EIO` | The **device gave up**, the filesystem protected itself |
+| `Read-only file system` | `EROFS` | **의도적으로** 읽기 전용으로 마운트된 상태 |
+| `Input/output error` | `EIO` | **장치에 장애가 발생해** 파일 시스템이 스스로를 보호한 상태 |
 
-To see the second case without breaking a real disk, insert a device-mapper
-layer between the filesystem and the partition, then replace its table with the
-`error` target, which makes every I/O fail:
+실제 디스크를 망가뜨리지 않고 두 번째 상황을 재현하려면 파일 시스템과 파티션 사이에 device-mapper 계층을 끼워 넣은 뒤, 모든 I/O를 실패시키는 `error` 타깃으로 테이블을 교체합니다.
 
 ```bash
 sudo dmsetup suspend --nolockfs --noflush depot_fragile
@@ -93,7 +74,7 @@ sudo touch /mnt/depot/apres-panne
 touch: cannot touch '/mnt/depot/apres-panne': Input/output error
 ```
 
-And the log, a few seconds later:
+몇 초 뒤 커널 로그를 보면 다음과 같습니다.
 
 ```text
 Buffer I/O error on dev dm-0, logical block 0, lost sync page write
@@ -103,19 +84,13 @@ EXT4-fs error (device dm-0) in __ext4_new_inode:1093: IO failure
 EXT4-fs (dm-0): Remounting filesystem read-only
 ```
 
-Five lines, the whole diagnosis: write error, superblock impossible to update,
-journal aborted, read-only remount decided by the kernel. Nothing to do with the
-`re-mounted ... ro.` of the previous section.
+단 다섯 줄에 진단 전체가 담겨 있습니다. 쓰기 오류, 슈퍼블록 갱신 불가, 저널 중단, 그리고 커널의 판단에 따른 읽기 전용 재마운트입니다. 앞 절에서 본 `re-mounted ... ro.`와는 전혀 다릅니다.
 
-A write straight afterwards returns `Read-only file system` and no longer
-`Input/output error`: once the switch is done, the filesystem refuses cleanly
-instead of failing on the disk.
+그 직후에 다시 쓰기를 시도하면 `Input/output error` 대신 `Read-only file system`이 반환됩니다. 전환이 완료되고 나면 파일 시스템이 디스크 오류를 일으키는 대신 요청을 깔끔하게 거부하기 때문입니다.
 
-### ext4: the `errors=remount-ro` protection is not always active
+### ext4: `errors=remount-ro` 보호 기능이 항상 켜져 있는 것은 아닙니다
 
-It is the `errors=` option that decides what ext4 does when facing an
-inconsistency: continue, remount read-only, or panic. Its default value is
-written **in the superblock**:
+ext4가 불일치 상황을 만났을 때 어떻게 행동할지(계속 진행, 읽기 전용으로 다시 마운트, 또는 커널 패닉)를 결정하는 설정이 `errors=` 옵션입니다. 이 옵션의 기본값은 **슈퍼블록 안에** 기록되어 있습니다.
 
 ```bash
 sudo tune2fs -l /dev/vdb1 | grep -iE 'errors behavior|filesystem state'
@@ -126,9 +101,7 @@ Filesystem state:         clean
 Errors behavior:          Continue
 ```
 
-**`Continue` on a filesystem freshly created by `mkfs.ext4`**: the protection is
-therefore not there by default on AlmaLinux 10, contrary to what is often read.
-You set it on the superblock, once and for all:
+**방금 `mkfs.ext4`로 생성한 파일 시스템의 기본값은 `Continue`입니다.** 흔히 알려진 것과 달리 AlmaLinux 10에서는 이 보호 기능이 기본으로 켜져 있지 않습니다. 슈퍼블록에 한 번 설정해 두면 영구적으로 적용됩니다.
 
 ```bash
 sudo tune2fs -e remount-ro /dev/vdb1
@@ -140,16 +113,11 @@ Setting error behavior to 2
 Errors behavior:          Remount read-only
 ```
 
-It can also be given at mount time or in `/etc/fstab` (`errors=remount-ro`).
-Useful detail: `findmnt` only shows the option when it **differs** from the
-superblock. Mounted with `errors=continue` while the superblock says
-`remount-ro`, you read `rw,relatime,seclabel,errors=continue`; otherwise,
-nothing.
+마운트 시점이나 `/etc/fstab`에 직접 옵션(`errors=remount-ro`)으로 지정할 수도 있습니다. 알아 두면 유용한 세부 사항이 있습니다. `findmnt`는 마운트 옵션이 슈퍼블록 설정과 **다를 때만** 해당 옵션을 표시합니다. 슈퍼블록은 `remount-ro`인데 `errors=continue`로 마운트하면 `rw,relatime,seclabel,errors=continue`가 출력되지만, 둘이 같으면 아무것도 표시되지 않습니다.
 
-### xfs does not behave like ext4
+### xfs는 ext4와 다르게 동작합니다
 
-On RHEL and its derivatives, the root filesystem is xfs by default. And **none
-of the above applies to it**. First, the option does not exist:
+RHEL과 그 파생 배포판에서는 루트 파일 시스템이 기본적으로 xfs입니다. 그런데 **앞에서 설명한 내용 중 어느 것도 xfs에는 적용되지 않습니다**. 우선 그 옵션 자체가 존재하지 않습니다.
 
 ```bash
 sudo mount -o remount,errors=remount-ro /mnt/archive
@@ -159,11 +127,10 @@ sudo mount -o remount,errors=remount-ro /mnt/archive
 mount: /mnt/archive: fsconfig system call failed: xfs: Unknown parameter 'errors'.
 ```
 
-Then the tools differ. `tune2fs` is an ext tool, it refuses the device
-(`Bad magic number in super-block`). And `fsck` on xfs checks nothing:
+도구도 다릅니다. `tune2fs`는 ext 전용 도구이므로 해당 장치를 거부합니다(`Bad magic number in super-block`). 또한 xfs에 `fsck`를 실행해도 아무것도 검사하지 않습니다.
 
 ```bash
-sudo fsck -n /dev/vda4        # the root filesystem, in xfs
+sudo fsck -n /dev/vda4        # xfs로 포맷된 루트 파일 시스템
 ```
 
 ```text
@@ -172,8 +139,7 @@ If you wish to check the consistency of an XFS filesystem or
 repair a damaged filesystem, see xfs_repair(8).
 ```
 
-Finally, the failure does not show up in the same way. With the same `error`
-target under the xfs mount:
+마지막으로 장애가 드러나는 방식도 다릅니다. xfs 마운트 아래에 똑같은 `error` 타깃을 적용하면 다음과 같은 로그가 남습니다.
 
 ```text
 XFS (dm-1): log I/O error -5
@@ -181,19 +147,14 @@ XFS (dm-1): Filesystem has been shut down due to log error (0x2).
 XFS (dm-1): Please unmount the filesystem and rectify the problem(s).
 ```
 
-xfs does not remount read-only: it **shuts down**. And `findmnt -no OPTIONS
-/mnt/archive` keeps showing `rw,relatime,seclabel,attr2,...` without the
-slightest clue, while both reads and writes return `Input/output error`. On
-ext4, the kernel at least adds an `emergency_ro` marker in the options; on xfs,
-the mount table says nothing.
+xfs는 읽기 전용으로 다시 마운트하는 대신 **동작을 완전히 중단(shut down)합니다**. 게다가 `findmnt -no OPTIONS /mnt/archive`는 아무 단서도 주지 않고 `rw,relatime,seclabel,attr2,...`를 그대로 보여 주는데, 실제 읽기와 쓰기는 모두 `Input/output error`를 반환합니다. ext4에서는 커널이 최소한 옵션에 `emergency_ro` 표식이라도 남겨 주지만, xfs에서는 마운트 테이블에 아무 표시도 나타나지 않습니다.
 
-### Repairing: unmount, check, remount
+### 복구 절차: 마운트 해제, 검사, 다시 마운트
 
-You **never** repair a mounted filesystem. This is not a matter of style, the
-tools refuse:
+마운트된 상태의 파일 시스템은 **절대** 복구하지 않습니다. 단순한 권장 사항이 아니라 도구 자체가 실행을 거부합니다.
 
 ```bash
-sudo e2fsck -f /dev/vdb1      # mounted partition
+sudo e2fsck -f /dev/vdb1      # 마운트된 파티션
 ```
 
 ```text
@@ -203,7 +164,7 @@ e2fsck: Cannot continue, aborting.
 ```
 
 ```bash
-sudo xfs_repair -n /dev/vdb2  # mounted partition
+sudo xfs_repair -n /dev/vdb2  # 마운트된 파티션
 ```
 
 ```text
@@ -211,18 +172,11 @@ xfs_repair: /dev/vdb2 contains a mounted and writable filesystem
 fatal error -- couldn't initialize XFS library
 ```
 
-`e2fsck -n` does agree to run on an active mount, but it warns that its verdict
-is worth nothing: `Warning! /dev/vdb1 is mounted.` then
-`Warning: skipping journal recovery because doing a read-only filesystem check.`
-A journal that has not been replayed means an image of the disk that is not the
-real state.
+`e2fsck -n`은 활성 마운트 위에서도 실행되기는 하지만, 그 판정 결과는 신뢰할 수 없다고 경고합니다(`Warning! /dev/vdb1 is mounted.` 이어서 `Warning: skipping journal recovery because doing a read-only filesystem check.`). 저널이 재생(replay)되지 않은 상태의 디스크 이미지는 실제 파일 시스템 상태가 아니기 때문입니다.
 
-So: unmount first. If `umount` answers `target is busy`, look for who is holding
-the mount with `lsof +f -- /mnt/depot`, stop the process, and keep `umount -l`
-for the last resort only. On the root filesystem, unmounting is impossible: you
-have to reboot into a rescue system.
+따라서 먼저 마운트 해제해야 합니다. `umount` 실행 시 `target is busy`가 나오면 `lsof +f -- /mnt/depot`으로 마운트를 점유한 프로세스를 찾아 종료하고, `umount -l`은 정말 최후의 수단으로만 남겨 두세요. 루트 파일 시스템은 마운트 해제가 불가능하므로 복구 시스템으로 재부팅해 작업해야 합니다.
 
-Offline check, then repair:
+오프라인 상태에서 먼저 검사한 뒤 복구를 진행합니다.
 
 ```bash
 sudo e2fsck -n -f /dev/vdb1 ; echo "exit=$?"
@@ -248,23 +202,13 @@ depot: ***** FILE SYSTEM WAS MODIFIED *****
 exit=1
 ```
 
-`-f` forces the check even if the filesystem believes it is clean, `-y` answers
-yes to everything, `-n` answers no to everything and writes nothing. The exit
-codes matter: **0** nothing to fix, **1** errors were **fixed** (that is a
-success), **4 and above** errors **not fixed**, and that is when to worry.
+`-f`는 파일 시스템이 스스로 정상이라고 표시되어 있어도 강제로 검사하며, `-y`는 모든 질문에 예로 응답하고, `-n`은 모든 질문에 아니오로 응답해 디스크에 아무것도 기록하지 않습니다. 종료 코드의 의미가 중요합니다. **0**은 수정할 오류 없음, **1**은 오류가 **수정됨**(성공을 의미), **4 이상**은 오류가 **수정되지 않음**을 뜻하며 이때가 본격적으로 대응해야 할 상황입니다.
 
-On the xfs side, `xfs_repair -n` does the same reporting job, and `xfs_repair`
-without an option repairs. One particular case to know, described in
-`man 8 xfs_repair`: if the journal is dirty, `xfs_repair` **exits with code 2 and
-does nothing**, because only the kernel knows how to replay an xfs journal. The
-manual gives the procedure: mount then immediately unmount the filesystem to let
-the kernel replay it, and only resort to `xfs_repair -L`, which wipes the
-journal, as a last resort, accepting the loss of the metadata being written.
+xfs에서는 `xfs_repair -n`이 동일한 사전 점검 역할을 하고, 옵션 없는 `xfs_repair`가 실제 복구를 수행합니다. `man 8 xfs_repair`에 설명된 특수 사례 하나를 꼭 알아 두세요. 저널이 깨끗하지 않은(dirty) 상태라면 `xfs_repair`는 **종료 코드 2로 종료하고 아무 작업도 하지 않습니다**. xfs 저널은 오직 커널만 재생할 수 있기 때문입니다. 매뉴얼에서 안내하는 절차는 파일 시스템을 한 번 마운트했다가 즉시 마운트 해제해 커널이 저널을 재생하도록 하는 것이며, 저널을 완전히 지워 버리는 `xfs_repair -L`은 쓰기 중이던 메타데이터 손실을 감수하는 최후의 수단으로만 사용하세요.
 
-### The trap: a successful remount is not a repair
+### 함정: 다시 마운트 성공이 곧 복구를 뜻하지는 않습니다
 
-This is what costs you the lab, and the exam. On the xfs mount shut down by the
-kernel:
+실습과 시험에서 가장 점수를 잃기 쉬운 함정입니다. 커널에 의해 중단된 xfs 마운트에서 아래 명령을 실행해 보겠습니다.
 
 ```bash
 sudo mount -o remount,rw /mnt/archive ; echo "exit=$?"
@@ -276,34 +220,23 @@ exit=0
 touch: cannot touch '/mnt/archive/preuve': Input/output error
 ```
 
-**The remount succeeded. Nothing is repaired.** And even after making the device
-perfectly healthy again, the write still fails: the filesystem stays shut down
-until it is unmounted.
+**다시 마운트는 성공했지만 아무것도 복구되지 않았습니다.** 심지어 하위 장치를 완전히 정상 상태로 되돌린 뒤에도 쓰기는 계속 실패합니다. 마운트 해제하기 전까지 xfs 파일 시스템은 중단 상태를 유지하기 때문입니다.
 
-On ext4 in the same state, the remount does not even succeed:
+같은 상태의 ext4에서는 다시 마운트 자체가 실패합니다.
 
 ```text
 mount: /mnt/depot: fsconfig system call failed: ext4: Unknown parameter 'emergency_ro'.
 ```
 
-Two lessons. The first: never conclude anything from the return code of a
-`mount -o remount,rw`. The only proof that writing is back is **actually writing
-a file**. The second: the only proof that the filesystem is healthy is an offline
-check, `e2fsck -n -f` or `xfs_repair -n`, which changes nothing and gives you an
-exit code.
+여기서 두 가지 교훈을 얻을 수 있습니다. 첫째, `mount -o remount,rw`의 종료 코드만 보고 절대로 결론을 내리지 마세요. 쓰기 기능이 돌아왔다는 유일한 증거는 **실제로 파일을 써 보는 것**입니다. 둘째, 파일 시스템이 정상이라는 유일한 증거는 아무것도 수정하지 않고 종료 코드를 알려 주는 오프라인 검사(`e2fsck -n -f` 또는 `xfs_repair -n`)입니다.
 
-And look for the cause. A mount that goes back to read-only after a remount has
-a real problem: read `dmesg` again for the `Buffer I/O error on dev` lines, which
-point at the faulty device. On physical hardware, `smartctl -H /dev/sdX` gives
-the health status of the disk; on a VM, do not count on it, `smartctl -H
-/dev/vdb` answers `Unable to detect device type` on a virtio disk.
+그리고 근본 원인도 반드시 찾으세요. 다시 마운트했는데도 곧바로 읽기 전용으로 되돌아가는 마운트에는 실제 하드웨어·장치 문제가 있습니다. `dmesg`를 다시 읽어 문제가 발생한 장치를 가리키는 `Buffer I/O error on dev` 줄을 확인하세요. 물리 서버에서는 `smartctl -H /dev/sdX`로 디스크 상태를 확인할 수 있지만, VM에서는 여기에 의존하지 마세요. virtio 디스크에서는 `smartctl -H /dev/vdb`가 `Unable to detect device type`을 반환합니다.
 
-### Never block the boot: `nofail`, `mount -a`, `findmnt --verify`
+### 부팅을 막지 않는 방법: `nofail`, `mount -a`, `findmnt --verify`
 
-A faulty entry in `/etc/fstab` is not visible right away: it becomes visible at
-reboot, when the machine drops to emergency mode. Two safeguards.
+`/etc/fstab`의 잘못된 항목은 당장 눈에 띄지 않다가, 재부팅 시 머신이 응급 모드로 떨어질 때 비로소 드러납니다. 이를 막는 두 가지 안전장치가 있습니다.
 
-`findmnt --verify` re-reads `/etc/fstab` and reports what will not pass:
+`findmnt --verify`는 `/etc/fstab`을 다시 읽어 부팅 시 통과하지 못할 항목을 미리 알려 줍니다.
 
 ```bash
 sudo findmnt --verify
@@ -315,30 +248,21 @@ sudo findmnt --verify
 0 parse errors, 1 error, 1 warning
 ```
 
-`mount -a` mounts everything declared by `fstab` and fails if one entry fails:
+`mount -a`는 `fstab`에 선언된 모든 항목을 마운트하며, 하나라도 실패하면 오류를 반환합니다.
 
 ```text
 mount: /mnt/depot: can't find UUID=00000000-1111-2222-3333-444444444444.
 exit=32
 ```
 
-The `nofail` option tells the system to carry on if the device is absent. With
-it, on the **same** broken entry, `mount -a` returns 0:
+`nofail` 옵션은 장치가 없더라도 부팅을 계속 진행하도록 시스템에 지시합니다. 이 옵션을 추가하면 **똑같은** 잘못된 항목에 대해서도 `mount -a`가 0을 반환합니다.
 
 ```text
 exit=0
 ```
 
-Mind what that means: `nofail` fixes nothing, it only keeps the boot from
-blocking. `findmnt --verify` still shows
-`[E] unreachable on boot required source`. The two commands are complementary,
-one tests the mount, the other re-reads the declaration.
+이 동작의 의미를 정확히 이해해야 합니다. `nofail`은 문제를 고쳐 주는 옵션이 아니라 부팅이 멈추는 것만 막아 줄 뿐입니다. `findmnt --verify`는 여전히 `[E] unreachable on boot required source` 오류를 보고합니다. 두 명령어는 서로 보완 관계입니다. 하나는 실제 마운트를 시험하고, 다른 하나는 선언 자체를 검증합니다.
 
-The safe sequence, when touching `fstab`: back up the file
-(`cp -a /etc/fstab /root/fstab.bak`), add `nofail` on any entry you are not sure
-about, then check with `sudo findmnt --verify` **and** `sudo mount -a` before any
-reboot.
+`fstab`을 수정할 때의 안전한 절차는 이렇습니다. 먼저 파일을 백업하고(`cp -a /etc/fstab /root/fstab.bak`), 확신이 서지 않는 항목에는 `nofail`을 추가한 뒤, 재부팅하기 전에 반드시 `sudo findmnt --verify` **및** `sudo mount -a` 두 명령어로 모두 확인하세요.
 
-> **After editing `fstab`, `findmnt --verify` reminds you to run
-> `systemctl daemon-reload`**: systemd generates mount units from that file and
-> is still working on the old version until it has been reloaded.
+> **`fstab`을 편집한 뒤에는 `findmnt --verify`가 `systemctl daemon-reload` 실행을 안내합니다.** systemd는 이 파일을 바탕으로 마운트 유닛을 생성하므로, 다시 불러오기 전까지는 이전 버전을 기준으로 동작합니다.

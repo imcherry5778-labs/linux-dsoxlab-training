@@ -1,68 +1,66 @@
-# Drill — essential commands
+# 드릴 — 필수 명령어
 
-**5 tasks, 100 points, 20 minutes. No hints.** Shared between RHCSA and LFCS:
-these commands behave identically on AlmaLinux and on Ubuntu, you choose
-whichever target suits you.
+**5개 과제, 100점 만점, 20분. 힌트 없음.** RHCSA와 LFCS 공통 과정입니다. 여기서
+다루는 명령어는 AlmaLinux와 Ubuntu에서 완전히 동일하게 동작하므로 편한 타깃을 선택해
+진행하세요.
 
-## What a drill is
+## 드릴(실전 훈련)이란
 
-A drill is not a lab. There is no course here, and that is deliberate: you are in
-exam conditions. You are given a task list, a stopwatch and a machine, and you
-have to recall on your own gestures you have already practised.
+드릴은 일반 실습 랩이 아닙니다. 여기에는 강의 내용이 없으며 이는 의도된 구성입니다.
+실전 시험 환경에 놓인 것과 같습니다. 과제 목록, 스톱워치, 그리고 머신 한 대만 주어지며,
+이미 연습해 둔 절차를 스스로 떠올려 실행해야 합니다.
 
-The difference with a lab comes down to three points:
+일반 실습 랩과의 차이는 세 가지로 요약됩니다.
 
-- **no hint is available**, not even in exchange for points;
-- **time counts**: 20 minutes for five tasks is the pace of the exam, not that of
-  learning;
-- **the tasks are independent**. If one resists, move on to the next and come
-  back to it: an untouched task costs less than a stopwatch run down on the
-  first one.
+- **힌트는 전혀 제공되지 않습니다.** 점수를 포기하고 보는 기능도 없습니다.
+- **시간이 중요합니다.** 과제 다섯 개에 20분은 학습 속도가 아니라 실전 시험의 속도입니다.
+- **각 과제는 서로 독립적입니다.** 한 과제가 잘 풀리지 않으면 다음 과제로 넘어가고
+  나중에 다시 돌아오세요. 첫 번째 과제에서 시간을 전부 소진하는 것보다 한 과제를
+  비워 두는 편이 훨씬 손해가 적습니다.
 
-The passing score is set at **70 points out of 100**.
+합격 기준은 **100점 만점에 70점**입니다.
 
-## What you need to know before attempting it
+## 시작 전 알아둘 사항
 
-This drill revises the basic toolbox, the one both certifications assume you have
-acquired. If one of these subjects is not familiar to you, play the matching lab
-**first**: there you will find the course, the hints and the right to make
-mistakes that the drill will not give you.
+이 드릴은 두 자격증 시험 모두에서 이미 익혔다고 가정하는 기본 도구 모음을 복습합니다.
+아래 주제 중 익숙하지 않은 항목이 있다면 **먼저** 해당 실습 랩을 풀어 보세요. 드릴에서는
+제공하지 않는 강의 내용, 힌트, 그리고 시행착오를 겪을 여유가 실습 랩에는 모두 있습니다.
 
-| What the drill exercises | The lab where it is taught |
+| 이 드릴에서 훈련하는 내용 | 해당 내용을 다루는 랩 |
 |---|---|
-| Searching for files on something other than their name | `l1-find-files` |
-| Creating a compressed archive and checking its content | `l1-tar-archives` |
-| Filtering lines with `grep` and regular expressions | `l1-grep-regex` |
-| Cutting, sorting, counting: `cut`, `sort`, `uniq`, `awk` | `l1-text-processing` |
-| Hard links and symbolic links, and what tells them apart | `l1-links-hard-sym` |
-| Owner, group and permissions in octal notation | `l1-permissions-ugo` |
-| Separating standard output from error output | `l1-redirections-pipes` |
+| 파일 이름 이외의 조건으로 파일 검색 | `l1-find-files` |
+| 압축 아카이브 생성 및 내용 확인 | `l1-tar-archives` |
+| `grep`과 정규 표현식으로 줄 필터링 | `l1-grep-regex` |
+| 잘라내기, 정렬, 개수 세기: `cut`, `sort`, `uniq`, `awk` | `l1-text-processing` |
+| 하드 링크와 심볼릭 링크 및 둘의 차이점 | `l1-links-hard-sym` |
+| 소유자, 그룹 및 8진수 표기법 권한 | `l1-permissions-ugo` |
+| 표준 출력과 표준 오류 분리 | `l1-redirections-pipes` |
 
-## Getting into exam conditions
+## 시험 환경으로 들어가기
 
-Start the stopwatch before opening the task list, not after. Twenty minutes go by
-quickly, and the first exam reflex is to **read the five tasks first** to spot
-those that can be handled with a single command.
+과제 목록을 연 뒤가 아니라 열기 전에 스톱워치를 시작하세요. 20분은 금세 지나가므로,
+가장 먼저 익혀야 할 시험 감각은 **다섯 과제를 먼저 모두 읽고** 명령어 한 줄로 끝낼 수
+있는 과제를 파악하는 것입니다.
 
-Three habits that win points on this drill in particular:
+특히 이 드릴에서 점수를 지키는 세 가지 습관이 있습니다.
 
-- **build your commands step by step**. A processing chain written in one go is
-  almost always wrong. First display the list of files or the lines kept, count
-  them, and only then plug in the rest;
-- **check the deliverable, not the command**. You are not marked on what you
-  typed but on what the machine contains: list the content of an archive with
-  `tar -tzf`, compare two inodes with `ls -li`, re-read owner and mode with
-  `stat`, and open an output file with `cat -A` if a trailing space worries you;
-- **beware of noise**. When a file must contain a single piece of information, a
-  header, an empty line or an error message mixed into the stream makes it wrong.
-  Always look at what is really written before moving on.
+- **명령어는 단계별로 조립하세요.** 한 번에 길게 작성한 파이프라인은 거의 항상 틀립니다.
+  먼저 대상 파일 목록이나 걸러낸 줄을 화면에 출력해 개수를 확인한 뒤, 그다음 단계를
+  차례로 연결하세요.
+- **입력한 명령어가 아니라 결과물을 검증하세요.** 채점은 입력한 명령어가 아니라 머신에
+  남은 결과를 기준으로 이루어집니다. 아카이브 내용은 `tar -tzf`로 확인하고, 두 아이노드
+  비교는 `ls -li`로, 소유자와 권한 모드는 `stat`으로 다시 확인하며, 줄 끝 공백이
+  신경 쓰인다면 `cat -A`로 출력 파일을 열어 보세요.
+- **불필요한 잡음(노이즈)을 경계하세요.** 파일에 정보 하나만 들어가야 할 때 헤더 줄,
+  빈 줄, 또는 스트림에 섞여 들어간 오류 메시지가 포함되면 오답이 됩니다. 다음 과제로
+  넘어가기 전에 실제로 기록된 내용을 항상 직접 확인하세요.
 
-## Afterwards
+## 실습을 마친 뒤
 
-The marking does not only say how many points you got: it says **which task**
-failed and **what the system contained** at the moment of the check. Read it
-again before replaying.
+채점 결과는 획득한 점수만 알려 주는 것이 아니라 **어느 과제**가 실패했는지, 그리고
+검증 시점에 **시스템에 실제로 무엇이 설정되어 있었는지**까지 알려 줍니다. 다시
+도전하기 전에 결과를 꼼꼼히 읽어 보세요.
 
-A drill is meant to be replayed. The second attempt serves to measure what you
-retained from your mistakes, not to memorise answers: the exact values matter
-less than the gestures, which transpose to any wording.
+드릴은 반복해서 훈련하기 위한 과제입니다. 두 번째 시도는 정답을 외웠는지 확인하는
+자리가 아니라 이전 실수에서 무엇을 체득했는지 측정하는 자리입니다. 구체적인 값보다
+중요한 것은 어떤 문제 문구에도 그대로 적용할 수 있는 손에 익은 절차입니다.

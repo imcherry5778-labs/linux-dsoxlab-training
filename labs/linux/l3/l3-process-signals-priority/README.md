@@ -1,28 +1,18 @@
-# Lab — process priority with Nice
+# 실습 — Nice로 프로세스 우선순위 제어
 
-## Reminder
+## 핵심 복습
 
-[**Processes on the companion guide**](https://www.stephane-robert.info/en/docs/linux/operate/processes/)
+[**프로세스 연계 가이드**](https://www.stephane-robert.info/en/docs/linux/operate/processes/) (영문)
 
-Nice values run from `-20` (highest priority) to `19` (lowest). `nice -n N cmd`
-starts a process at a priority, `renice N -p PID` changes the one of a running
-process. For a service, `Nice=` in the unit (or a `systemctl edit` drop-in)
-makes it durable. Signals — `kill -TERM/-HUP/-9` — control running processes.
-`ps -o ni -p <pid>` shows the current nice.
+nice 값은 `-20`(최고 우선순위)부터 `19`(최저 우선순위)까지 지정할 수 있습니다. `nice -n N cmd`는 지정한 우선순위로 프로세스를 시작하고, `renice N -p PID`는 실행 중인 프로세스의 우선순위를 변경합니다. 서비스의 경우 유닛 파일(또는 `systemctl edit`으로 생성한 드롭인(drop-in))에 `Nice=`를 선언하면 설정이 영구적으로 유지됩니다. `kill -TERM/-HUP/-9` 같은 시그널로 실행 중인 프로세스를 제어하며, `ps -o ni -p <pid>`로 현재 nice 값을 확인할 수 있습니다.
 
-## The course
+## 개념 및 실습 강의
 
-The examples below work on demonstration processes that you create yourself and
-on a service named `atelier-veille`: the challenge will be about another service
-and another value. The goal is to learn the method and to know how to check it,
-not to copy a line. Every output that follows comes from an AlmaLinux VM with a
-**single core**.
+아래 예제에서는 직접 생성한 시연용 프로세스와 `atelier-veille`라는 서비스를 대상으로 실습을 진행합니다. 실제 챌린지에서는 다른 서비스와 다른 우선순위 값을 요구합니다. 목표는 명령어 한 줄을 그대로 복사하는 것이 아니라 원리와 검증 절차를 익히는 것입니다. 아래의 모든 출력 결과는 **단일 코어** 환경의 AlmaLinux VM에서 직접 실행해 얻은 것입니다.
 
-### A signal is a message, and the process can answer it
+### 시그널은 메시지: 프로세스가 직접 응답하는 원리
 
-`kill` is badly named: it **sends a signal**, and it is the process that decides
-what to do with it. To see that, you need a process that installs handlers
-(`trap`) instead of undergoing the default behaviours:
+`kill`이라는 이름은 다소 오해의 소지가 있습니다. 이 명령어는 프로세스를 무조건 종료하는 것이 아니라 **시그널을 전송**하며, 그 시그널을 어떻게 처리할지는 프로세스가 결정합니다. 이를 직접 확인하려면 기본 동작에 따르는 대신 시그널 핸들러(`trap`)를 등록한 프로세스가 필요합니다.
 
 ```bash
 mkdir -p ~/atelier-signaux
@@ -37,7 +27,7 @@ EOF
 chmod +x ~/atelier-signaux/veilleur-atelier.sh
 ```
 
-Start it in the background and keep its PID, which `$!` always gives:
+이 스크립트를 백그라운드로 실행하고, 항상 마지막 백그라운드 프로세스의 PID를 담고 있는 `$!` 값을 저장합니다.
 
 ```bash
 ~/atelier-signaux/veilleur-atelier.sh &
@@ -50,12 +40,9 @@ kill -HUP "$pid"; sleep 2; cat /tmp/veilleur-atelier.log
 15:33:03 HUP recu : je relis ma configuration
 ```
 
-`SIGHUP` did not kill the process: its handler ran and the loop resumed. This is
-the mechanism behind "reload the configuration without restarting the service".
-`ps -o pid,stat,comm -p "$pid"` confirms it, truncating the name to 15
-characters (`veilleur-atelie` is not a typo).
+`SIGHUP`은 프로세스를 종료하지 않았습니다. 등록해 둔 핸들러가 실행되어 설정을 다시 읽겠다는 로그를 남긴 뒤 루프가 계속 이어집니다. 이것이 바로 "서비스를 재시작하지 않고 설정만 다시 불러오기" 기능의 기반이 되는 메커니즘입니다. `ps -o pid,stat,comm -p "$pid"`로 프로세스가 살아 있음을 확인할 수 있으며, 이때 명령어 이름은 15자로 잘려 표시됩니다(`veilleur-atelie`는 오타가 아닙니다).
 
-Now for `SIGTERM`, which the script catches to exit cleanly:
+이제 스크립트가 깔끔하게 종료하기 위해 가로채도록 설정한 `SIGTERM`을 보내 보겠습니다.
 
 ```bash
 kill -TERM "$pid"; sleep 2; cat /tmp/veilleur-atelier.log
@@ -69,8 +56,7 @@ ps -o pid,stat,comm -p "$pid" || echo "(ps ne trouve plus rien)"
 (ps ne trouve plus rien)
 ```
 
-Start the watcher again and send it `SIGKILL` this time: the process
-disappears, but the log gains no line.
+감시 스크립트를 다시 실행하고 이번에는 `SIGKILL`을 보내 보겠습니다. 프로세스는 즉시 사라지지만 로그에는 아무런 줄도 추가되지 않습니다.
 
 ```text
 --- kill -KILL 21759
@@ -79,19 +65,13 @@ disappears, but the log gains no line.
 --- process still there? (gone)
 ```
 
-That is the fundamental distinction of the subject: with `-TERM` the process
-**sees** the signal and can close its files, flush its buffers, remove its lock;
-with `-KILL` it is the kernel that removes it, and no `trap` runs. Hence the
-rule: `TERM` first, you wait, `KILL` only if nothing moves. `man 7 signal` puts
-it this way:
+이것이 시그널에서 가장 근본적인 차이점입니다. `-TERM`을 보내면 프로세스가 시그널을 **직접 수신**해 열린 파일을 닫고 버퍼를 비우며 잠금 파일을 제거할 수 있습니다. 반면 `-KILL`은 커널이 프로세스를 즉시 제거하므로 어떠한 `trap` 핸들러도 실행되지 않습니다. 따라서 먼저 `TERM`을 보내고 잠시 기다린 뒤, 반응이 없을 때만 `KILL`을 사용하는 것이 원칙입니다. `man 7 signal` 매뉴얼에도 다음과 같이 명시되어 있습니다.
 
 ```text
 The signals SIGKILL and SIGSTOP cannot be caught, blocked, or ignored.
 ```
 
-One last point about signals: **the name is portable, the number is not.**
-`kill -l` lists the signals of the machine and translates both ways
-(`kill -l TERM` answers `15`, `kill -l 9` answers `KILL`):
+시그널에 대해 마지막으로 기억해야 할 점이 있습니다. **이름은 이식성이 있지만 번호는 그렇지 않습니다.** `kill -l`을 실행하면 현재 머신의 시그널 목록을 보여 주며 양방향 변환도 지원합니다(`kill -l TERM`은 `15`를, `kill -l 9`는 `KILL`을 반환합니다).
 
 ```text
  1) SIGHUP	 2) SIGINT	 3) SIGQUIT	 4) SIGILL	 5) SIGTRAP
@@ -99,8 +79,7 @@ One last point about signals: **the name is portable, the number is not.**
 11) SIGSEGV	12) SIGUSR2	13) SIGPIPE	14) SIGALRM	15) SIGTERM
 ```
 
-These numbers hold **for this architecture**. Excerpt of the table in
-`man 7 signal`, whose columns are x86/ARM, Alpha/SPARC, MIPS and PARISC:
+이 번호들은 **현재 아키텍처 기준**으로만 유효합니다. `man 7 signal` 표의 일부를 발췌하면, 각 열은 순서대로 x86/ARM, Alpha/SPARC, MIPS, PARISC를 나타냅니다.
 
 ```text
 SIGKILL          9           9       9       9
@@ -108,16 +87,13 @@ SIGUSR1         10          30      16      16
 SIGTERM         15          15      15      15
 ```
 
-`SIGUSR1` is 10 here, 30 on Alpha, 16 on MIPS. So write `kill -HUP` rather than
-`kill -1`: the name always designates the same signal.
+`SIGUSR1`은 여기서는 10번이지만 Alpha에서는 30번, MIPS에서는 16번입니다. 따라서 `kill -1` 대신 `kill -HUP`처럼 작성하세요. 시그널 이름은 어느 아키텍처에서나 항상 같은 시그널을 가리킵니다.
 
-### The states of a process, and how to make one
+### 프로세스의 상태와 직접 만들어 보기
 
-`ps` summarises the state in the `STAT` column: `R` running, `S` in an
-interruptible sleep, `T` stopped, `Z` zombie, `D` blocked on an uninterruptible
-I/O. Two of them are easy to make.
+`ps`는 `STAT` 열에 프로세스 상태를 요약해 보여 줍니다. `R`은 실행 중(running), `S`는 인터럽트 가능한 대기(interruptible sleep), `T`는 정지(stopped), `Z`는 좀비(zombie), `D`는 인터럽트 불가능한 I/O 대기(uninterruptible I/O) 상태를 뜻합니다. 이 중 두 가지 상태는 손쉽게 직접 만들어 볼 수 있습니다.
 
-A stopped process, with `SIGSTOP` then `SIGCONT`:
+먼저 `SIGSTOP`과 `SIGCONT`를 이용해 정지된 프로세스를 만들어 보겠습니다.
 
 ```bash
 sleep 120 & p=$!
@@ -132,7 +108,7 @@ kill -CONT "$p"; sleep 1; ps -o pid,stat,comm -p "$p"
   22497 S    sleep
 ```
 
-A zombie, by letting a child die that its parent does not reap:
+이번에는 자식 프로세스가 종료되었는데 부모 프로세스가 이를 회수(reap)하지 않는 상황을 만들어 좀비 프로세스를 생성해 보겠습니다.
 
 ```bash
 bash -c 'sleep 1 & exec sleep 60' & z=$!
@@ -144,22 +120,13 @@ sleep 3; ps -o pid,ppid,stat,comm --ppid "$z"
   22521   22506 Z    sleep
 ```
 
-A zombie consumes neither CPU nor memory: all that is left of it is its return
-code, which the parent has not read. There is therefore nothing to kill, and
-`kill` on a zombie does nothing. You act on the **parent**: `kill -TERM` on PID
-22506 makes both disappear, `systemd` adopting then reaping the orphan.
+좀비 프로세스는 CPU도 메모리도 소비하지 않습니다. 남아 있는 것은 부모 프로세스가 아직 읽어 가지 않은 종료 코드뿐입니다. 따라서 죽일 대상 자체가 없으며, 좀비에 `kill`을 보내도 아무 일이 일어나지 않습니다. 조치를 취해야 할 대상은 **부모 프로세스**입니다. PID 22506에 `kill -TERM`을 보내면 두 프로세스가 모두 사라지며, `systemd`가 고아 프로세스를 인수해 회수합니다.
 
-The `D` state cannot be produced cleanly: it takes an I/O that never comes back
-(failing disk, unreachable network mount). It is the only state where `kill -9`
-itself has no effect, the process not being interruptible while the kernel waits
-for the device. A `D` that lasts is a hardware or network symptom, not a process
-problem.
+반면 `D` 상태는 인위적으로 깔끔하게 재현하기 어렵습니다. 응답이 돌아오지 않는 I/O(고장 난 디스크, 연결이 끊긴 네트워크 마운트 등)가 발생해야 합니다. 이 상태는 `kill -9`조차 효과가 없는 유일한 상태입니다. 커널이 장치 응답을 기다리는 동안에는 프로세스를 중단할 수 없기 때문입니다. 오래 지속되는 `D` 상태는 프로세스 문제가 아니라 하드웨어나 네트워크 장애의 징후입니다.
 
-### `nice` and `renice`: setting then changing the priority
+### `nice`와 `renice`: 우선순위 지정과 실행 중 변경
 
-`nice -n N command` sets the priority at **launch**, `renice -n N -p PID`
-changes it **along the way**. An ordinary user can only lower their own, never
-raise it back:
+`nice -n N command`는 프로세스 **실행 시점**에 우선순위를 지정하고, `renice -n N -p PID`는 **실행 도중**에 우선순위를 변경합니다. 일반 사용자는 자신의 프로세스 우선순위를 낮출 수만 있으며, 다시 높일 수는 없습니다.
 
 ```bash
 sleep 300 & p=$!
@@ -175,13 +142,9 @@ code retour = 1
 22089 (process ID) old priority 12, new priority 5
 ```
 
-Same logic at launch: `nice -n -5 sleep 2` displays
-`nice: cannot set niceness: Permission denied` and starts the command anyway, at
-nice 0. The ceiling is the one of `ulimit -e`, which is `0` for an ordinary
-account on this machine. The practical consequence: without `sudo`, lowering
-your priority is a one-way trip.
+실행 시점에도 같은 규칙이 적용됩니다. 일반 사용자가 `nice -n -5 sleep 2`를 실행하면 `nice: cannot set niceness: Permission denied` 오류를 출력하지만 명령어 자체는 nice 0으로 그대로 실행됩니다. 이 상한선은 `ulimit -e` 값으로 결정되며, 이 머신의 일반 계정에서는 `0`입니다. 실무적으로 기억할 점은 `sudo` 없이는 우선순위를 낮추는 것이 되돌릴 수 없는 일방통행이라는 사실입니다.
 
-There remains one column that puzzles people, `PRI`, displayed next to `NI`:
+여기에 더해 처음 보는 사람들을 헷갈리게 하는 열이 하나 더 있습니다. 바로 `NI` 옆에 표시되는 `PRI` 열입니다.
 
 ```bash
 for n in 0 5 19; do nice -n $n sleep 60 & done
@@ -197,15 +160,11 @@ ps -o pid,ni,pri,stat,comm -C sleep
   22607  -5  24 S<   sleep
 ```
 
-In the `ps` display, `PRI` equals `19 - NI`: it rises when `NI` falls. Both say
-the same thing in opposite directions, and `NI` is the one you set. Note in
-passing the `STAT` flags: `N` for a low priority, `<` for a high one.
+`ps` 출력에서 `PRI`는 `19 - NI` 값과 같습니다. 즉 `NI`가 낮아질수록 `PRI`는 올라갑니다. 두 열은 같은 우선순위를 서로 반대 방향으로 표현할 뿐이며, 관리자가 직접 설정하는 값은 `NI`입니다. 참고로 `STAT` 열의 보조 플래그도 함께 눈여겨보세요. `N`은 낮은 우선순위, `<`는 높은 우선순위를 의미합니다.
 
-### The priority only shows under contention
+### 경합 상황에서만 드러나는 우선순위
 
-On an idle machine, nice changes **nothing** visible: there is no queue to
-arbitrate. A compute loop on its own, at the lowest possible priority, still
-gets the whole processor:
+유휴 상태의 머신에서는 nice 값을 바꿔도 눈에 띄는 변화가 **전혀** 없습니다. 중재해야 할 대기열 자체가 없기 때문입니다. 가능한 가장 낮은 우선순위로 혼자 실행되는 연산 루프도 프로세서 자원을 온전히 차지합니다.
 
 ```text
 --- alone on the machine, at nice 19, for 5 s:
@@ -213,9 +172,7 @@ gets the whole processor:
   22061  19   0 RN   00:00:04 boucle-atelier.
 ```
 
-Four seconds of CPU in five seconds of wall time, at nice 19. To observe an
-effect, you need more runnable processes than cores. `nproc` gives the number of
-cores; here it is `1`, so two loops are enough:
+nice 19 상태에서도 실제 경과 시간 5초 중 4초의 CPU 시간을 확보했습니다. nice의 효과를 관찰하려면 코어 수보다 실행 가능한 프로세스가 더 많아야 합니다. `nproc`로 코어 수를 확인할 수 있으며, 이 머신에서는 `1`이므로 루프 두 개면 충분합니다.
 
 ```bash
 cat > ~/atelier-signaux/boucle-atelier.sh <<'EOF'
@@ -236,17 +193,11 @@ kill -TERM "$a" "$b"
   22031  19   0 RN   00:00:00 boucle-atelier.
 ```
 
-Nine seconds of CPU against zero displayed: the gap is maximal because the nice
-gap is too. The exact value depends on the load at the time of the test, and a
-VM shares its processor with its host: redo the measurement rather than quoting
-this figure. And **always stop those loops**, they do not stop by themselves; a
-few seconds are enough.
+CPU 시간 9초 대 0초로 표시됩니다. nice 값의 격차가 최대치에 가깝기 때문에 배분 차이도 극명하게 벌어집니다. 정확한 수치는 테스트 시점의 부하에 따라 달라지며 VM은 호스트와 프로세서를 공유하므로, 이 수치를 그대로 인용하기보다 직접 다시 측정해 보세요. 그리고 **항상 이 루프들을 종료하세요**. 스스로 멈추지 않으며, 확인에는 몇 초면 충분합니다.
 
-### CPU priority and I/O priority are two distinct settings
+### CPU 우선순위와 I/O 우선순위의 차이
 
-`nice` arbitrates **processor time**. A backup that saturates the disk without
-consuming CPU will therefore not be calmed by a high `nice`. The corresponding
-setting for I/O is `ionice`, with its own classes:
+`nice`는 **CPU 시간**을 중재합니다. 따라서 CPU는 거의 쓰지 않고 디스크만 포화시키는 백업 작업은 `nice` 값을 아무리 높여도 진정되지 않습니다. I/O에 대응하는 도구는 `ionice`이며, 별도의 스케줄링 클래스를 가집니다.
 
 ```text
  -c, --class <class>    name or number of scheduling class,
@@ -255,29 +206,20 @@ setting for I/O is `ionice`, with its own classes:
                           only for the realtime and best-effort classes
 ```
 
-The class is indeed recorded by the kernel: after `ionice -c 3 sleep 30 &`, the
-command `ionice -p $!` answers `idle`.
+지정한 클래스는 커널에 정상적으로 기록됩니다. `ionice -c 3 sleep 30 &`를 실행한 뒤 `ionice -p $!`를 조회하면 `idle`이 반환됩니다.
 
-On the other hand, **check that it produces an effect on your storage before
-counting on it**. On this VM, two concurrent writes of 800 MiB in
-`oflag=direct`, one in `best-effort` and the other in `idle`, give very
-scattered throughputs; and a control test where **both** are in `best-effort`
-produces the same scatter:
+반면 **실제로 의존하기 전에 사용하는 스토리지 환경에서 효과가 나타나는지 반드시 확인하세요**. 이 VM에서 `oflag=direct` 옵션으로 800 MiB 쓰기 작업 두 개를 동시에 실행하되 하나는 `best-effort`, 다른 하나는 `idle`로 지정해 측정한 결과 처리량 편차가 매우 컸습니다. 게다가 **둘 다** `best-effort`로 실행한 대조군 테스트에서도 똑같은 편차가 나타났습니다.
 
 ```text
 essai   A[-c 2 -n 0] :  2.0 GB/s   B[-c 3]      :  1.5 GB/s
 temoin  A[-c 2 -n 0] :  876 MB/s   B[-c 2 -n 0] :  2.2 GB/s
 ```
 
-The control test invalidates the measurement: on a virtio disk served by the
-host cache, with the `mq-deadline` scheduler
-(`cat /sys/block/vda/queue/scheduler`), nothing here allows us to state that the
-`idle` class slows anything down. Remember the CPU / I/O distinction, which is
-real, and measure on your own storage before drawing a conclusion from it.
+대조군 결과가 측정의 유효성을 무효화합니다. 호스트 캐시가 받쳐 주는 virtio 디스크와 `mq-deadline` 스케줄러(`cat /sys/block/vda/queue/scheduler`) 조합에서는 `idle` 클래스가 무언가를 실제로 늦춘다고 단정할 수 없습니다. CPU와 I/O 우선순위가 별개라는 원칙 자체는 분명히 기억하되, 결론을 내리기 전에 반드시 자신의 스토리지 환경에서 직접 측정하세요.
 
-### Making the priority durable for a service
+### 서비스의 우선순위를 영구적으로 유지하기
 
-A `renice` on the process of a service does not survive the first restart:
+서비스 프로세스에 직접 실행한 `renice`는 서비스가 한 번만 재시작되어도 사라집니다.
 
 ```bash
 sudo renice -n 3 -p "$(systemctl show -p MainPID --value atelier-veille)"
@@ -291,16 +233,15 @@ ps -o pid,ni,comm -p "$(systemctl show -p MainPID --value atelier-veille)"
   22803  15 sleep
 ```
 
-The durable value is declared in the unit, preferably in a drop-in created by
-`systemctl edit <service>`, which leaves the original file intact:
+영구적인 우선순위 값은 유닛에 선언해야 하며, 원본 유닛 파일을 건드리지 않고 유지하려면 `systemctl edit <service>`로 생성하는 드롭인(drop-in)을 사용하는 것이 좋습니다.
 
 ```bash
-sudo systemctl edit atelier-veille     # add [Service] then Nice=15
+sudo systemctl edit atelier-veille     # [Service] 섹션과 Nice=15 추가
 sudo systemctl daemon-reload
 sudo systemctl restart atelier-veille
 ```
 
-`systemctl cat` shows what systemd actually assembled:
+`systemctl cat`을 실행하면 systemd가 실제로 조합한 전체 구성을 확인할 수 있습니다.
 
 ```text
 # /etc/systemd/system/atelier-veille.service.d/priorite.conf
@@ -308,9 +249,7 @@ sudo systemctl restart atelier-veille
 Nice=15
 ```
 
-Here is the trap, and it is worth seeing in full. After `daemon-reload` alone,
-the configuration already announces the new value while the running process has
-not moved:
+여기서 꼭 전체 흐름을 눈으로 확인해 두어야 할 함정이 있습니다. `daemon-reload`만 실행한 직후에는 설정 조회 결과에 새 값이 표시되지만, 정작 실행 중인 프로세스의 우선순위는 바뀌지 않은 상태입니다.
 
 ```text
 --- daemon-reload alone:
@@ -318,8 +257,7 @@ Nice=15                      <- systemctl show -p Nice
   22685   0 sleep            <- ps -o ni on the MainPID
 ```
 
-You have to **restart** the service for its process to be born with the new
-priority:
+프로세스가 새 우선순위를 부여받아 시작되게 하려면 반드시 서비스를 **재시작**해야 합니다.
 
 ```text
 --- after restart:
@@ -327,22 +265,21 @@ MainPID=22768
   22768  15   4 sleep        <- NI=15, PRI=4
 ```
 
-Hence the two checks to make systematically, one on the configuration, the other
-on the actual state:
+따라서 설정 확인과 실제 상태 확인, 이 두 가지를 항상 함께 점검하는 습관을 들이세요.
 
 ```bash
 systemctl show -p Nice <service>
 ps -o ni= -p "$(systemctl show -p MainPID --value <service>)"
 ```
 
-### Troubleshooting
+### 문제 해결 (트러블슈팅)
 
-| Symptom | Likely cause | What to do |
+| 증상 | 추정 원인 | 조치 방법 |
 |---|---|---|
-| `systemctl show -p Nice` gives the right value, `ps -o ni` does not | The process is still running with the old priority | `systemctl restart`: the priority is set when the process starts |
-| The drop-in is written but `systemctl cat` does not show it | `daemon-reload` not run, or file outside a `<service>.service.d/` directory | `sudo systemctl daemon-reload`, then read `systemctl cat` again |
-| `renice: failed to set priority ... Permission denied` | An ordinary account cannot raise a priority back | Go through `sudo`, or restart the process |
-| `kill -TERM` has no effect | The process catches `SIGTERM` and takes its time, or it is in state `D` | Wait a few seconds then `kill -KILL`; if the state is `D`, look at the disk or the network mount |
-| `MainPID` is `0` | The service is not active | `systemctl status <service>` and read the logs before touching the priority |
-| Two processes with different nice values progress the same | No contention: fewer runnable processes than cores | Compare under load, with at least `nproc` + 1 active processes |
-| `pkill pattern` kills your own session | The pattern also appears in the command line of the current shell | Target by PID, or choose a pattern that the command itself does not contain |
+| `systemctl show -p Nice`는 올바른 값을 보이지만 `ps -o ni`는 다름 | 프로세스가 여전히 이전 우선순위로 실행 중 | `systemctl restart` 실행(우선순위는 프로세스 시작 시점에 적용됨) |
+| 드롭인(drop-in)을 작성했지만 `systemctl cat`에 나타나지 않음 | `daemon-reload`를 실행하지 않았거나 파일이 `<service>.service.d/` 디렉터리 밖에 있음 | `sudo systemctl daemon-reload` 실행 후 `systemctl cat`으로 재확인 |
+| `renice: failed to set priority ... Permission denied` | 일반 계정은 프로세스 우선순위를 다시 높일 수 없음 | `sudo`를 사용하거나 프로세스를 재시작 |
+| `kill -TERM`이 아무 효과가 없음 | 프로세스가 `SIGTERM`을 가로채 정리 중이거나 `D` 상태에 있음 | 몇 초 기다린 뒤 `kill -KILL` 전송. 상태가 `D`라면 디스크나 네트워크 마운트 점검 |
+| `MainPID`가 `0`으로 표시됨 | 서비스가 활성 상태가 아님 | 우선순위를 다루기 전에 `systemctl status <service>`와 로그 확인 |
+| 서로 다른 nice 값을 준 두 프로세스가 똑같이 진행됨 | 자원 경합이 없음(실행 가능한 프로세스 수가 코어 수보다 적음) | 최소 `nproc` + 1개의 활성 프로세스로 부하를 준 상태에서 비교 |
+| `pkill pattern`을 실행했더니 현재 세션이 종료됨 | 현재 셸의 명령줄에도 해당 패턴이 포함되어 있음 | PID로 직접 지정하거나 실행 명령어 자체에 포함되지 않는 패턴 선택 |

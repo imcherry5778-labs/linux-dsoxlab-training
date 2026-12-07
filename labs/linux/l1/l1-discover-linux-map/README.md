@@ -1,44 +1,22 @@
-# Lab — mapping Linux: kernel, distribution, free software
+# 실습 — Linux 구조 파악: 커널, 배포판, 자유 소프트웨어
 
-## Reminder
+## 핵심 복습
 
-[**Linux fundamentals**](https://www.stephane-robert.info/en/docs/linux/fundamentals/discover-linux/linux-basics/)
+[**Linux 기초 개념**](https://www.stephane-robert.info/en/docs/linux/fundamentals/discover-linux/linux-basics/) (영문)
 
-Strictly speaking, Linux is a **kernel**: the central program written by Linus
-Torvalds in 1991, distributed under the GPL licence, which manages the hardware,
-the memory, the processes and the files. In everyday use, "Linux" means the
-complete system, and that system is in fact provided by a **distribution** that
-assembles libraries, utilities, an init system and a package manager around the
-kernel. The guide lays down this vocabulary, the layered architecture and the
-seven boot stages. This lab demonstrates them on a real machine: the kernel can
-be seen there as a file, and the two version numbers that everybody confuses are
-printed side by side.
+엄밀히 말해 Linux는 **커널**입니다. 1991년 Linus Torvalds가 작성해 GPL 라이선스로 배포한 핵심 프로그램으로, 하드웨어, 메모리, 프로세스, 파일을 관리합니다. 일상에서는 완성된 운영체제 전체를 "Linux"라고 부르지만, 이 전체 시스템을 실제로 제공하는 주체는 커널 주위에 라이브러리, 유틸리티, init 시스템, 패키지 관리자를 하나로 묶어 구성하는 **배포판**입니다. 연계 가이드에서는 이러한 용어 체계와 계층 구조, 그리고 부팅의 7단계를 정리합니다. 이번 실습에서는 실제 머신 위에서 그 내용을 직접 확인합니다. 커널이 하나의 파일로 존재하는 모습과, 누구나 혼동하기 쉬운 두 가지 버전 번호를 나란히 출력해 살펴보겠습니다.
 
-This is the first lab of the track, it opens the way and does not cover
-everything. Opening a terminal and reading its prompt is the subject of
-`l1-first-terminal`, the structure of a command that of `l1-read-a-command`, the
-documentation that of `l1-get-help`, the directory tree that of
-`l1-linux-filesystem`: none of that is repeated here.
+이 실습은 전체 학습 과정의 첫 번째 단계로, 앞으로의 길을 여는 역할을 하며 모든 주제를 한꺼번에 다루지는 않습니다. 터미널을 열고 프롬프트를 읽는 법은 `l1-first-terminal`에서, 명령어의 구조는 `l1-read-a-command`에서, 문서 조회 방법은 `l1-get-help`에서, 디렉터리 계층 구조는 `l1-linux-filesystem`에서 각각 다루므로 여기서는 반복하지 않습니다.
 
-## The course
+## 개념 및 실습 강의
 
-The commands below answer no question of the challenge: they describe the
-machine on which this course was written, not yours, and **every value printed
-will be different on your machine**. What matters is not the number, it is
-knowing which command produces it and what it means. All of them are
-**read-only**: none writes, none needs `sudo`, none installs anything. You can
-run them without the slightest risk.
+아래 명령어들은 챌린지 과제에 직접 답을 주지 않습니다. 이 강의를 작성한 머신의 상태를 보여 줄 뿐이므로 **출력되는 모든 값은 사용자의 머신과 다릅니다**. 중요한 것은 숫자 자체가 아니라 어떤 명령어가 그 값을 출력하며 그 값이 무엇을 뜻하는지 이해하는 것입니다. 모든 명령어는 **읽기 전용**이며, 아무것도 기록하지 않고 `sudo` 권한이나 패키지 설치도 필요하지 않습니다. 부담 없이 안전하게 실행해 보세요.
 
-The outputs reproduced here were taken on a workstation running
-**Ubuntu 24.04.2 LTS**, kernel `6.8.0-134-generic`, in a French locale, hence
-the dates of the form `juin 26 18:36`.
+여기에 수록된 출력 결과는 **Ubuntu 24.04.2 LTS**, 커널 `6.8.0-134-generic`이 설치된 워크스테이션에서 프랑스어 로캘로 캡처한 것이므로 날짜가 `juin 26 18:36`과 같은 형식으로 표시됩니다.
 
-### The kernel is a file, and you can look at it
+### 커널은 직접 확인할 수 있는 파일입니다
 
-People speak of the kernel as an abstraction. It is nonetheless an ordinary
-file, sitting on the disk, that the boot loader reads and puts in memory (stage
-2 of the boot in the guide). It carries a conventional name, `vmlinuz`, and
-lives in `/boot`:
+흔히 커널을 추상적인 개념으로만 이야기하곤 합니다. 하지만 커널 역시 디스크 위에 놓여 있는 하나의 일반 파일이며, 부트로더가 이 파일을 읽어 메모리에 적재합니다(연계 가이드의 부팅 2단계). 관례적으로 `vmlinuz`라는 이름을 쓰며 `/boot` 디렉터리에 위치합니다.
 
 ```bash
 ls -l /boot/vmlinuz*
@@ -51,13 +29,9 @@ lrwxrwxrwx 1 root root       25 juil. 18 06:30 /boot/vmlinuz -> vmlinuz-6.8.0-13
 lrwxrwxrwx 1 root root       25 juil. 18 06:30 /boot/vmlinuz.old -> vmlinuz-6.8.0-134-generic
 ```
 
-Fifteen megabytes, a date, `-rw-------` permissions that reserve it for the
-administrator: you can **list** it without privilege, but not read it, and
-`file` on that file answers `regular file, no read permission`.
+약 15메가바이트 크기에 수정 날짜가 찍혀 있고, 관리자만 접근할 수 있는 `-rw-------` 권한이 설정되어 있습니다. 별도 권한 없이 목록을 **조회**할 수는 있지만 내용을 읽을 수는 없으며, 이 파일에 `file` 명령을 실행해도 `regular file, no read permission`이라는 결과가 나옵니다.
 
-Look more closely: there are **two** kernels installed, and the `/boot/vmlinuz`
-link points at the more recent one, `6.8.0-136-generic`. Which one is actually
-running?
+조금 더 자세히 살펴보세요. 커널이 **두 개** 설치되어 있고 `/boot/vmlinuz` 링크는 더 최신 버전인 `6.8.0-136-generic`을 가리키고 있습니다. 그렇다면 실제로 지금 실행 중인 커널은 어느 쪽일까요?
 
 ```bash
 uname -r
@@ -69,16 +43,11 @@ cat /proc/cmdline
 BOOT_IMAGE=/vmlinuz-6.8.0-134-generic root=/dev/mapper/ubuntu--vg-ubuntu--lv ro
 ```
 
-The running kernel is the `-134`, not the `-136`: `/proc/cmdline` gives the
-exact line the boot loader passed to the kernel at the last boot, and it names
-the file that was loaded. Remember the lesson, it will serve you your whole
-career: **installing a kernel does not make it run**. The new one waits on the
-disk, and only a reboot switches to it. That is why a kernel security update
-ends in a "reboot required" that must not be dodged.
+현재 실행 중인 커널은 `-136`이 아니라 `-134`입니다. `/proc/cmdline`에는 직전 부팅 시 부트로더가 커널에 전달한 정확한 인자가 담겨 있으며, 실제로 메모리에 적재된 파일 이름도 그대로 기록되어 있습니다. 앞으로의 실무 경력 내내 쓰게 될 핵심 교훈을 꼭 기억하세요. **커널을 설치했다고 해서 바로 실행되지는 않습니다**. 새 커널은 디스크에서 대기하고 있을 뿐이며, 재부팅해야 비로소 새 커널로 전환됩니다. 커널 보안 업데이트 뒤에 항상 "재부팅 필요(reboot required)" 안내가 뜨고 이를 미루면 안 되는 이유가 바로 여기에 있습니다.
 
-### Two version numbers that have nothing to do with each other
+### 서로 전혀 관련이 없는 두 가지 버전 번호
 
-Here is the beginner's number one confusion. Compare these two outputs:
+입문자가 가장 많이 헷갈리는 부분이 바로 여기입니다. 다음 두 출력 결과를 비교해 보세요.
 
 ```bash
 uname -r
@@ -97,31 +66,22 @@ ID_LIKE=debian
 [...]
 ```
 
-`6.8.0` is the version of the **kernel**, `24.04` that of the
-**distribution**: two projects, two teams, two rhythms, two numbering schemes
-with no relation whatsoever. The version table in the guide shows it well,
-Ubuntu numbers by year and month of release (26.04 came out in April 2026),
-where the kernel follows its own sequence. Answering "I am on 24.04" to the
-question "which kernel version?" is a misunderstanding, and the other way round
-too.
+`6.8.0`은 **커널**의 버전이고, `24.04`는 **배포판**의 버전입니다. 둘은 프로젝트도, 개발 팀도, 출시 주기도, 버전 번호 체계도 전혀 다른 별개의 대상입니다. 연계 가이드의 버전 표에서 잘 나타나듯 Ubuntu는 출시 연도와 월로 버전을 매기지만(26.04는 2026년 4월 출시), 커널은 자체적인 번호 체계를 따릅니다. "커널 버전이 무엇인가요?"라는 질문에 "24.04를 쓰고 있습니다"라고 답하는 것은 오해이며, 그 반대도 마찬가지입니다.
 
-The fields of `/etc/os-release` you will read most often:
+`/etc/os-release`에서 가장 자주 확인하게 되는 필드는 다음과 같습니다.
 
-| Field | What it gives |
+| 필드 | 제공하는 정보 |
 |---|---|
-| `PRETTY_NAME` | the human-readable name, to be displayed |
-| `NAME` | the name of the distribution, without the version |
-| `VERSION_ID` | the version, in a form a script can compare |
-| `VERSION_CODENAME` | the code name of the version (`noble` here) |
-| `ID` | the short, normalised identifier, the one a script tests |
-| `ID_LIKE` | the family the distribution derives from (`debian` here) |
+| `PRETTY_NAME` | 화면에 표시하기 좋은 사람 친화적 이름 |
+| `NAME` | 버전 번호를 제외한 배포판 이름 |
+| `VERSION_ID` | 스크립트에서 비교할 수 있는 형식의 버전 번호 |
+| `VERSION_CODENAME` | 해당 버전의 코드명(여기서는 `noble`) |
+| `ID` | 스크립트에서 판별할 때 쓰는 짧은 표준 식별자 |
+| `ID_LIKE` | 해당 배포판이 파생된 상위 계열(여기서는 `debian`) |
 
-`ID_LIKE` is the most useful in practice: it says that Ubuntu derives from
-Debian, and therefore that the commands of that family apply to it.
+실무에서 가장 유용한 필드는 `ID_LIKE`입니다. Ubuntu가 Debian에서 파생되었으므로 Debian 계열의 명령어가 그대로 통한다는 사실을 알려 주기 때문입니다.
 
-A single command prints both numbers together, on systems equipped with systemd
-(`dpkg -S "$(command -v hostnamectl)"` confirms that `hostnamectl` is shipped by
-the `systemd` package):
+systemd를 사용하는 시스템에서는 명령어 하나로 두 버전 번호를 한꺼번에 출력할 수 있습니다(`dpkg -S "$(command -v hostnamectl)"` 명령으로 `hostnamectl`이 `systemd` 패키지에 포함되어 있음을 확인할 수 있습니다).
 
 ```bash
 hostnamectl
@@ -135,16 +95,11 @@ Operating System: Ubuntu 24.04.2 LTS
 [...]
 ```
 
-The operating system on one side, the kernel on the other, the hardware
-architecture as a bonus. `uname -a` gives the same thing in a rawer form, on a
-single line, adding the **build** date of the kernel by the distribution, which
-is not the date it was installed on your machine.
+한쪽에는 운영체제, 다른 한쪽에는 커널 버전이 나란히 표시되며 하드웨어 아키텍처까지 함께 보여 줍니다. `uname -a`는 같은 정보를 한 줄의 원시 형식으로 출력하며, 여기에 배포판이 커널을 **빌드**한 날짜를 덧붙여 줍니다. 이 날짜는 내 머신에 커널을 설치한 날짜가 아닙니다.
 
-### The kernel is not the first program you see
+### 처음 마주하는 프로그램은 커널이 아닙니다
 
-The kernel takes control of the hardware, then it starts a first program, and
-that program is not itself. This is stage 6 of the boot described in the guide,
-the famous **PID 1**:
+커널은 하드웨어 제어권을 확보한 뒤 첫 번째 프로그램을 실행하는데, 이 프로그램은 커널 자체가 아닙니다. 연계 가이드에서 설명하는 부팅 6단계, 바로 유명한 **PID 1**입니다.
 
 ```bash
 ps -p 1 -o pid,comm,args
@@ -157,97 +112,53 @@ ls -l /sbin/init
 lrwxrwxrwx 1 root root 22 juin   5 17:36 /sbin/init -> ../lib/systemd/systemd
 ```
 
-Process number 1 is called `systemd`, it was started under the name
-`/sbin/init`, and that path is only a symbolic link to the real program. Three
-things follow: PID 1 is an **ordinary program** sitting on the disk, it is
-**provided by the distribution** and not by the kernel, and it is therefore
-**replaceable**. According to the guide, it is the one that manages everything
-that follows.
+1번 프로세스의 이름은 `systemd`이며 `/sbin/init`이라는 이름으로 시작되었고, 이 경로는 실제 프로그램을 가리키는 심볼릭 링크에 불과합니다. 여기서 세 가지 사실을 알 수 있습니다. PID 1은 디스크 위에 존재하는 **일반 프로그램**이며, 커널이 아니라 **배포판이 제공**하는 구성 요소이므로 **교체 가능**합니다. 연계 가이드의 설명대로 이후의 모든 시스템 관리는 바로 이 프로그램이 맡습니다.
 
-The same logic holds for the smallest command. The guide describes the journey
-of `ls`: the shell starts it, `ls` calls the C library, which translates into
-system calls, the kernel answers. That journey can be read in the binary:
-`ldd /usr/bin/ls` lists `libc.so.6 => /lib/x86_64-linux-gnu/libc.so.6`, the **C
-library** (here the GNU libc `2.39`, according to `ldd --version`). It is the
-library, and not `ls`, that talks to the kernel. The kernel itself appears
-nowhere in that list, and that is precisely the point: the border between user
-space and kernel mode is only crossed through system calls.
+가장 단순한 명령어 하나에도 같은 원리가 적용됩니다. 연계 가이드에서 설명한 `ls`의 실행 경로를 떠올려 보세요. 셸이 `ls`를 실행하면 `ls`가 C 라이브러리를 호출하고, C 라이브러리가 이를 시스템 콜로 변환해 전달하면 커널이 응답합니다. 이 경로는 바이너리 자체에서도 확인할 수 있습니다. `ldd /usr/bin/ls`를 실행하면 **C 라이브러리**인 `libc.so.6 => /lib/x86_64-linux-gnu/libc.so.6`이 목록에 나타납니다(여기서는 `ldd --version`으로 확인되는 GNU libc `2.39`). 커널과 직접 대화하는 주체는 `ls`가 아니라 바로 이 라이브러리입니다. 이 목록 어디에도 커널 자체는 나타나지 않는데, 그것이 바로 핵심입니다. 사용자 공간과 커널 모드 사이의 경계는 오직 시스템 콜을 통해서만 넘나들 수 있습니다.
 
-### What a distribution adds to the kernel
+### 배포판이 커널 위에 덧붙이는 요소
 
-A kernel on its own does nothing useful: it has no shell, no commands, no way to
-install software. The guide lists what the distribution assembles around it.
-Each brick can be identified on your machine:
+커널만 단독으로 있으면 실질적인 작업을 할 수 없습니다. 셸도 없고, 기본 명령어도 없으며, 소프트웨어를 설치할 수단도 없기 때문입니다. 연계 가이드에서는 배포판이 커널 주위에 조립해 넣는 구성 요소를 정리합니다. 각 구성 요소는 사용 중인 머신에서 직접 확인할 수 있습니다.
 
-| Brick | Role | Taken on the writing machine | Command |
+| 구성 요소 | 역할 | 강의 작성 머신의 측정값 | 확인 명령어 |
 |---|---|---|---|
-| Package manager | install and update | `apt 2.8.3` | `apt --version` |
-| Init system (PID 1) | start and supervise the services | `systemd 255` | `systemctl --version` |
-| C library | interface between programs and kernel | GNU libc `2.39` | `ldd --version` |
-| Base tools | handle files, text, processes | GNU coreutils `9.4` | `ls --version` |
-| Shell | interpret your commands | GNU bash `5.2.21` | `bash --version` |
+| 패키지 관리자 | 소프트웨어 설치 및 업데이트 | `apt 2.8.3` | `apt --version` |
+| init 시스템(PID 1) | 서비스 시작 및 감독 | `systemd 255` | `systemctl --version` |
+| C 라이브러리 | 프로그램과 커널 사이의 인터페이스 | GNU libc `2.39` | `ldd --version` |
+| 기본 도구 | 파일, 텍스트, 프로세스 다루기 | GNU coreutils `9.4` | `ls --version` |
+| 셸 | 사용자 명령어 해석 | GNU bash `5.2.21` | `bash --version` |
 
-To which is added a brick that is not software but a **policy**: the choice of
-versions, the pace of releases and the length of time during which the flaws
-will be fixed. The assembly is not symbolic: on this workstation,
-`dpkg-query -f '.\n' -W | wc -l` counts **1296 packages**, the whole distance
-between "the Linux kernel" and "a Linux system". The guide sorts the server
-distributions into two families, on concrete criteria:
+여기에 소프트웨어는 아니지만 매우 중요한 **정책**이라는 요소가 더해집니다. 어떤 버전을 채택할지, 어떤 주기로 출시할지, 취약점 수정을 얼마나 오래 지원할지에 대한 결정입니다. 이 조합은 결코 형식적인 수준이 아닙니다. 이 워크스테이션에서 `dpkg-query -f '.\n' -W | wc -l`로 세어 보면 **1,296개의 패키지**가 설치되어 있으며, 바로 이 규모가 "Linux 커널"과 "Linux 시스템" 사이의 간극입니다. 연계 가이드는 서버용 배포판을 구체적인 기준에 따라 두 계열로 분류합니다.
 
-| Criterion | Debian family | Red Hat family |
+| 기준 | Debian 계열 | Red Hat 계열 |
 |---|---|---|
-| Distributions | Debian, Ubuntu Server | RHEL, Rocky Linux, AlmaLinux |
-| Package manager | `apt` (`.deb` packages) | `dnf` (`.rpm` packages) |
-| Support length | Debian about 5 years, Ubuntu LTS 5 years (+5 in ESM) | RHEL 10 years |
-| Cost | free of charge | RHEL paid by subscription, Rocky and Alma free of charge |
-| Favourite ground | web, cloud, containers, homelab | enterprise, critical IT, RHCSA certification |
-| Init | systemd | systemd |
+| 대표 배포판 | Debian, Ubuntu Server | RHEL, Rocky Linux, AlmaLinux |
+| 패키지 관리자 | `apt`(`.deb` 패키지) | `dnf`(`.rpm` 패키지) |
+| 지원 기간 | Debian 약 5년, Ubuntu LTS 5년(ESM 포함 시 +5년) | RHEL 10년 |
+| 비용 | 무료 | RHEL 유료 구독, Rocky와 Alma는 무료 |
+| 주요 활용 분야 | 웹, 클라우드, 컨테이너, 홈랩 | 엔터프라이즈, 핵심 업무 시스템, RHCSA 자격증 |
+| init 시스템 | systemd | systemd |
 
-The "Init" line is not there by chance: both families have **the same** init
-system. What separates them comes down to the packages, the configuration paths
-and the support policy, not to the architecture. The guide also mentions Alpine,
-whose manager is `apk`, as well as Arch and openSUSE, which it gives as rare on
-production servers without detailing them: this course will therefore say no
-more about them.
+"init 시스템" 행은 우연히 들어간 것이 아닙니다. 두 계열은 **똑같은** init 시스템을 사용합니다. 두 계열을 가르는 차이는 시스템 아키텍처 자체가 아니라 패키지 형식, 설정 파일 경로, 지원 정책에 있습니다. 연계 가이드에는 `apk`를 패키지 관리자로 쓰는 Alpine과 함께 Arch, openSUSE도 언급되어 있지만 운영 서버 환경에서는 드물다고만 짚고 상세히 다루지 않으므로, 이 강의에서도 더 이상 다루지 않습니다.
 
-### The vocabulary that muddles everything, one line per trap
+### 혼동하기 쉬운 용어, 함정별 한 줄 정리
 
-- **Linux** is the kernel and nothing else: `uname -s` answers `Linux`, and
-  speaks only about it.
-- **GNU/Linux** means the complete team, Torvalds' kernel plus the tools of the
-  GNU project. This is not a militant stance: it is what the machine answers to
-  `uname -o`, and `ls --version` names its author in passing, Richard
-  M. Stallman.
-- **Kernel** and **operating system** are not synonyms: the second adds to the
-  first a C library, an init, tools and a package manager.
-- **Distribution** and **version** are not on the same level: Ubuntu is the
-  distribution, `24.04` the version, `noble` the code name of that version.
-- **Package** and **software** are not the same thing: `dpkg -S /usr/bin/ls`
-  answers `coreutils`, so `ls` has no package of its own, it travels in a parcel
-  that holds dozens of them. That parcel carries its own number,
-  `9.4-3ubuntu6`, where the software announces itself as `9.4`: the suffix is
-  the packaging work of the distribution.
-- **Repository** is not an **app store**: it is a server of signed packages,
-  declared in the configuration of the system, with no account and no payment.
-  `apt-cache policy coreutils` gives its real address,
-  `http://fr.archive.ubuntu.com/ubuntu noble/main`, and the final component
-  (`main` here) says what level of commitment the distribution takes on that
-  package.
-- **Free** is not **free of charge**: `ls --version` prints `License GPLv3+` and
-  `This is free software: you are free to change and redistribute it`, a freedom
-  that says nothing about the price. The counter-example is in the guide, RHEL is
-  built on free software and is sold by subscription, while Rocky Linux and
-  AlmaLinux are free rebuilds of it.
+- **Linux**는 커널 그 자체를 뜻하며 그 이상도 이하도 아닙니다. `uname -s`는 `Linux`를 출력하며 오직 커널만 가리킵니다.
+- **GNU/Linux**는 Torvalds의 커널과 GNU 프로젝트의 도구를 합친 전체 구성을 뜻합니다. 이는 이념적 주장이 아니라 `uname -o`를 실행했을 때 머신이 실제로 반환하는 이름이며, `ls --version` 출력에서도 작성자인 Richard M. Stallman의 이름이 함께 나타납니다.
+- **커널**과 **운영체제**는 동의어가 아닙니다. 운영체제는 커널 위에 C 라이브러리, init 시스템, 기본 도구, 패키지 관리자를 모두 더한 체계입니다.
+- **배포판**과 **버전**은 서로 다른 층위의 개념입니다. Ubuntu가 배포판이고, `24.04`가 버전이며, `noble`이 그 버전의 코드명입니다.
+- **패키지**와 **소프트웨어**는 같은 개념이 아닙니다. `dpkg -S /usr/bin/ls`의 결과는 `coreutils`로, `ls`는 단독 패키지가 아니라 수십 개의 도구가 함께 담긴 패키지 묶음 안에 들어 있습니다. 이 묶음은 소프트웨어가 스스로 알리는 버전 `9.4`와 별개로 `9.4-3ubuntu6`이라는 고유 버전 번호를 가지며, 뒤쪽 접미사는 배포판의 패키징 작업 버전을 나타냅니다.
+- **리포지토리**는 **앱 스토어**가 아닙니다. 계정이나 결제 없이 시스템 설정에 등록해 두는 서명된 패키지 서버입니다. `apt-cache policy coreutils`를 실행하면 `http://fr.archive.ubuntu.com/ubuntu noble/main`과 같은 실제 주소를 확인할 수 있으며, 맨 끝 구성 요소(여기서는 `main`)는 배포판이 해당 패키지에 대해 약속하는 지원 수준을 뜻합니다.
+- **자유**와 **무료**는 다릅니다. `ls --version`은 `License GPLv3+` 및 `This is free software: you are free to change and redistribute it`을 출력하는데, 이는 수정과 재배포의 자유를 말할 뿐 가격과는 무관합니다. 연계 가이드에 나오는 대표적인 반례가 RHEL입니다. RHEL은 자유 소프트웨어로 만들어졌지만 유료 구독으로 판매되며, Rocky Linux와 AlmaLinux는 이를 무료로 재빌드한 배포판입니다.
 
-### Troubleshooting
+### 문제 해결 (트러블슈팅)
 
-| Symptom | Likely cause | Check |
+| 증상 | 추정 원인 | 확인 방법 |
 |---|---|---|
-| `uname -r` does not match the most recent file in `/boot` | a kernel is installed but has not been booted yet | `cat /proc/cmdline`, then reboot |
-| you are asked "which version of Linux?" and you hesitate | the question is ambiguous, it aims at the kernel or at the distribution | `uname -r` for the kernel, `/etc/os-release` for the distribution |
-| a command from a tutorial does not exist on your machine | the tutorial aims at the other family of distributions | read `ID_LIKE` in `/etc/os-release` |
-| `hostnamectl: command not found` | the command comes from the `systemd` package | fall back on `uname -a` and `cat /etc/os-release` |
-| impossible to read the kernel in `/boot` | `-rw-------` permissions, reserved for the administrator | `ls -l` is enough, there is nothing to read inside |
+| `uname -r` 결과가 `/boot`의 가장 최신 파일과 일치하지 않음 | 새 커널이 설치되었지만 아직 새 커널로 부팅되지 않음 | `cat /proc/cmdline`으로 확인한 뒤 재부팅 |
+| "Linux 버전이 무엇인가요?"라는 질문에 답이 망설여짐 | 질문 자체가 모호해 커널을 뜻하는지 배포판을 뜻하는지 불분명함 | 커널은 `uname -r`, 배포판은 `/etc/os-release`로 확인 |
+| 튜토리얼에 나온 명령어가 내 머신에 없음 | 다른 배포판 계열을 기준으로 작성된 튜토리얼임 | `/etc/os-release`에서 `ID_LIKE` 확인 |
+| `hostnamectl: command not found` | 해당 명령어는 `systemd` 패키지에서 제공됨 | 대신 `uname -a`와 `cat /etc/os-release` 사용 |
+| `/boot`의 커널 파일을 읽을 수 없음 | 관리자 전용 `-rw-------` 권한이 설정되어 있음 | `ls -l`로 확인하면 충분하며 파일 내부를 읽을 필요 없음 |
 
-No command in this course created or changed anything: there is nothing to clean
-up.
+이 강의에서 실행한 명령어는 아무것도 생성하거나 변경하지 않으므로 별도로 정리할 항목이 없습니다.
