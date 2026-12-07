@@ -1,0 +1,4 @@
+id: lfcs-mount-cifs
+title: "SMB/CIFS 공유 영구·안전 마운트"
+description: "다른 호스트가 제공하는 SMB 공유를 클라이언트에 마운트하고, _netdev 옵션과 함께 /etc/fstab에 영구 등록합니다. 모든 사용자가 읽을 수 있는 fstab에 비밀번호를 노출하지 않고 0600 권한의 credentials 파일을 사용하도록 구성합니다."
+doc_url: "https://www.stephane-robert.info/en/docs/linux/storage/smb/"

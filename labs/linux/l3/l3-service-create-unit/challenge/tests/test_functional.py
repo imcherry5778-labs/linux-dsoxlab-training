@@ -29,6 +29,8 @@ def test_service_active(host):
         "(after writing the unit and running daemon-reload).",
         fr="labapp.service doit être démarré : systemctl start labapp "
         "(après avoir écrit l'unit et fait daemon-reload).",
+        ko="labapp.service가 시작되어 있어야 합니다: systemctl start labapp "
+        "(유닛 파일을 작성하고 daemon-reload를 실행한 뒤 수행하세요).",
     )
 
 
@@ -39,6 +41,8 @@ def test_service_enabled(host):
         "(or enable --now).",
         fr="labapp.service doit être activé au démarrage : systemctl enable labapp "
         "(ou enable --now).",
+        ko="labapp.service가 부팅 시 활성화(enabled) 상태여야 합니다: "
+        "systemctl enable labapp (또는 enable --now).",
     )
 
 
@@ -50,4 +54,7 @@ def test_service_did_its_job(host):
         "run /usr/local/bin/labapp.sh (the right ExecStart).",
         fr="/run/labapp.status doit contenir 'running' : le service doit vraiment "
         "exécuter /usr/local/bin/labapp.sh (bon ExecStart).",
+        ko="/run/labapp.status 파일에 'running'이 포함되어 있어야 합니다. "
+        "서비스가 /usr/local/bin/labapp.sh를 실제로 실행하도록 올바른 ExecStart를 "
+        "지정하세요.",
     )

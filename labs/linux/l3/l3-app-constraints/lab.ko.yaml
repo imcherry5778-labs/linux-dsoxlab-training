@@ -1,0 +1,4 @@
+id: l3-app-constraints
+title: "limits.d로 사용자별 열린 파일 수 제한 설정"
+description: "/etc/security/limits.d를 통해 appuser 계정의 열린 파일 수 제한을 높이고, 실제 로그인 세션에서 유효한 ulimit 값으로 적용 여부를 확인합니다."
+doc_url: "https://www.stephane-robert.info/en/docs/linux/operate/processes/resource-limits/"

@@ -1,0 +1,4 @@
+id: l2-swap-management
+title: "스왑 공간 추가 및 관리"
+description: "보안 권한을 적용한 스왑 파일을 생성 및 활성화하고, /etc/fstab에 영구 등록한 뒤 vm.swappiness 값을 조정합니다."
+doc_url: "https://www.stephane-robert.info/en/docs/linux/storage/swap/"

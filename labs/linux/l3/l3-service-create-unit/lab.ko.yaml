@@ -1,0 +1,4 @@
+id: l3-service-create-unit
+title: "systemd 서비스 유닛 생성 및 활성화"
+description: "프로그램을 systemd .service 유닛으로 구성해 시작하고 부팅 시 자동 실행되도록 활성화합니다. 서비스의 실행 상태, 활성화 여부 및 정상 동작을 검증합니다."
+doc_url: "https://www.stephane-robert.info/en/docs/linux/operate/systemd/services/"

@@ -1,6 +1,6 @@
 # Formation Linux DevSecOps : RHCSA et LFCS
 
-**Language:** [English](./README.md) · [Français](./README.fr.md)
+**Language:** [English](./README.md) · [Français](./README.fr.md) · [한국어](./README.ko.md)
 
 [![CI](https://github.com/stephrobert/linux-dsoxlab-training/actions/workflows/ci.yml/badge.svg)](https://github.com/stephrobert/linux-dsoxlab-training/actions/workflows/ci.yml)
 [![OpenSSF Scorecard](https://img.shields.io/ossf-scorecard/github.com/stephrobert/linux-dsoxlab-training?label=OpenSSF%20Scorecard)](https://securityscorecards.dev/viewer/?uri=github.com/stephrobert/linux-dsoxlab-training)

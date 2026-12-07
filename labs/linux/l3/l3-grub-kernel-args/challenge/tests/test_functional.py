@@ -29,6 +29,8 @@ def test_default_kernel_has_param(host):
         'grubby --update-kernel=ALL --args="panic=10"' ,
         fr="panic=10 doit être sur le noyau par défaut : "
         'grubby --update-kernel=ALL --args="panic=10"',
+        ko="기본 커널에 panic=10 매개변수가 설정되어야 합니다: "
+        'grubby --update-kernel=ALL --args="panic=10"',
     )
 
 
@@ -40,4 +42,6 @@ def test_default_grub_persists_param(host):
         "otherwise it is lost at the next kernel update.",
         fr="panic=10 doit être dans GRUB_CMDLINE_LINUX de /etc/default/grub, "
         "sinon perdu à la prochaine mise à jour du noyau.",
+        ko="/etc/default/grub 파일의 GRUB_CMDLINE_LINUX에 panic=10이 포함되어야 합니다. "
+        "그렇지 않으면 다음 커널 업데이트 시 설정이 사라집니다.",
     )

@@ -1,0 +1,4 @@
+id: l2-fstab-persist-uuid
+title: "/etc/fstab에 UUID로 파일 시스템 영구 마운트"
+description: "이미 포맷된 추가 디스크를 장치 이름이 아닌 UUID로 /etc/fstab에 등록해 /srv/data에 영구 마운트하고, mount -a와 findmnt --verify로 검증합니다."
+doc_url: "https://www.stephane-robert.info/en/docs/linux/storage/mount-persistence/"

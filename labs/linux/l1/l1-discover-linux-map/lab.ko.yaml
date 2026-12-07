@@ -1,0 +1,4 @@
+id: l1-discover-linux-map
+title: "Linux 구조 파악: 커널, 배포판, 핵심 디렉터리"
+description: "직접 명령어를 실행해 시스템의 커널, 배포판, 그리고 /etc, /var/log, /proc의 역할을 파악하고 핵심 개념 지도를 완성합니다."
+doc_url: "https://www.stephane-robert.info/en/docs/linux/fundamentals/discover-linux/linux-basics/"

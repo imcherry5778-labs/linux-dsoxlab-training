@@ -29,6 +29,8 @@ def test_getent_resolves_directory_user(host):
         f"(seen: {out!r}). Check sssd.conf, authselect and the sssd service.",
         fr=f"getent passwd alice doit renvoyer l'utilisateur LDAP uid 10001 "
         f"(vu : {out!r}). Vérifie sssd.conf + authselect + le service sssd.",
+        ko="getent passwd alice 실행 시 uid 10001인 LDAP 사용자가 반환되어야 합니다 "
+        f"(현재 결과: {out!r}). sssd.conf, authselect 및 sssd 서비스를 확인하세요.",
     )
 
 
@@ -41,6 +43,8 @@ def test_alice_is_not_local(host):
         f"the directory (seen: {local!r}).",
         fr=f"alice ne doit pas exister en local (/etc/passwd), elle vient de "
         f"l'annuaire (vu : {local!r}).",
+        ko="alice는 로컬(/etc/passwd) 계정이 아니라 디렉터리 계정이어야 합니다 "
+        f"(현재 결과: {local!r}).",
     )
 
 
@@ -50,6 +54,7 @@ def test_id_alice(host):
     assert "uid=10001(alice)" in out, message(
         en=f"id alice must return uid=10001(alice) (seen: {out!r}).",
         fr=f"id alice doit renvoyer uid=10001(alice) (vu : {out!r}).",
+        ko=f"id alice 실행 결과에 uid=10001(alice)가 포함되어야 합니다 (현재 결과: {out!r}).",
     )
 
 
@@ -60,5 +65,7 @@ def test_authselect_profile_is_sssd(host):
         en=f"The active authselect profile must be sssd (seen: {out!r}). "
         "authselect select sssd with-mkhomedir --force",
         fr=f"Le profil authselect actif doit être sssd (vu : {out!r}). "
+        "authselect select sssd with-mkhomedir --force",
+        ko=f"활성 authselect 프로필이 sssd여야 합니다 (현재 결과: {out!r}). "
         "authselect select sssd with-mkhomedir --force",
     )

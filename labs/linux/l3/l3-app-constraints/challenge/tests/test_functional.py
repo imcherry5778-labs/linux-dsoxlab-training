@@ -32,6 +32,8 @@ def test_limits_file_present(host):
         f"(or limits.conf). Seen:\n{out}",
         fr="Il faut une entrée nofile pour appuser dans /etc/security/limits.d/ "
         f"(ou limits.conf). Vu :\n{out}",
+        ko="/etc/security/limits.d/ (또는 limits.conf)에 appuser의 nofile "
+        f"항목이 필요합니다. 확인된 내용:\n{out}",
     )
 
 
@@ -43,6 +45,8 @@ def test_effective_soft_nofile(host):
         "appuser soft nofile 4096",
         fr=f"ulimit -Sn d'appuser doit valoir 4096 (vu : {val!r}). "
         "appuser soft nofile 4096",
+        ko=f"appuser의 ulimit -Sn 값은 4096이어야 합니다(현재: {val!r}). "
+        "appuser soft nofile 4096",
     )
 
 
@@ -53,5 +57,7 @@ def test_effective_hard_nofile(host):
         en=f"appuser's ulimit -Hn must be 8192 (seen: {val!r}). "
         "appuser hard nofile 8192",
         fr=f"ulimit -Hn d'appuser doit valoir 8192 (vu : {val!r}). "
+        "appuser hard nofile 8192",
+        ko=f"appuser의 ulimit -Hn 값은 8192여야 합니다(현재: {val!r}). "
         "appuser hard nofile 8192",
     )

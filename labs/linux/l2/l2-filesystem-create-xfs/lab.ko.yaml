@@ -1,0 +1,4 @@
+id: l2-filesystem-create-xfs
+title: "XFS 파일 시스템 생성, 레이블 지정 및 마운트"
+description: "준비된 파티션을 레이블과 함께 XFS로 포맷하고 마운트 지점을 생성해 마운트한 뒤, 파일 시스템 유형과 레이블, 활성 마운트 상태로 검증합니다."
+doc_url: "https://www.stephane-robert.info/en/docs/linux/storage/xfs/"

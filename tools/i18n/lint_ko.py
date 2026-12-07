@@ -54,6 +54,7 @@ TECH_CODE_RE = re.compile(
     r"[A-Z][A-Z0-9_]{2,}|[0-7]{4}|\d+/(?:tcp|udp)|[a-z0-9_-]+\.(?:txt|csv|log|sh|yaml|yml|conf|service|timer|crt|pem|gz|bz2|repo))$"
 )
 BOX_DRAW_RE = re.compile(r"[┌┐└┘│─├└→]")
+FLOW_CONNECTOR_RE = re.compile(r"^\s*(?:\||v|↓|▼)\s*$")
 
 
 @dataclass
@@ -321,6 +322,23 @@ def lint_markdown_pair(
                         )
                     )
                 continue
+            # Class C (flow): vertical ASCII flow diagram with standalone connector lines (`|`, `v`, `↓`)
+            if en_lang in ("text", ""):
+                en_lines = en_body.splitlines()
+                en_conn = [i for i, ln in enumerate(en_lines) if FLOW_CONNECTOR_RE.match(ln)]
+                if len(en_conn) >= 2:
+                    ko_lines = ko_body.splitlines()
+                    ko_conn = [i for i, ln in enumerate(ko_lines) if FLOW_CONNECTOR_RE.match(ln)]
+                    if len(en_lines) != len(ko_lines) or en_conn != ko_conn:
+                        issues.append(
+                            Issue(
+                                "ERROR",
+                                rel,
+                                "ascii_diagram_misaligned",
+                                f"코드 블록 #{idx} ASCII 흐름도 구조(행 수/연결선)가 원문과 다릅니다.",
+                            )
+                        )
+                    continue
             # Class B: shell/config code blocks where only comments may be translated
             if en_lang in ("bash", "sh", "shell", "yaml", "yml", "ini", "conf", "toml", "bt", "bpftrace"):
                 en_code = _strip_shell_comments(en_body, en_lang)
@@ -690,7 +708,12 @@ def main() -> int:
     parser.add_argument(
         "--strict-completeness",
         action="store_true",
-        help="Fail if selected labs are missing any Korean translation files/fields.",
+        help="Fail if selected labs are missing any Korean translation files/fields (including README.ko.md).",
+    )
+    parser.add_argument(
+        "--phase1-completeness",
+        action="store_true",
+        help="Fail if selected labs are missing Phase 1 core files (lab.ko.yaml, challenge/README.ko.md, hints text_ko, test ko=).",
     )
     parser.add_argument("--fail-on-warn", action="store_true", help="Treat WARN as ERROR.")
     args = parser.parse_args()
@@ -721,17 +744,22 @@ def main() -> int:
         if has_any_ko:
             ko_labs += 1
 
+        req_files: tuple[str, ...] = ()
         if args.strict_completeness:
-            for req in ("lab.ko.yaml", "README.ko.md", "challenge/README.ko.md"):
-                if not (lab_dir / req).is_file():
-                    issues.append(
-                        Issue(
-                            "ERROR",
-                            str((lab_dir / req).relative_to(repo_root)),
-                            "missing_file",
-                            "필수 한국어 번역 파일이 누락되었습니다.",
-                        )
+            req_files = ("lab.ko.yaml", "README.ko.md", "challenge/README.ko.md")
+        elif args.phase1_completeness:
+            req_files = ("lab.ko.yaml", "challenge/README.ko.md")
+
+        for req in req_files:
+            if not (lab_dir / req).is_file():
+                issues.append(
+                    Issue(
+                        "ERROR",
+                        str((lab_dir / req).relative_to(repo_root)),
+                        "missing_file",
+                        "필수 한국어 번역 파일이 누락되었습니다.",
                     )
+                )
 
         lint_lab_ko_yaml(lab_dir, repo_root, max_title_chars, avoid_pairs, doc_url_en_map, issues)
 
@@ -744,8 +772,9 @@ def main() -> int:
             if ko_p.is_file() and en_p.is_file():
                 lint_markdown_pair(en_p, ko_p, repo_root, md, avoid_pairs, issues)
 
-        lint_hints_yaml(lab_dir, repo_root, avoid_pairs, issues, require_ko=args.strict_completeness)
-        lint_test_functional(lab_dir, repo_root, avoid_pairs, issues, require_ko=args.strict_completeness)
+        require_core = args.strict_completeness or args.phase1_completeness
+        lint_hints_yaml(lab_dir, repo_root, avoid_pairs, issues, require_ko=require_core)
+        lint_test_functional(lab_dir, repo_root, avoid_pairs, issues, require_ko=require_core)
 
     errors = [i for i in issues if i.severity == "ERROR"]
     warns = [i for i in issues if i.severity == "WARN"]

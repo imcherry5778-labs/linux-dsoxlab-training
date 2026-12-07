@@ -1,0 +1,4 @@
+id: l3-fs-readonly-recover
+title: "fstab 오류로 인한 읽기 전용 마운트 복구"
+description: "/etc/fstab의 잘못된 옵션으로 인해 읽기 전용으로 마운트된 /srv/data를 복구합니다. fstab 항목을 수정하고 읽기-쓰기로 다시 마운트한 뒤 mount -a가 정상 동작하도록 합니다."
+doc_url: "https://www.stephane-robert.info/en/docs/linux/troubleshoot/read-only-filesystem/"

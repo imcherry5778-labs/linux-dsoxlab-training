@@ -1,0 +1,4 @@
+id: rhcsa-mock-exam
+title: "RHCSA EX200 모의시험 — VM 2대, 20개 과제"
+description: "RHCSA 10개 영역을 아우르는 실기 기반 RHCSA 모의시험입니다. 스토리지(LVM, 스왑, NFS 클라이언트), 셸 스크립팅, 네트워킹(정적 IP, firewalld), 사용자 및 그룹, ACL, 서비스(systemd 유닛, 타이머, 시간 클라이언트), SELinux(모드, 컨텍스트, 불리언, 포트 레이블), 소프트웨어(DNF, Flatpak), 부팅 복구(rd.break를 이용한 root 비밀번호 재설정)를 다룹니다. VM 2대(서버 + 클라이언트)에 걸쳐 20개 과제(100점 만점)를 수행하며, 합격 기준은 70/100점이고 힌트는 제공되지 않습니다."
+doc_url: "https://www.stephane-robert.info/en/docs/linux/certifications/rhcsa/"

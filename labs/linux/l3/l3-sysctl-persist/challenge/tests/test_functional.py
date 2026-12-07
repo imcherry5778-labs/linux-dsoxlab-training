@@ -34,6 +34,9 @@ def test_live_value(host, param, expected):
         "After editing the drop-in: sudo sysctl --system",
         fr=f"{param} doit valoir {expected} en live (vu : {val!r}). "
         "Après édition du drop-in : sudo sysctl --system",
+        ko=f"커널 매개변수 {param}의 현재 적용값이 일치하지 않습니다"
+        f"(기대: {expected}, 현재: {val!r}). "
+        "드롭인(drop-in) 파일 수정 후 sudo sysctl --system 명령을 실행하세요.",
     )
 
 
@@ -49,4 +52,6 @@ def test_persisted_in_sysctl_d(host):
             f"reboot). Contents seen:\n{out}",
             fr=f"{param} doit être déclaré dans /etc/sysctl.d/ (sinon perdu au "
             f"reboot). Contenu vu :\n{out}",
+            ko=f"/etc/sysctl.d/에 {param} 설정이 선언되어 있어야 합니다"
+            f"(그렇지 않으면 재부팅 시 사라집니다). 확인된 내용:\n{out}",
         )

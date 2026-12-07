@@ -1,0 +1,4 @@
+id: ebpf-inventaire-bpftool
+title: "bpftool로 eBPF 프로그램 점검 및 미인가 서비스 중지"
+description: "평범한 이름의 서비스가 커널에 eBPF 프로그램을 적재하고 있습니다. bpftool로 적재된 프로그램 목록을 점검하고, 정체불명의 프로그램을 보유한 프로세스와 systemd 서비스를 찾아 유형을 기록한 뒤, systemd가 적재한 정상 프로그램은 건드리지 않고 해당 서비스를 영구 중지합니다."
+doc_url: "https://www.stephane-robert.info/en/docs/linux/going-deeper/ebpf/hardening/attack-surface-bpf/"

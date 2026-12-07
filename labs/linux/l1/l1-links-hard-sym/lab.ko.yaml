@@ -1,0 +1,4 @@
+id: l1-links-hard-sym
+title: "하드 링크와 심볼릭 링크 생성 및 구분"
+description: "inode를 공유하는 하드 링크, 경로를 가리키는 심볼릭 링크, 디렉터리를 가리키는 심볼릭 링크를 생성하고 inode·링크 수·링크 대상으로 이를 검증합니다."
+doc_url: "https://www.stephane-robert.info/en/docs/linux/fundamentals/navigate-filesystem/hard-symbolic-links/"

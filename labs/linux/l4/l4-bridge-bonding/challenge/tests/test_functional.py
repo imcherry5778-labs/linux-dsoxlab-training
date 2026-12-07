@@ -29,6 +29,8 @@ def test_bond_mode_active_backup(host):
         '(bond.options "mode=active-backup,miimon=100").' ,
         fr="bond0 doit être en mode active-backup "
         '(bond.options "mode=active-backup,miimon=100").',
+        ko="bond0은 active-backup 모드여야 합니다 "
+        '(bond.options "mode=active-backup,miimon=100").',
     )
 
 
@@ -40,6 +42,8 @@ def test_bond_two_slaves(host):
         "master bond0).",
         fr="bond0 doit agréger dummy1 et dummy2 (nmcli con add type dummy ... "
         "master bond0).",
+        ko="bond0은 dummy1과 dummy2를 집계해야 합니다 "
+        "(nmcli con add type dummy ... master bond0).",
     )
 
 
@@ -49,6 +53,7 @@ def test_bond_connection_type(host):
     assert ctype == "bond", message(
         en=f"bond0 must be of type bond (seen: {ctype!r}).",
         fr=f"bond0 doit être de type bond (vu : {ctype!r}).",
+        ko=f"bond0의 연결 유형은 bond여야 합니다 (현재 값: {ctype!r}).",
     )
 
 
@@ -59,6 +64,8 @@ def test_bridge_has_bond_as_port(host):
         en="bond0 must be a port of the br0 bridge "
         "(nmcli con mod bond0 master br0 slave-type bridge).",
         fr="bond0 doit être un port du bridge br0 "
+        "(nmcli con mod bond0 master br0 slave-type bridge).",
+        ko="bond0이 br0 브리지의 포트여야 합니다 "
         "(nmcli con mod bond0 master br0 slave-type bridge).",
     )
 
@@ -72,4 +79,5 @@ def test_profiles_persist_on_disk(host):
         assert profile.exists, message(
             en=f"The profile {name}.nmconnection must exist (persistence across reboots).",
             fr=f"Le profil {name}.nmconnection doit exister (persistance reboot).",
+            ko=f"{name}.nmconnection 프로필이 존재해야 합니다 (재부팅 후 유지).",
         )

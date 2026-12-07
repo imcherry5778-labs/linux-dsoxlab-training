@@ -55,23 +55,27 @@ def test_task01_git_repository(host):
     assert dans_depot.rc == 0 and dans_depot.stdout.strip() == "true", message(
         en=f"{depot} is not a Git repository.",
         fr=f"{depot} n'est pas un dépôt Git.",
+        ko=f"Git 저장소가 아닙니다: {depot}",
     )
 
     commits = host.run(f"git -C {depot} rev-list --count HEAD")
     assert commits.rc == 0 and int(commits.stdout.strip() or 0) >= 1, message(
         en="No commit in the repository: initialising is not enough.",
         fr="Aucun commit dans le dépôt : initialiser ne suffit pas.",
+        ko="저장소에 커밋이 없습니다. 초기화만으로는 충분하지 않습니다.",
     )
 
     suivis = set(host.check_output(f"git -C {depot} ls-files").split())
     assert {"config.yml", "notes.txt"} <= suivis, message(
         en=f"config.yml and notes.txt must be tracked (tracked: {sorted(suivis)}).",
         fr=f"config.yml et notes.txt doivent être suivis (suivis : {sorted(suivis)}).",
+        ko=f"config.yml과 notes.txt가 추적되고 있어야 합니다 (추적 중: {sorted(suivis)}).",
     )
     intrus = [f for f in suivis if f.startswith(".cache/")]
     assert not intrus, message(
         en=f".cache/ must not be versioned, yet it is: {intrus}",
         fr=f".cache/ ne doit pas être versionné, or il l'est : {intrus}",
+        ko=f".cache/는 버전 관리 대상에서 제외되어야 하지만 현재 포함되어 있습니다: {intrus}",
     )
 
     etat = host.check_output(f"git -C {depot} status --porcelain")
@@ -79,6 +83,8 @@ def test_task01_git_repository(host):
         en="git status still mentions .cache: it is not ignored.\n"
         f"{etat}",
         fr="git status mentionne encore .cache : il n'est pas ignoré.\n"
+        f"{etat}",
+        ko="git status 출력에 .cache가 여전히 표시됩니다. 무시 처리되지 않았습니다.\n"
         f"{etat}",
     )
 
@@ -90,6 +96,8 @@ def test_task01_git_repository(host):
         en="The recette branch is missing.\n"
         + host.check_output(f"git -C {depot} branch -a"),
         fr="La branche recette est absente.\n"
+        + host.check_output(f"git -C {depot} branch -a"),
+        ko="recette 브랜치가 없습니다.\n"
         + host.check_output(f"git -C {depot} branch -a"),
     )
 
@@ -109,22 +117,29 @@ def test_task02_broken_service_repaired(host):
         "`journalctl -u collecteur` name both faults.",
         fr="collecteur.service n'est pas actif. `systemctl status collecteur` et "
         "`journalctl -u collecteur` nomment les deux défauts.",
+        ko="collecteur.service가 활성화(실행 중)되어 있지 않습니다. "
+        "`systemctl status collecteur` 및 `journalctl -u collecteur`에서 "
+        "두 가지 원인을 확인할 수 있습니다.",
     )
     assert svc.is_enabled, message(
         en="collecteur.service is not enabled at boot.",
         fr="collecteur.service n'est pas active au boot.",
+        ko="collecteur.service가 부팅 시 자동 실행되도록 활성화(enabled)되어 있지 않습니다.",
     )
 
     journal = host.file("/var/log/collecteur.log")
     assert journal.exists, message(
         en="/var/log/collecteur.log does not exist.",
         fr="/var/log/collecteur.log n'existe pas.",
+        ko="/var/log/collecteur.log 파일이 존재하지 않습니다.",
     )
     assert journal.size > 0, message(
         en="/var/log/collecteur.log is empty: is the service really running, "
         "or was it started just now without ever writing?",
         fr="/var/log/collecteur.log est vide : le service tourne-t-il vraiment, "
         "ou a-t-il été démarré à l'instant sans jamais écrire ?",
+        ko="/var/log/collecteur.log 파일이 비어 있습니다. 서비스가 실제로 "
+        "실행 중인지, 아니면 방금 시작되어 아직 로그를 기록하지 않았는지 확인하세요.",
     )
 
 
@@ -140,11 +155,14 @@ def test_task03_deleted_file_space_released(host):
     assert reponse.exists, message(
         en="/root/diskspace.txt is missing.",
         fr="/root/diskspace.txt est absent.",
+        ko="/root/diskspace.txt 파일이 없습니다.",
     )
     assert "fuite-disque" in reponse.content_string, message(
         en="The file must name the unit responsible. Seen: "
         f"{reponse.content_string.strip()!r}",
         fr="Le fichier doit nommer l'unité responsable. Vu : "
+        f"{reponse.content_string.strip()!r}",
+        ko="파일에 원인이 되는 유닛 이름이 기록되어 있어야 합니다. 확인된 값: "
         f"{reponse.content_string.strip()!r}",
     )
 
@@ -152,10 +170,12 @@ def test_task03_deleted_file_space_released(host):
     assert not svc.is_running, message(
         en="fuite-disque.service is still running.",
         fr="fuite-disque.service tourne encore.",
+        ko="fuite-disque.service가 여전히 실행 중입니다.",
     )
     assert not svc.is_enabled, message(
         en="fuite-disque.service will come back at boot: it must be disabled too.",
         fr="fuite-disque.service reviendra au boot : il faut aussi le désactiver.",
+        ko="fuite-disque.service가 부팅 시 다시 시작됩니다. 비활성화(disable)도 필요합니다.",
     )
 
     # La preuve par l'espace : plus aucun fichier supprimé de cette taille
@@ -167,6 +187,8 @@ def test_task03_deleted_file_space_released(host):
         en="A process still holds a large deleted file:\n"
         f"{retenus.stdout}",
         fr="Un processus retient encore un gros fichier supprimé :\n"
+        f"{retenus.stdout}",
+        ko="삭제된 대용량 파일을 여전히 점유 중인 프로세스가 있습니다:\n"
         f"{retenus.stdout}",
     )
 
@@ -184,10 +206,12 @@ def test_task04_self_signed_certificate(host):
     assert cle.exists, message(
         en="/etc/ssl/lab/collecteur.key is missing.",
         fr="/etc/ssl/lab/collecteur.key est absent.",
+        ko="/etc/ssl/lab/collecteur.key 파일이 없습니다.",
     )
     assert cert.exists, message(
         en="/etc/ssl/lab/collecteur.crt is missing.",
         fr="/etc/ssl/lab/collecteur.crt est absent.",
+        ko="/etc/ssl/lab/collecteur.crt 파일이 없습니다.",
     )
 
     assert cle.mode & 0o077 == 0, message(
@@ -195,16 +219,20 @@ def test_task04_self_signed_certificate(host):
         f"(mode seen: {oct(cle.mode)}).",
         fr="La clé privée doit rester lisible par root seul "
         f"(mode vu : {oct(cle.mode)}).",
+        ko="개인 키는 root만 읽을 수 있어야 합니다 "
+        f"(확인된 권한 모드: {oct(cle.mode)}).",
     )
 
     sujet = host.run("openssl x509 -noout -subject -in /etc/ssl/lab/collecteur.crt")
     assert sujet.rc == 0, message(
         en=f"The certificate cannot be read:\n{sujet.stderr}",
         fr=f"Le certificat ne se lit pas :\n{sujet.stderr}",
+        ko=f"인증서를 읽을 수 없습니다:\n{sujet.stderr}",
     )
     assert "collecteur.lab" in sujet.stdout, message(
         en=f"CN collecteur.lab expected, seen: {sujet.stdout.strip()}",
         fr=f"CN attendu collecteur.lab, vu : {sujet.stdout.strip()}",
+        ko=f"CN은 collecteur.lab이어야 합니다. 확인된 값: {sujet.stdout.strip()}",
     )
 
     # 364 jours et non 365 : le certificat est emis le jour meme, exiger
@@ -216,6 +244,7 @@ def test_task04_self_signed_certificate(host):
     assert validite.rc == 0, message(
         en="The certificate expires in less than 365 days.",
         fr="Le certificat expire dans moins de 365 jours.",
+        ko="인증서 유효 기간이 365일 미만입니다.",
     )
 
     mod_cert = host.check_output(
@@ -231,6 +260,8 @@ def test_task04_self_signed_certificate(host):
         "generated for one another.",
         fr="La clé privée ne correspond pas au certificat : ils n'ont pas été "
         "générés l'un pour l'autre.",
+        ko="개인 키와 인증서가 서로 일치하지 않습니다. 동일한 쌍으로 "
+        "생성되지 않았습니다.",
     )
 
 
@@ -245,6 +276,7 @@ def test_task05_package_installed_and_held(host):
     assert host.package("tree").is_installed, message(
         en="The tree package is not installed.",
         fr="Le paquet tree n'est pas installé.",
+        ko="tree 패키지가 설치되어 있지 않습니다.",
     )
     holds = host.check_output("apt-mark showhold")
     assert "tree" in holds.split(), message(
@@ -252,6 +284,8 @@ def test_task05_package_installed_and_held(host):
         f"Seen: {holds!r}",
         fr="tree n'est pas en hold : une mise à jour pourrait le bouger. "
         f"Vu : {holds!r}",
+        ko="tree 패키지가 hold(고정) 상태가 아니어서 업그레이드 시 변경될 수 있습니다. "
+        f"확인된 값: {holds!r}",
     )
 
 
@@ -262,10 +296,12 @@ def test_task06_service_unit(host):
     assert svc.is_enabled, message(
         en="labwatch.service is not enabled: it would not come back at reboot.",
         fr="labwatch.service n'est pas enabled : il ne reviendrait pas au reboot.",
+        ko="labwatch.service가 활성화(enabled)되어 있지 않아 재부팅 후 시작되지 않습니다.",
     )
     assert svc.is_running, message(
         en="labwatch.service is not started.",
         fr="labwatch.service n'est pas démarré.",
+        ko="labwatch.service가 실행 중이 아닙니다.",
     )
 
 
@@ -276,10 +312,12 @@ def test_task07_timer(host):
     assert timer.is_enabled, message(
         en="labreport.timer is not enabled.",
         fr="labreport.timer n'est pas enabled.",
+        ko="labreport.timer가 활성화(enabled)되어 있지 않습니다.",
     )
     assert timer.is_running, message(
         en="labreport.timer is not active.",
         fr="labreport.timer n'est pas actif.",
+        ko="labreport.timer가 활성(active) 상태가 아닙니다.",
     )
     cal = host.check_output(
         "systemctl show labreport.timer --property=TimersCalendar"
@@ -287,15 +325,18 @@ def test_task07_timer(host):
     assert "03:00" in cal, message(
         en=f"The timer must fire at 03:00 (OnCalendar). Seen: {cal!r}",
         fr=f"Le timer doit se déclencher à 03:00 (OnCalendar). Vu : {cal!r}",
+        ko=f"타이머는 03:00(OnCalendar)에 실행되어야 합니다. 확인된 값: {cal!r}",
     )
     unit = host.file("/etc/systemd/system/labreport.service")
     assert unit.exists, message(
         en="The labreport.service unit is missing.",
         fr="L'unité labreport.service est absente.",
+        ko="labreport.service 유닛이 없습니다.",
     )
     assert "labreport.sh" in unit.content_string, message(
         en="labreport.service must run /usr/local/bin/labreport.sh.",
         fr="labreport.service doit exécuter /usr/local/bin/labreport.sh.",
+        ko="labreport.service는 /usr/local/bin/labreport.sh를 실행해야 합니다.",
     )
 
 
@@ -306,6 +347,7 @@ def test_task08_cron(host):
     assert "labreport.sh" in cron, message(
         en=f"No cron job for devops calls labreport.sh. Seen: {cron!r}",
         fr=f"Aucune tâche cron pour devops n'appelle labreport.sh. Vu : {cron!r}",
+        ko=f"devops 계정에 labreport.sh를 호출하는 cron 작업이 없습니다. 확인된 값: {cron!r}",
     )
     ligne = next(
         (ligne for ligne in cron.splitlines()
@@ -317,6 +359,8 @@ def test_task08_cron(host):
         f"Seen: {ligne!r}",
         fr="La tâche doit tourner toutes les 10 minutes (*/10 en champ minute). "
         f"Vu : {ligne!r}",
+        ko="작업은 10분마다 실행되도록 설정되어야 합니다(분 필드에 */10). "
+        f"확인된 값: {ligne!r}",
     )
 
 
@@ -332,18 +376,22 @@ def test_task09_account(host):
     assert u.exists, message(
         en="User auditor1 does not exist.",
         fr="L'utilisateur auditor1 n'existe pas.",
+        ko="auditor1 사용자가 존재하지 않습니다.",
     )
     assert u.uid == 3001, message(
         en=f"auditor1's UID must be 3001 (seen: {u.uid}).",
         fr=f"L'UID d'auditor1 doit être 3001 (vu : {u.uid}).",
+        ko=f"auditor1의 UID는 3001이어야 합니다 (확인된 값: {u.uid}).",
     )
     assert u.shell == "/bin/bash", message(
         en=f"auditor1's shell must be /bin/bash (seen: {u.shell}).",
         fr=f"Le shell d'auditor1 doit être /bin/bash (vu : {u.shell}).",
+        ko=f"auditor1의 셸은 /bin/bash여야 합니다 (확인된 값: {u.shell}).",
     )
     assert "auditors" in u.groups, message(
         en=f"auditor1 must be a member of the auditors group (seen: {u.groups}).",
         fr=f"auditor1 doit être membre du groupe auditors (vu : {u.groups}).",
+        ko=f"auditor1은 auditors 그룹의 구성원이어야 합니다 (확인된 값: {u.groups}).",
     )
 
 
@@ -360,10 +408,12 @@ def test_task10_acl_on_reports_directory(host):
     assert d.exists and d.is_directory, message(
         en="/srv/rapports does not exist.",
         fr="/srv/rapports n'existe pas.",
+        ko="/srv/rapports 디렉터리가 존재하지 않습니다.",
     )
     assert d.user == "root" and d.group == "root", message(
         en=f"The owner was not to change (seen: {d.user}:{d.group}).",
         fr=f"Le propriétaire ne devait pas changer (vu : {d.user}:{d.group}).",
+        ko=f"소유자와 소유 그룹은 변경하지 않아야 합니다 (확인된 값: {d.user}:{d.group}).",
     )
     # Les bits de GROUPE ne sont volontairement pas testes : des qu'une entree
     # nommée existe, POSIX place un MASQUE dans l'ACL, et c'est ce masque que
@@ -375,10 +425,13 @@ def test_task10_acl_on_reports_directory(host):
         f"goes through a named ACL, not through a chmod (seen: {oct(d.mode)}).",
         fr="Le répertoire est devenu accessible à tout le monde. L'accès demandé "
         f"passe par une ACL nommée, pas par un chmod (vu : {oct(d.mode)}).",
+        ko="디렉터리가 모든 사용자에게 열려 있습니다. 요청된 접근 권한은 "
+        f"chmod가 아닌 명명된 ACL로 부여해야 합니다 (확인된 권한 모드: {oct(d.mode)}).",
     )
     assert (d.mode >> 6) & 0o7 == 0o7, message(
         en=f"root lost rights on its own directory (seen: {oct(d.mode)}).",
         fr=f"root a perdu des droits sur son propre répertoire (vu : {oct(d.mode)}).",
+        ko=f"root가 자신의 디렉터리에 대한 권한을 잃었습니다 (확인된 권한 모드: {oct(d.mode)}).",
     )
 
     # `-p` seul : `-pn` afficherait les identifiants numeriques et aucune
@@ -387,6 +440,7 @@ def test_task10_acl_on_reports_directory(host):
     assert "user:devops:rwx" in acl_rep, message(
         en=f"devops does not have rwx on /srv/rapports:\n{acl_rep}",
         fr=f"devops n'a pas rwx sur /srv/rapports :\n{acl_rep}",
+        ko=f"devops에 /srv/rapports에 대한 rwx 권한이 없습니다:\n{acl_rep}",
     )
     defaut = [l for l in acl_rep.splitlines() if l.startswith("default:user:devops:")]
     assert defaut, message(
@@ -394,11 +448,14 @@ def test_task10_acl_on_reports_directory(host):
         f"nothing.\n{acl_rep}",
         fr="Aucune ACL par défaut pour devops : les nouveaux fichiers n'hériteront "
         f"de rien.\n{acl_rep}",
+        ko="devops에 대한 기본(default) ACL이 없어 새로 생성되는 파일에 권한이 "
+        f"상속되지 않습니다.\n{acl_rep}",
     )
     droits_defaut = defaut[0].rsplit(":", 1)[-1]
     assert "r" in droits_defaut and "w" in droits_defaut, message(
         en=f"The default ACL must grant at least rw (seen: {defaut[0]}).",
         fr=f"L'ACL par défaut doit accorder au moins rw (vue : {defaut[0]}).",
+        ko=f"기본(default) ACL은 최소 rw 권한을 부여해야 합니다 (확인된 값: {defaut[0]}).",
     )
 
     acl_fic = host.check_output("getfacl -p /srv/rapports/bilan.csv 2>/dev/null")
@@ -407,6 +464,8 @@ def test_task10_acl_on_reports_directory(host):
         f"is not retroactive, what already exists must be handled too.\n{acl_fic}",
         fr="devops n'a pas rw sur le fichier déjà présent : une ACL par défaut "
         f"n'est pas rétroactive, il faut aussi traiter l'existant.\n{acl_fic}",
+        ko="이미 존재하는 파일에 대해 devops의 rw 권한이 없습니다. 기본 ACL은 "
+        f"소급 적용되지 않으므로 기존 파일도 별도로 설정해야 합니다.\n{acl_fic}",
     )
 
     # Preuve par l'usage : un fichier cree maintenant doit hériter de l'ACL.
@@ -419,6 +478,8 @@ def test_task10_acl_on_reports_directory(host):
         f"ACL has no effect.\n{herite}",
         fr="Un fichier créé à l'instant n'accorde pas rw à devops : l'ACL par "
         f"défaut ne produit pas son effet.\n{herite}",
+        ko="방금 생성된 파일에 devops의 rw 권한이 부여되지 않았습니다. "
+        f"기본(default) ACL이 동작하지 않습니다.\n{herite}",
     )
 
 
@@ -434,6 +495,7 @@ def test_task11_static_ip(host):
     assert "198.51.100.10" in addr, message(
         en=f"lab0 does not carry 198.51.100.10 live. Seen:\n{addr}",
         fr=f"lab0 ne porte pas 198.51.100.10 en live. Vu :\n{addr}",
+        ko=f"lab0 인터페이스에 198.51.100.10이 현재 적용되어 있지 않습니다. 확인된 출력:\n{addr}",
     )
     conf = host.check_output(
         "grep -rl 198.51.100.10 /etc/netplan/ 2>/dev/null || true"
@@ -443,6 +505,8 @@ def test_task11_static_ip(host):
         "would be lost at reboot.",
         fr="Aucun fichier /etc/netplan/ ne déclare 198.51.100.10 : l'adresse "
         "serait perdue au reboot.",
+        ko="/etc/netplan/ 내 어느 파일에도 198.51.100.10이 선언되어 있지 않습니다. "
+        "재부팅 시 주소 설정이 사라집니다.",
     )
 
 
@@ -459,6 +523,7 @@ def test_task12_static_route(host):
     assert "203.0.113.0/24" in routes, message(
         en=f"The route to 203.0.113.0/24 is missing. Seen:\n{routes}",
         fr=f"La route vers 203.0.113.0/24 est absente. Vu :\n{routes}",
+        ko=f"203.0.113.0/24로 가는 경로가 없습니다. 확인된 출력:\n{routes}",
     )
     conf = host.check_output(
         "grep -rl '203\\.0\\.113\\.0/24' /etc/netplan/ 2>/dev/null || true"
@@ -468,6 +533,8 @@ def test_task12_static_route(host):
         "it was set by hand and would be lost at reboot.",
         fr="Aucun fichier /etc/netplan/ ne déclare la route vers 203.0.113.0/24 : "
         "elle a été posée à la main et serait perdue au reboot.",
+        ko="/etc/netplan/ 내 어느 파일에도 203.0.113.0/24 경로가 선언되어 있지 않습니다. "
+        "수동으로만 추가된 경로는 재부팅 시 사라집니다.",
     )
 
 
@@ -478,16 +545,19 @@ def test_task13_firewall(host):
     assert "Status: active" in status, message(
         en=f"ufw is not active. Seen:\n{status}",
         fr=f"ufw n'est pas actif. Vu :\n{status}",
+        ko=f"ufw가 활성화되어 있지 않습니다. 확인된 출력:\n{status}",
     )
     # Comparaison par jetons : « 8080/tcp » se trouve aussi dans « 18080/tcp »,
     # qu'une autre règle pourrait avoir ouvert.
     assert "8080/tcp" in status.split(), message(
         en=f"Port 8080/tcp is not allowed. Seen:\n{status}",
         fr=f"Le port 8080/tcp n'est pas autorisé. Vu :\n{status}",
+        ko=f"8080/tcp 포트가 허용되어 있지 않습니다. 확인된 출력:\n{status}",
     )
     assert "OpenSSH" in status or "22/tcp" in status, message(
         en=f"SSH must stay allowed. Seen:\n{status}",
         fr=f"SSH doit rester autorisé. Vu :\n{status}",
+        ko=f"SSH는 계속 허용되어 있어야 합니다. 확인된 출력:\n{status}",
     )
 
 
@@ -500,6 +570,8 @@ def test_task14_name_resolution(host):
         f"(/etc/hosts). Seen: {out!r}",
         fr="Le nom lab-target.lab ne résout pas vers 198.51.100.10 "
         f"(/etc/hosts). Vu : {out!r}",
+        ko="lab-target.lab이 198.51.100.10으로 해석되지 않습니다 "
+        f"(/etc/hosts). 확인된 값: {out!r}",
     )
 
 
@@ -514,26 +586,32 @@ def test_task15_lvm_mount_by_uuid(host):
     assert host.mount_point("/data").exists, message(
         en="/data is not mounted.",
         fr="/data n'est pas monté.",
+        ko="/data가 마운트되어 있지 않습니다.",
     )
     source, fstype = host.check_output("findmnt -no SOURCE,FSTYPE /data").split()
     assert "vgdata" in source and "lvapp" in source, message(
         en=f"/data must be mounted from the LV vgdata/lvapp (seen: {source}).",
         fr=f"/data doit être monté depuis le LV vgdata/lvapp (vu : {source}).",
+        ko=f"/data는 논리 볼륨(LV) vgdata/lvapp에서 마운트되어야 합니다 (확인된 값: {source}).",
     )
     assert fstype == "xfs", message(
         en=f"/data must be XFS (seen: {fstype}).",
         fr=f"/data doit être en XFS (vu : {fstype}).",
+        ko=f"/data는 XFS 파일 시스템이어야 합니다 (확인된 값: {fstype}).",
     )
     ligne = _fstab_line(host, "/data")
     assert ligne is not None, message(
         en="No fstab entry for /data: the mount would be lost at reboot.",
         fr="Aucune entrée fstab pour /data : le montage serait perdu au reboot.",
+        ko="/etc/fstab에 /data 항목이 없어 재부팅 시 마운트가 유지되지 않습니다.",
     )
     assert ligne.split()[0].startswith("UUID="), message(
         en="The fstab entry for /data must reference the filesystem by "
         f"UUID=, not by device path. Seen: {ligne!r}",
         fr="L'entrée fstab de /data doit référencer le système de fichiers par "
         f"UUID=, pas par chemin de device. Vu : {ligne!r}",
+        ko="/data의 fstab 항목은 장치 경로가 아니라 UUID=로 파일 시스템을 "
+        f"지정해야 합니다. 확인된 값: {ligne!r}",
     )
 
 
@@ -548,10 +626,12 @@ def test_task16_automount_on_demand(host):
     assert svc.is_running, message(
         en="The autofs service is not active.",
         fr="Le service autofs n'est pas actif.",
+        ko="autofs 서비스가 활성(실행 중) 상태가 아닙니다.",
     )
     assert svc.is_enabled, message(
         en="The autofs service is not enabled at boot.",
         fr="Le service autofs n'est pas active au boot.",
+        ko="autofs 서비스가 부팅 시 활성화(enabled)되어 있지 않습니다.",
     )
 
     ligne = _fstab_line(host, "/mnt/auto/donnees")
@@ -560,6 +640,8 @@ def test_task16_automount_on_demand(host):
         f"on-demand mount, not a mount at boot:\n{ligne}",
         fr="/mnt/auto/donnees est monté par /etc/fstab. L'epreuve demande un "
         f"montage a la demande, pas un montage au boot :\n{ligne}",
+        ko="/mnt/auto/donnees가 /etc/fstab을 통해 마운트되어 있습니다. "
+        f"과제는 부팅 시 마운트가 아니라 요청 시 자동 마운트를 요구합니다:\n{ligne}",
     )
 
     # Le seul controle qui prouve l'automontage : y acceder declenche le
@@ -571,6 +653,8 @@ def test_task16_automount_on_demand(host):
         f"that key.\n{acces.stderr}",
         fr="L'accès à /mnt/auto/donnees échoue : l'automonteur ne connaît pas "
         f"cette cle.\n{acces.stderr}",
+        ko="/mnt/auto/donnees 접근에 실패했습니다. 자동 마운터(autofs)가 해당 키를 "
+        f"인식하지 못합니다.\n{acces.stderr}",
     )
 
     fstype = host.run("findmnt -no FSTYPE /mnt/auto/donnees")
@@ -579,6 +663,8 @@ def test_task16_automount_on_demand(host):
         f"(seen: {fstype.stdout.strip()!r}).",
         fr="Après accès, /mnt/auto/donnees doit être monté en XFS "
         f"(vu : {fstype.stdout.strip()!r}).",
+        ko="접근 이후 /mnt/auto/donnees가 XFS로 마운트되어 있어야 합니다 "
+        f"(확인된 값: {fstype.stdout.strip()!r}).",
     )
 
 
@@ -589,12 +675,14 @@ def test_task17_swapfile(host):
     assert "/swapfile" in swaps, message(
         en=f"/swapfile is not an active swap. Seen: {swaps!r}",
         fr=f"/swapfile n'est pas un swap actif. Vu : {swaps!r}",
+        ko=f"/swapfile이 활성 스왑으로 등록되어 있지 않습니다. 확인된 값: {swaps!r}",
     )
     taille = host.check_output("stat -c %%s %s", "/swapfile")
     mio = int(taille) // (1024 * 1024)
     assert 250 <= mio <= 262, message(
         en=f"/swapfile must be about 256 MiB (seen: {mio} MiB).",
         fr=f"/swapfile doit faire ~256 Mio (vu : {mio} Mio).",
+        ko=f"/swapfile 크기는 약 256 MiB여야 합니다 (확인된 크기: {mio} MiB).",
     )
     # Le swap ne se cherche pas comme un montage : la ligne canonique est
     # « /swapfile none swap sw 0 0 » — le 2e champ vaut none, pas swap.
@@ -608,8 +696,11 @@ def test_task17_swapfile(host):
         "Expected: /swapfile none swap sw 0 0",
         fr="Aucune entrée fstab pour /swapfile : le swap serait perdu au reboot. "
         "Attendu : /swapfile none swap sw 0 0",
+        ko="/etc/fstab에 /swapfile 항목이 없어 재부팅 시 스왑이 유지되지 않습니다. "
+        "기대 형식: /swapfile none swap sw 0 0",
     )
     assert "swap" in ligne.split(), message(
         en=f"The fstab entry for /swapfile must be of type swap. Seen: {ligne!r}",
         fr=f"L'entrée fstab de /swapfile doit être de type swap. Vu : {ligne!r}",
+        ko=f"/swapfile의 fstab 항목 유형은 swap이어야 합니다. 확인된 값: {ligne!r}",
     )

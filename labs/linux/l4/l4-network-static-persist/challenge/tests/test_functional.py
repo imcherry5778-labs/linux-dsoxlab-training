@@ -31,6 +31,8 @@ def test_method_is_manual(host):
         "nmcli con add … ipv4.method manual",
         fr=f"ipv4.method attendu 'manual' (vu : {method!r}). "
         "nmcli con add ... ipv4.method manual",
+        ko=f"ipv4.method가 'manual'이어야 합니다 (현재 값: {method!r}). "
+        "nmcli con add ... ipv4.method manual",
     )
 
 
@@ -40,6 +42,7 @@ def test_static_address(host):
     assert "192.0.2.50/24" in addrs, message(
         en=f"ipv4.addresses must contain 192.0.2.50/24 (seen: {addrs!r}).",
         fr=f"ipv4.addresses doit contenir 192.0.2.50/24 (vu : {addrs!r}).",
+        ko=f"ipv4.addresses에 192.0.2.50/24가 포함되어야 합니다 (현재 값: {addrs!r}).",
     )
 
 
@@ -53,6 +56,8 @@ def test_profile_persisted_on_disk(host):
         "must exist (persistence across reboots).",
         fr="Le profil /etc/NetworkManager/system-connections/lab-static.nmconnection "
         "doit exister (persistance reboot).",
+        ko="/etc/NetworkManager/system-connections/lab-static.nmconnection 프로필이 "
+        "존재해야 합니다 (재부팅 후 유지).",
     )
 
 
@@ -62,4 +67,5 @@ def test_address_is_live(host):
     assert "192.0.2.50" in out, message(
         en=f"lab0 must carry 192.0.2.50 live. Activate it: nmcli con up {CONN}",
         fr=f"lab0 doit porter 192.0.2.50 en live. Actif : nmcli con up {CONN}",
+        ko=f"lab0 인터페이스에 192.0.2.50 주소가 활성화되어 있어야 합니다. 활성화 명령: nmcli con up {CONN}",
     )

@@ -26,6 +26,7 @@ def test_tree_installed(host):
     assert host.package("tree").is_installed, message(
         en="The 'tree' package must be installed: sudo dnf install -y tree",
         fr="Le paquet 'tree' doit être installé : sudo dnf install -y tree",
+        ko="'tree' 패키지가 설치되어 있어야 합니다: sudo dnf install -y tree",
     )
 
 
@@ -34,6 +35,7 @@ def test_zip_removed(host):
     assert not host.package("zip").is_installed, message(
         en="The 'zip' package must be removed: sudo dnf remove -y zip",
         fr="Le paquet 'zip' doit être retiré : sudo dnf remove -y zip",
+        ko="'zip' 패키지가 제거되어 있어야 합니다: sudo dnf remove -y zip",
     )
 
 
@@ -42,4 +44,5 @@ def test_tree_command_available(host):
     assert host.run("command -v tree").rc == 0, message(
         en="The 'tree' command must be available once installed.",
         fr="La commande 'tree' doit être disponible après installation.",
+        ko="설치 후 'tree' 명령어를 사용할 수 있어야 합니다.",
     )

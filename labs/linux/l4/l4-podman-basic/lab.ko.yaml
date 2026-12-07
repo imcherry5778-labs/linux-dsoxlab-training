@@ -1,0 +1,3 @@
+id: l4-podman-basic
+title: "Podman 백그라운드 컨테이너 실행"
+description: "이미지를 받아 이름을 지정한 백그라운드 컨테이너를 실행하고 정상 동작 여부를 검증하며, RHCSA를 위한 Podman 기초를 학습합니다."

@@ -37,10 +37,12 @@ def test_task1_service_with_restart_policy(host):
     assert svc.is_enabled, message(
         en="labapi.service is not enabled: it would not come back at reboot.",
         fr="labapi.service n'est pas enabled : elle ne reviendrait pas au reboot.",
+        ko="labapi.service가 활성화(enabled)되어 있지 않습니다. 재부팅 시 다시 시작되지 않습니다.",
     )
     assert svc.is_running, message(
         en="labapi.service is not started.",
         fr="labapi.service n'est pas démarrée.",
+        ko="labapi.service가 실행 중이 아닙니다.",
     )
     restart = _show(host, "labapi.service", "Restart")
     assert restart == "on-failure", message(
@@ -48,6 +50,8 @@ def test_task1_service_with_restart_policy(host):
         f"Seen: {restart!r}.",
         fr="labapi.service doit redémarrer en cas d'échec (Restart=on-failure). "
         f"Vu : {restart!r}.",
+        ko="labapi.service는 실패 시 재시작되도록 설정되어야 합니다(Restart=on-failure). "
+        f"확인된 값: {restart!r}.",
     )
 
 
@@ -58,10 +62,12 @@ def test_task2_weekly_timer(host):
     assert timer.is_enabled, message(
         en="labclean.timer is not enabled.",
         fr="labclean.timer n'est pas enabled.",
+        ko="labclean.timer가 활성화(enabled)되어 있지 않습니다.",
     )
     assert timer.is_running, message(
         en="labclean.timer is not active.",
         fr="labclean.timer n'est pas actif.",
+        ko="labclean.timer가 활성 상태가 아닙니다.",
     )
     cal = _show(host, "labclean.timer", "TimersCalendar")
     # TimersCalendar vaut « { OnCalendar=... ; next_elapse=Mon 2026-... } » :
@@ -74,21 +80,26 @@ def test_task2_weekly_timer(host):
     assert "04:00" in oncal, message(
         en=f"The timer must fire at 04:00. Seen: {oncal!r} (raw: {cal!r})",
         fr=f"Le timer doit se déclencher à 04:00. Vu : {oncal!r} (brut : {cal!r})",
+        ko=f"타이머는 04:00에 실행되어야 합니다. 확인된 값: {oncal!r} (원본: {cal!r})",
     )
     assert "Mon" in oncal, message(
         en=f"The timer must fire on Monday (Mon). Seen: {oncal!r} "
         f"(raw: {cal!r})",
         fr=f"Le timer doit se déclencher le lundi (Mon). Vu : {oncal!r} "
         f"(brut : {cal!r})",
+        ko=f"타이머는 월요일(Mon)에 실행되어야 합니다. 확인된 값: {oncal!r} "
+        f"(원본: {cal!r})",
     )
     unit = host.file("/etc/systemd/system/labclean.service")
     assert unit.exists, message(
         en="The labclean.service unit is missing.",
         fr="L'unité labclean.service est absente.",
+        ko="labclean.service 유닛이 없습니다.",
     )
     assert "labclean.sh" in unit.content_string, message(
         en="labclean.service must run /usr/local/bin/labclean.sh.",
         fr="labclean.service doit exécuter /usr/local/bin/labclean.sh.",
+        ko="labclean.service는 /usr/local/bin/labclean.sh를 실행해야 합니다.",
     )
 
 
@@ -99,6 +110,7 @@ def test_task3_cron_job(host):
     assert "labclean.sh" in cron, message(
         en=f"No cron job of opsuser calls labclean.sh. Seen: {cron!r}",
         fr=f"Aucune tâche cron d'opsuser n'appelle labclean.sh. Vu : {cron!r}",
+        ko=f"opsuser의 cron 작업 중 labclean.sh를 호출하는 항목이 없습니다. 확인된 값: {cron!r}",
     )
     ligne = next(
         (ligne for ligne in cron.splitlines()
@@ -110,6 +122,8 @@ def test_task3_cron_job(host):
         f"Seen: {ligne!r}",
         fr="La tâche doit tourner toutes les 15 minutes (*/15 en champ minute). "
         f"Vu : {ligne!r}",
+        ko="작업은 15분마다 실행되어야 합니다(분 필드에 */15 지정). "
+        f"확인된 항목: {ligne!r}",
     )
 
 
@@ -122,6 +136,8 @@ def test_task4_default_boot_target(host):
         f"target must be multi-user.target. Seen: {cible!r}.",
         fr="Un serveur ne doit pas démarrer en graphical.target : la cible par "
         f"défaut doit être multi-user.target. Vu : {cible!r}.",
+        ko="서버는 graphical.target으로 부팅되어서는 안 됩니다. 기본 부팅 타깃은 "
+        f"multi-user.target이어야 합니다. 확인된 값: {cible!r}.",
     )
 
 
@@ -136,10 +152,14 @@ def test_task5_service_masked(host):
         fr="labdanger.service doit être MASQUÉ. Un simple disable le laisserait "
         "démarrable à la main ou par dépendance ; le masquage le lie à "
         f"/dev/null. Vu : {etat!r}.",
+        ko="labdanger.service는 마스킹(masked)되어 있어야 합니다. 단순 disable만으로는 "
+        "수동이나 종속성으로 다시 시작될 수 있으며, 마스킹하면 /dev/null에 연결됩니다. "
+        f"확인된 상태: {etat!r}.",
     )
     # Preuve : même un démarrage explicite doit échouer.
     res = host.run("systemctl start labdanger.service")
     assert res.rc != 0, message(
         en="labdanger.service started although it was supposed to be masked.",
         fr="labdanger.service a démarré alors qu'il devait être masqué.",
+        ko="마스킹되어 있어야 할 labdanger.service가 시작되었습니다.",
     )

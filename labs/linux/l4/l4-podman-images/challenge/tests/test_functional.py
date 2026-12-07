@@ -29,6 +29,8 @@ def test_image_pulled_and_tagged(host):
         "podman tag … localhost/rapport:v1",
         fr="localhost/rapport:v1 doit exister : podman pull ubi-micro puis "
         "podman tag ... localhost/rapport:v1",
+        ko="localhost/rapport:v1 이미지가 존재해야 합니다: podman pull ubi-micro 후 "
+        "podman tag … localhost/rapport:v1 명령을 실행하세요.",
     )
 
 
@@ -40,10 +42,13 @@ def test_image_saved(host):
         "podman save -o /root/rapport.tar localhost/rapport:v1",
         fr="/root/rapport.tar doit exister : "
         "podman save -o /root/rapport.tar localhost/rapport:v1",
+        ko="/root/rapport.tar 파일이 존재해야 합니다: "
+        "podman save -o /root/rapport.tar localhost/rapport:v1",
     )
     assert archive.size > 0, message(
         en="/root/rapport.tar must not be empty.",
         fr="/root/rapport.tar ne doit pas être vide.",
+        ko="/root/rapport.tar 파일이 비어 있으면 안 됩니다.",
     )
 
 
@@ -55,4 +60,6 @@ def test_archive_is_valid_image(host):
         "(a valid image archive produced by podman save).",
         fr="skopeo inspect docker-archive:/root/rapport.tar doit réussir "
         "(archive d'image valide produite par podman save).",
+        ko="skopeo inspect docker-archive:/root/rapport.tar 명령이 성공해야 합니다 "
+        "(podman save로 생성된 유효한 이미지 아카이브여야 합니다).",
     )

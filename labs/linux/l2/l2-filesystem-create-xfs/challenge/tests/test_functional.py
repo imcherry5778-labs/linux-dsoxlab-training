@@ -33,6 +33,7 @@ def part(host) -> str:
     pytest.fail(message(
         en="/root/xfs-disk.env has no PART= (setup not played?)",
         fr="/root/xfs-disk.env sans PART= (setup non joué ?)",
+        ko="/root/xfs-disk.env 파일에 PART= 항목이 없습니다 (초기 설정이 실행되었는지 확인하세요).",
     ))
 
 
@@ -44,6 +45,8 @@ def test_filesystem_is_xfs(host, part):
         f"Use: mkfs.xfs -L {LABEL} {part}",
         fr=f"{part} doit être formaté en XFS (vu : {fstype!r}). "
         f"Utilise : mkfs.xfs -L {LABEL} {part}",
+        ko=f"{part} 파티션은 XFS로 포맷되어 있어야 합니다 (확인된 값: {fstype!r}). "
+        f"사용 명령어: mkfs.xfs -L {LABEL} {part}",
     )
 
 
@@ -55,6 +58,8 @@ def test_filesystem_label(host, part):
         f"mkfs.xfs -L {LABEL} … or xfs_admin -L {LABEL} {part}",
         fr=f"Le filesystem doit avoir le label {LABEL!r} (vu : {label!r}). "
         f"mkfs.xfs -L {LABEL} ... ou xfs_admin -L {LABEL} {part}",
+        ko=f"파일 시스템 레이블이 {LABEL!r} 값과 일치해야 합니다 (확인된 값: {label!r}). "
+        f"mkfs.xfs -L {LABEL} … 또는 xfs_admin -L {LABEL} {part}",
     )
 
 
@@ -63,6 +68,7 @@ def test_mounted_at_target(host):
     assert host.mount_point(MOUNT).exists, message(
         en=f"{MOUNT} is not mounted. Create the mount point then: mount … {MOUNT}",
         fr=f"{MOUNT} n'est pas monté. Crée le point de montage puis : mount ... {MOUNT}",
+        ko=f"{MOUNT} 경로가 마운트되어 있지 않습니다. 마운트 지점을 생성한 뒤 다음 명령을 실행하세요: mount … {MOUNT}",
     )
 
 
@@ -72,4 +78,5 @@ def test_mount_type_is_xfs(host):
     assert mp.exists and mp.filesystem == "xfs", message(
         en=f"{MOUNT} must be an XFS mount (seen: {mp.filesystem if mp.exists else 'not mounted'}).",
         fr=f"{MOUNT} doit être un montage XFS (vu : {mp.filesystem if mp.exists else 'non monté'}).",
+        ko=f"{MOUNT} 경로는 XFS로 마운트되어 있어야 합니다 (확인된 값: {mp.filesystem if mp.exists else 'not mounted'}).",
     )

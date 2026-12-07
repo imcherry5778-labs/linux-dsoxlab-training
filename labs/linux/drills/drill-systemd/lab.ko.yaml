@@ -1,0 +1,4 @@
+id: drill-systemd
+title: "드릴 — systemd·타이머·스케줄링 실전 (시험 조건)"
+description: "5개 과제, 100점, 25분, 힌트 없음: 재시작 정책을 갖춘 서비스 유닛 작성, 주간 타이머 설정, cron 작업 등록, 기본 부팅 타깃 변경, 서비스 완전 마스킹을 수행합니다. RHEL과 Debian 어디서나 동일한 systemd로 실습할 수 있습니다."
+doc_url: "https://www.stephane-robert.info/en/docs/linux/operate/systemd/"

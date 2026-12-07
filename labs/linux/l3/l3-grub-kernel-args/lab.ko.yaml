@@ -1,0 +1,4 @@
+id: l3-grub-kernel-args
+title: "영구적인 부팅 커널 매개변수 추가"
+description: "재부팅과 커널 업데이트 이후에도 유지되도록 grubby로 현재 커널에 커널 매개변수를 추가하고, 향후 설치될 커널을 위해 /etc/default/grub에도 반영합니다."
+doc_url: "https://www.stephane-robert.info/en/docs/linux/secure/grub/"

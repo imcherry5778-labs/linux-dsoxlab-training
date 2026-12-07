@@ -1,0 +1,4 @@
+id: lfcs-apparmor
+title: "AppArmor 프로필 관리: complain 모드 전환"
+description: "로드된 AppArmor 프로필을 aa-complain으로 complain 모드(경고 기록)로 전환하고 aa-status로 확인합니다. SELinux에 대응하는 Debian 계열의 강제 접근 제어(MAC)를 실습합니다."
+doc_url: "https://www.stephane-robert.info/en/docs/linux/secure/apparmor/"

@@ -1,0 +1,4 @@
+id: l1-permissions-ugo
+title: "chmod로 파일 권한 설정(8진수·기호)"
+description: "비밀 파일, 실행 스크립트, 그룹 읽기 전용 메모, 비공개 디렉터리에 소유자·그룹·기타 권한 비트를 알맞게 설정합니다."
+doc_url: "https://www.stephane-robert.info/en/docs/linux/fundamentals/users-permissions-processes/change-permissions/"

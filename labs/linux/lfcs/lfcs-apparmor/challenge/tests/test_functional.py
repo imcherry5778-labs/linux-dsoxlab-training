@@ -34,6 +34,7 @@ def test_apparmor_active(host):
     assert profiles, message(
         en="AppArmor must be active with profiles loaded (aa-status).",
         fr="AppArmor doit être actif avec des profils chargés (aa-status).",
+        ko="AppArmor가 활성화되어 있고 프로필이 로드되어 있어야 합니다(aa-status).",
     )
 
 
@@ -45,5 +46,7 @@ def test_ping_profile_complain(host):
         en=f"The ping profile must be in complain (seen: {mode!r}). "
         "sudo aa-complain /etc/apparmor.d/bin.ping",
         fr=f"Le profil ping doit être en complain (vu : {mode!r}). "
+        "sudo aa-complain /etc/apparmor.d/bin.ping",
+        ko=f"ping 프로필은 complain 모드여야 합니다(현재 상태: {mode!r}). "
         "sudo aa-complain /etc/apparmor.d/bin.ping",
     )

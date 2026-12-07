@@ -1,0 +1,4 @@
+id: l2-sudo-delegation
+title: "sudoers 드롭인으로 제한된 sudo 권한 위임"
+description: "검증된 /etc/sudoers.d 드롭인(drop-in) 파일을 통해 operators 그룹에 systemctl 전용 비밀번호 없는 sudo 권한을 최소 권한 원칙으로 부여합니다."
+doc_url: "https://www.stephane-robert.info/en/docs/linux/secure/sudo/"

@@ -1,0 +1,4 @@
+id: l4-selinux-context-fix
+title: "파일 SELinux 컨텍스트 영구 수정"
+description: "사용자 정의 웹 디렉터리에 semanage fcontext와 restorecon으로 httpd_sys_content_t 타입을 지정해 재레이블링과 재부팅 후에도 유지되도록 설정합니다. ls -Z와 fcontext 규칙으로 검증합니다."
+doc_url: "https://www.stephane-robert.info/en/docs/linux/secure/selinux/"

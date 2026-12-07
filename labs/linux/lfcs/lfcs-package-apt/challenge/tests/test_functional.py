@@ -26,6 +26,7 @@ def test_tree_installed(host):
     assert host.package("tree").is_installed, message(
         en="tree must be installed: sudo apt-get install -y tree",
         fr="tree doit être installé : sudo apt-get install -y tree",
+        ko="tree 패키지가 설치되어 있어야 합니다: sudo apt-get install -y tree",
     )
 
 
@@ -35,6 +36,7 @@ def test_tree_on_hold(host):
     assert "tree" in holds, message(
         en="tree must be held: sudo apt-mark hold tree (check with apt-mark showhold)",
         fr="tree doit être figé : sudo apt-mark hold tree (vérifie apt-mark showhold)",
+        ko="tree 패키지가 보류(hold) 상태여야 합니다: sudo apt-mark hold tree (apt-mark showhold로 확인)",
     )
 
 
@@ -44,4 +46,5 @@ def test_dpkg_owns_file(host):
     assert "tree" in out, message(
         en="dpkg -S /usr/bin/tree must return the tree package.",
         fr="dpkg -S /usr/bin/tree doit renvoyer le paquet tree.",
+        ko="dpkg -S /usr/bin/tree 실행 결과로 tree 패키지가 반환되어야 합니다.",
     )

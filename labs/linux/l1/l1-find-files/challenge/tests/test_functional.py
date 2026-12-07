@@ -35,6 +35,7 @@ def _read_set(name: str) -> set[str]:
     assert f.exists(), message(
         en=f"{name} is missing. Produce it with find (see the mission).",
         fr=f"{name} manquant — produis-le avec find (voir la mission).",
+        ko=f"필수 파일이 없습니다: {name}. find 명령으로 생성하세요(미션 내용 참고).",
     )
     return {_norm(ln) for ln in f.read_text(encoding="utf-8").splitlines() if ln.strip()}
 
@@ -45,6 +46,8 @@ def test_archive_extracted() -> None:
         en="Extract the archive first, preserving the modes: "
         "tar xpzf projet.tar.gz",
         fr="Extrais d'abord l'archive en préservant les modes : "
+        "tar xpzf projet.tar.gz",
+        ko="먼저 권한을 유지한 채 아카이브를 압축 해제하세요: "
         "tar xpzf projet.tar.gz",
     )
 
@@ -60,6 +63,9 @@ def test_logs() -> None:
         fr=f"logs.txt doit lister les *.log de projet/.\n"
         f"Attendu : {sorted(expected)}\nObtenu : {sorted(got)}\n"
         "Indice : find projet -name '*.log'",
+        ko="logs.txt에는 projet/ 아래의 *.log 파일 목록이 들어 있어야 합니다.\n"
+        f"기대값: {sorted(expected)}\n실제값: {sorted(got)}\n"
+        "힌트: find projet -name '*.log'",
     )
 
 
@@ -76,6 +82,9 @@ def test_gros() -> None:
         fr=f"gros.txt doit lister les fichiers > 1000 octets.\n"
         f"Attendu : {sorted(expected)}\nObtenu : {sorted(got)}\n"
         "Indice : find projet -type f -size +1000c",
+        ko="gros.txt에는 1000바이트보다 큰 파일 목록이 들어 있어야 합니다.\n"
+        f"기대값: {sorted(expected)}\n실제값: {sorted(got)}\n"
+        "힌트: find projet -type f -size +1000c",
     )
 
 
@@ -93,4 +102,7 @@ def test_prives() -> None:
         fr=f"prives.txt doit lister les fichiers en mode 600.\n"
         f"Attendu : {sorted(expected)}\nObtenu : {sorted(got)}\n"
         "Indice : find projet -type f -perm 600 (et tar xpzf pour garder les modes)",
+        ko="prives.txt에는 권한이 600인 파일 목록이 들어 있어야 합니다.\n"
+        f"기대값: {sorted(expected)}\n실제값: {sorted(got)}\n"
+        "힌트: find projet -type f -perm 600 (권한 유지를 위해 tar xpzf 사용)",
     )

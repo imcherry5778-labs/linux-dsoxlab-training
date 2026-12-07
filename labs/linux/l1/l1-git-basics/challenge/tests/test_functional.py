@@ -34,6 +34,8 @@ def test_repo_initialized() -> None:
         "cd monprojet && git init",
         fr="Le dépôt monprojet/ n'existe pas. Crée-le : mkdir monprojet && "
         "cd monprojet && git init",
+        ko="monprojet/ 저장소가 존재하지 않습니다. 다음 명령으로 생성하세요: mkdir monprojet && "
+        "cd monprojet && git init",
     )
 
 
@@ -42,11 +44,13 @@ def test_at_least_two_commits() -> None:
     assert res.returncode == 0, message(
         en="git log fails: the repository has no commit. Make at least two commits.",
         fr="git log échoue : le dépôt n'a aucun commit. Fais au moins deux commits.",
+        ko="git log 실행에 실패했습니다. 저장소에 커밋이 없습니다. 최소 두 개의 커밋을 만드세요.",
     )
     commits = [ln for ln in res.stdout.splitlines() if ln.strip()]
     assert len(commits) >= 2, message(
         en=f"The repository must have at least 2 commits, found {len(commits)}.",
         fr=f"Le dépôt doit avoir au moins 2 commits, trouvé {len(commits)}.",
+        ko=f"저장소에 최소 2개의 커밋이 있어야 합니다(현재 커밋 수: {len(commits)}).",
     )
 
 
@@ -58,6 +62,8 @@ def test_files_are_tracked() -> None:
             f"Tracked files: {sorted(tracked)}",
             fr=f"{expected} doit être suivi par Git (git add + git commit). "
             f"Fichiers suivis : {sorted(tracked)}",
+            ko=f"Git이 추적해야 하는 파일이 누락되었습니다: {expected} (git add + git commit 필요). "
+            f"현재 추적 중인 파일: {sorted(tracked)}",
         )
 
 
@@ -68,6 +74,8 @@ def test_feature_branch_exists() -> None:
         f"git switch -c feature). Branches: {branches}",
         fr=f"La branche 'feature' doit exister (git branch feature ou "
         f"git switch -c feature). Branches : {branches}",
+        ko="feature 브랜치가 존재해야 합니다(git branch feature 또는 "
+        f"git switch -c feature). 현재 브랜치 목록: {branches}",
     )
 
 
@@ -79,6 +87,7 @@ def test_working_tree_clean() -> None:
     assert statut.returncode == 0, message(
         en="monprojet is not a Git repository: git init first.",
         fr="monprojet n'est pas un dépôt Git : git init d'abord.",
+        ko="monprojet이 Git 저장소가 아닙니다. 먼저 git init을 실행하세요.",
     )
     porcelain = statut.stdout.strip()
     assert porcelain == "", message(
@@ -86,4 +95,6 @@ def test_working_tree_clean() -> None:
         f"Pending:\n{porcelain}",
         fr="L'arbre de travail doit être propre (tout commité). "
         f"En attente :\n{porcelain}",
+        ko="작업 트리가 깨끗해야 합니다(모든 변경 사항이 커밋되어야 함). "
+        f"커밋 대기 중:\n{porcelain}",
     )

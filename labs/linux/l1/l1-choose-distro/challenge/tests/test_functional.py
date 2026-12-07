@@ -33,6 +33,7 @@ def _read() -> str:
     assert ANSWER_FILE.exists(), message(
         en="choix-distro.txt cannot be found. Run: dsoxlab run l1-choose-distro",
         fr="choix-distro.txt introuvable — lance : dsoxlab run l1-choose-distro",
+        ko="choix-distro.txt 파일을 찾을 수 없습니다. 먼저 다음 명령을 실행하세요: dsoxlab run l1-choose-distro",
     )
     return ANSWER_FILE.read_text(encoding="utf-8")
 
@@ -84,6 +85,8 @@ def test_no_placeholder() -> None:
         "with what your machine actually exposes.",
         fr=f"Le fichier contient encore '{PLACEHOLDER}'. Renseigne les 3 champs "
         "avec ce que ta machine expose réellement.",
+        ko=f"파일에 '{PLACEHOLDER}' 플레이스홀더가 남아 있습니다. "
+        "3개 필드를 머신에서 실제로 확인한 값으로 채워 주세요.",
     )
 
 
@@ -96,16 +99,20 @@ def test_family_matches_real() -> None:
     assert value, message(
         en="FAMILY field empty. Run: grep -E '^ID=|^ID_LIKE=' /etc/os-release",
         fr="Champ FAMILY vide. Lance : grep -E '^ID=|^ID_LIKE=' /etc/os-release",
+        ko="FAMILY 필드가 비어 있습니다. 다음 명령을 실행해 확인하세요: grep -E '^ID=|^ID_LIKE=' /etc/os-release",
     )
     assert real, message(
         en="/etc/os-release cannot be read (a rare case).",
         fr="/etc/os-release illisible (cas rare).",
+        ko="/etc/os-release 파일을 읽을 수 없습니다(드문 경우입니다).",
     )
     assert value == real, message(
         en=f"FAMILY is '{value}' but your machine belongs to the '{real}' family. "
         "Derive it from ID / ID_LIKE in /etc/os-release.",
         fr=f"FAMILY vaut '{value}' mais ta machine est de la famille '{real}'. "
         "Déduis-la de ID / ID_LIKE dans /etc/os-release.",
+        ko=f"입력된 FAMILY 값('{value}')과 달리 이 머신은 '{real}' 계열입니다. "
+        "/etc/os-release의 ID 및 ID_LIKE 값에서 계열을 확인하세요.",
     )
 
 
@@ -115,18 +122,23 @@ def test_package_manager_is_real() -> None:
     assert value, message(
         en="PACKAGE_MANAGER field empty. Look for apt, dnf, zypper, pacman, apk…",
         fr="Champ PACKAGE_MANAGER vide. Cherche apt, dnf, zypper, pacman, apk…",
+        ko="PACKAGE_MANAGER 필드가 비어 있습니다. apt, dnf, zypper, pacman, apk 등을 확인하세요.",
     )
     assert value in KNOWN_MANAGERS, message(
         en=f"'{value}' is not a known package manager. "
         f"Expected: {', '.join(sorted(KNOWN_MANAGERS))}.",
         fr=f"'{value}' n'est pas un gestionnaire de paquets connu. "
         f"Attendus : {', '.join(sorted(KNOWN_MANAGERS))}.",
+        ko=f"알려진 패키지 관리자가 아닙니다: '{value}'. "
+        f"허용되는 값: {', '.join(sorted(KNOWN_MANAGERS))}.",
     )
     assert shutil.which(value), message(
         en=f"'{value}' is not installed on this machine. Name the one that actually "
         "exists here (test with `which apt`, `which dnf`…).",
         fr=f"'{value}' n'est pas installé sur cette machine. Cite celui qui existe "
         "réellement ici (teste avec `which apt`, `which dnf`…).",
+        ko=f"이 머신에 설치되지 않은 패키지 관리자입니다: '{value}'. "
+        "실제로 존재하는 관리자를 입력하세요(`which apt`, `which dnf` 등으로 확인).",
     )
 
 
@@ -139,14 +151,19 @@ def test_install_cmd_uses_real_manager() -> None:
         "with your machine's manager.",
         fr="Champ INSTALL_CMD vide. Écris la commande d'installation d'un paquet "
         "avec le gestionnaire de ta machine.",
+        ko="INSTALL_CMD 필드가 비어 있습니다. "
+        "이 머신의 패키지 관리자로 패키지를 설치하는 명령을 입력하세요.",
     )
     assert real_mgr and real_mgr in value, message(
         en=f"INSTALL_CMD ('{value}') must use this machine's real manager: "
         f"'{real_mgr}'. For example: {real_mgr} install <package>.",
         fr=f"INSTALL_CMD ('{value}') doit utiliser le gestionnaire réel de cette "
         f"machine : '{real_mgr}'. Ex. : {real_mgr} install <paquet>.",
+        ko=f"INSTALL_CMD 값('{value}')에 이 머신의 실제 패키지 관리자('{real_mgr}')가 "
+        f"포함되어야 합니다. 예: {real_mgr} install <package>.",
     )
     assert re.search(r"install|add|-s\b", value), message(
         en="INSTALL_CMD must be an INSTALL command (install / add / -S).",
         fr="INSTALL_CMD doit être une commande d'INSTALLATION (install / add / -S).",
+        ko="INSTALL_CMD는 패키지 설치 명령(install / add / -S)이어야 합니다.",
     )

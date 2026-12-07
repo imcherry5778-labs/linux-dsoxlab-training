@@ -1,0 +1,4 @@
+id: drill-network
+title: "드릴 — 정적 네트워크 실전 (시험 조건)"
+description: "4개 과제, 100점, 20분, 힌트 없음: 전용 인터페이스에 정적 IP 주소, 정적 라우트, MTU를 설정하고 로컬 이름 해석을 구성합니다. 목표는 RHCSA와 LFCS가 같으며 도구만 다릅니다(nmcli 또는 netplan)."
+doc_url: "https://www.stephane-robert.info/en/docs/linux/networking/netplan/"

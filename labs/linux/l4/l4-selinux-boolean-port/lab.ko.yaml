@@ -1,0 +1,4 @@
+id: l4-selinux-boolean-port
+title: "SELinux 서비스 허용: 영구 불리언과 포트 레이블 지정"
+description: "강제(enforcing) 모드의 SELinux 환경에서 서비스가 허용되도록 SELinux 불리언을 영구적으로 활성화하고 비표준 포트에 레이블을 지정합니다. getsebool과 semanage port로 설정 상태를 검증합니다."
+doc_url: "https://www.stephane-robert.info/en/docs/linux/secure/selinux/"

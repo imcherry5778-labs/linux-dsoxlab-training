@@ -71,10 +71,13 @@ def test_le_contenu_vit_sur_un_volume_dedie(serveur):
         "root filesystem, which the operating instruction forbids.",
         fr=f"{DOCROOT} n'est pas un point de montage : le contenu est posé sur la "
         "racine, ce que la consigne d'exploitation interdit.",
+        ko=f"마운트 지점이 아닙니다({DOCROOT}): 콘텐츠가 루트 파일 시스템에 놓여 있으며, "
+        "이는 운영 지침에서 금지하고 있습니다.",
     )
     assert "vg_app" in monte.stdout or "/dev/mapper/" in monte.stdout, message(
         en=f"{DOCROOT} is mounted, but not from a logical volume: {monte.stdout.strip()}",
         fr=f"{DOCROOT} est monté, mais pas depuis un volume logique : {monte.stdout.strip()}",
+        ko=f"마운트는 되어 있으나 논리 볼륨(LV)이 아닙니다({DOCROOT}): {monte.stdout.strip()}",
     )
 
     fstab = serveur.file("/etc/fstab").content_string
@@ -87,6 +90,8 @@ def test_le_contenu_vit_sur_un_volume_dedie(serveur):
         "at boot.",
         fr=f"Aucune entrée fstab pour {DOCROOT} : le volume ne serait pas remonté "
         "au redémarrage.",
+        ko=f"{DOCROOT}에 대한 fstab 항목이 없습니다. 재부팅 시 볼륨이 다시 "
+        "마운트되지 않습니다.",
     )
 
 
@@ -97,6 +102,7 @@ def test_le_service_tourne_sous_un_compte_dedie(serveur):
     assert compte.rc == 0, message(
         en="The `cotisation` service account does not exist.",
         fr="Le compte de service `cotisation` n'existe pas.",
+        ko="`cotisation` 서비스 계정이 존재하지 않습니다.",
     )
 
     shell = serveur.check_output("getent passwd cotisation").split(":")[-1].strip()
@@ -105,12 +111,15 @@ def test_le_service_tourne_sous_un_compte_dedie(serveur):
         "session, which has no place for an application account.",
         fr=f"Le compte de service a `{shell}` comme shell : il peut ouvrir une "
         "session, ce qui n'a pas lieu d'être pour un compte applicatif.",
+        ko=f"서비스 계정에 셸(`{shell}`)이 설정되어 있어 로그인 세션을 열 수 있습니다. "
+        "애플리케이션 계정에는 로그인 셸이 없어야 합니다.",
     )
 
     proprio = serveur.check_output(f"stat -c %U {DOCROOT}").strip()
     assert proprio == "cotisation", message(
         en=f"{DOCROOT} belongs to `{proprio}` and not to the service account.",
         fr=f"{DOCROOT} appartient à `{proprio}` et non au compte de service.",
+        ko=f"{DOCROOT} 소유자가 서비스 계정이 아닙니다(현재 소유자: `{proprio}`).",
     )
 
     # Le titre de ce test promet que le SERVICE tourne sous un compte dédié.
@@ -131,6 +140,9 @@ def test_le_service_tourne_sous_un_compte_dedie(serveur):
         fr="Tous les processus du service web tournent sous root. La consigne "
         "d'exploitation demande un compte de service : un serveur web qui "
         "sert des fichiers n'a aucun besoin des privilèges de root.",
+        ko="웹 서비스의 모든 프로세스가 root로 실행되고 있습니다. 운영 지침은 "
+        "서비스 계정 사용을 요구하며, 파일을 제공하는 웹 서버에는 root 권한이 "
+        "전혀 필요하지 않습니다.",
     )
     for nom in sorted(travailleurs):
         ligne = serveur.run(f"getent passwd {nom}").stdout
@@ -142,6 +154,8 @@ def test_le_service_tourne_sous_un_compte_dedie(serveur):
             fr=f"Le service tourne sous `{nom}`, dont le shell est "
             f"`{shell_worker or 'inconnu'}` : ce n'est pas un compte de "
             "service, c'est un compte de connexion.",
+            ko=f"서비스가 `{nom}` 계정(셸: `{shell_worker or 'unknown'}`)으로 "
+            "실행되고 있습니다. 이는 서비스 계정이 아니라 로그인 계정입니다.",
         )
 
 
@@ -152,12 +166,14 @@ def test_service_actif_persistant_et_a_l_ecoute(serveur):
     assert actif == "active", message(
         en=f"The web service is not active (state: {actif}).",
         fr=f"Le service web n'est pas actif (état : {actif}).",
+        ko=f"웹 서비스가 활성 상태가 아닙니다(현재 상태: {actif}).",
     )
 
     au_boot = serveur.run("systemctl is-enabled nginx").stdout.strip()
     assert au_boot == "enabled", message(
         en=f"The web service is `{au_boot}`: it would not restart at boot.",
         fr=f"Le service web est `{au_boot}` : il ne redémarrerait pas au boot.",
+        ko=f"웹 서비스가 부팅 시 자동 시작되도록 설정되어 있지 않습니다(상태: `{au_boot}`).",
     )
 
     # On lit la COLONNE « Local Address:Port », pas la ligne entière. Chercher
@@ -188,6 +204,11 @@ def test_service_actif_persistant_et_a_l_ecoute(serveur):
         if boucle else
         f"Rien n'écoute sur le port {PORT} côté réseau. Sortie de `ss -lnt` :\n"
         f"{ecoutes}",
+        ko=f"포트 {PORT}에서 {boucle} 주소로만 수신 대기 중이므로 네트워크에서 "
+        f"접속할 수 없습니다. `ss -lnt` 출력:\n{ecoutes}"
+        if boucle else
+        f"네트워크 측에서 포트 {PORT}에 수신 대기 중인 프로세스가 없습니다. `ss -lnt` 출력:\n"
+        f"{ecoutes}",
     )
 
 
@@ -206,6 +227,8 @@ def test_selinux_enforcing_port_etiquete_et_contexte_durable(serveur):
         "is not shipping to production.",
         fr=f"SELinux est en `{mode}`. Livrer en production avec SELinux désarmé "
         "n'est pas une mise en production.",
+        ko=f"SELinux가 현재 `{mode}` 상태입니다. SELinux를 해제한 채 배포하는 것은 "
+        "올바른 프로덕션 배포가 아닙니다.",
     )
 
     ports = serveur.check_output("semanage port -l | grep '^http_port_t'")
@@ -216,6 +239,7 @@ def test_selinux_enforcing_port_etiquete_et_contexte_durable(serveur):
     assert str(PORT) in declares, message(
         en=f"Port {PORT} is not labelled `http_port_t`: {ports.strip()}",
         fr=f"Le port {PORT} n'est pas étiqueté `http_port_t` : {ports.strip()}",
+        ko=f"포트 {PORT}에 `http_port_t` 레이블이 지정되어 있지 않습니다: {ports.strip()}",
     )
 
     regles = serveur.run(f"semanage fcontext -l | grep -F '{DOCROOT}'").stdout
@@ -224,6 +248,8 @@ def test_selinux_enforcing_port_etiquete_et_contexte_durable(serveur):
         "alone would be erased at the first relabelling.",
         fr=f"Aucune règle `semanage fcontext` ne couvre {DOCROOT} : un `chcon` "
         "seul serait effacé au premier réétiquetage.",
+        ko=f"{DOCROOT} 경로를 포함하는 `semanage fcontext` 규칙이 없습니다. "
+        "`chcon`만으로는 첫 번째 재레이블링(relabel) 시 설정이 초기화됩니다.",
     )
 
     serveur.run(f"restorecon -R {DOCROOT}")
@@ -233,6 +259,8 @@ def test_selinux_enforcing_port_etiquete_et_contexte_durable(serveur):
         "durable.",
         fr="Après `restorecon`, le contexte est retombé : la correction n'était "
         "pas durable.",
+        ko="`restorecon` 실행 후 컨텍스트가 원래대로 되돌아갔습니다. "
+        "설정이 영구적으로 반영되지 않았습니다.",
     )
 
 
@@ -245,6 +273,8 @@ def test_le_pare_feu_ouvre_le_port_de_facon_permanente(serveur):
         "firewall is not a delivery, it is a regression.",
         fr=f"firewalld est `{actif}`. Rendre le service joignable en arrêtant le "
         "pare-feu n'est pas une livraison, c'est une régression.",
+        ko=f"firewalld가 실행 중이 아닙니다(상태: `{actif}`). 방화벽을 중지해 "
+        "접속되게 만드는 것은 배포가 아니라 보안 퇴행입니다.",
     )
 
     permanent = serveur.check_output("firewall-cmd --permanent --list-all")
@@ -263,6 +293,9 @@ def test_le_pare_feu_ouvre_le_port_de_facon_permanente(serveur):
         fr=f"Le port {PORT}/tcp n'est pas ouvert de façon permanente. Une règle "
         "posée sans `--permanent` disparaît au prochain rechargement.\n"
         f"Configuration permanente lue :\n{permanent}",
+        ko=f"포트 {PORT}/tcp가 영구적으로 열려 있지 않습니다. `--permanent` 없이 "
+        "추가한 규칙은 다음 리로드 시 사라집니다.\n"
+        f"확인된 영구 설정:\n{permanent}",
     )
 
 
@@ -275,12 +308,16 @@ def test_le_client_obtient_la_page(client, ip_serveur):
         f"http://{ip_serveur}:{PORT}/ instead of 200.",
         fr=f"Le client obtient {code or 'aucune réponse'} sur "
         f"http://{ip_serveur}:{PORT}/ au lieu de 200.",
+        ko=f"클라이언트가 http://{ip_serveur}:{PORT}/ 요청에서 200 대신 "
+        f"'{code or 'no answer'}' 응답을 받았습니다.",
     )
     assert MARQUEUR in corps, message(
         en=f"The server answers but does not serve the delivery: marker "
         f"{MARQUEUR} is absent.",
         fr=f"Le serveur répond mais ne sert pas la livraison : le marqueur "
         f"{MARQUEUR} est absent.",
+        ko="서버가 응답하지만 배포된 콘텐츠를 제공하지 않고 있습니다. "
+        f"마커({MARQUEUR})를 찾을 수 없습니다.",
     )
 
 
@@ -292,6 +329,8 @@ def test_le_journal_survit_au_redemarrage(serveur):
         "loses the history at reboot, exactly when it is needed.",
         fr="/var/log/journal n'existe pas : journald garde tout en mémoire et "
         "perd l'historique au redémarrage, exactement quand on en a besoin.",
+        ko="/var/log/journal 디렉터리가 존재하지 않습니다. journald가 모든 로그를 "
+        "메모리에만 보관하므로 정작 로그가 필요한 재부팅 시점에 이력이 사라집니다.",
     )
 
 
@@ -312,10 +351,14 @@ def test_sshd_refuse_le_mot_de_passe_et_le_compte_root(serveur):
         fr="sshd accepte encore l'authentification par mot de passe. Vérifiez "
         "avec `sshd -T`, pas avec le fichier que vous venez d'écrire : un "
         "autre drop-in peut gagner.",
+        ko="sshd가 여전히 비밀번호 인증을 허용하고 있습니다. 방금 작성한 파일이 "
+        "아니라 `sshd -T`로 확인하세요. 다른 드롭인(drop-in) 파일이 우선 적용되고 "
+        "있을 수 있습니다.",
     )
     assert "permitrootlogin no" in effectif, message(
         en="sshd still accepts root logging in directly.",
         fr="sshd accepte encore la connexion directe du compte root.",
+        ko="sshd가 여전히 root 계정의 직접 로그인을 허용하고 있습니다.",
     )
 
 
@@ -326,11 +369,13 @@ def test_la_sauvegarde_est_planifiee_et_a_deja_tourne(serveur):
     assert actif == "active", message(
         en=f"The backup timer is `{actif}`.",
         fr=f"La minuterie de sauvegarde est `{actif}`.",
+        ko=f"백업 타이머가 활성 상태가 아닙니다(상태: `{actif}`).",
     )
     au_boot = serveur.run("systemctl is-enabled cotisation-sauvegarde.timer").stdout.strip()
     assert au_boot == "enabled", message(
         en=f"The timer is `{au_boot}`: it would not come back at boot.",
         fr=f"La minuterie est `{au_boot}` : elle ne reviendrait pas au boot.",
+        ko=f"타이머가 부팅 시 자동 시작되도록 설정되어 있지 않습니다(상태: `{au_boot}`).",
     )
 
     archives = serveur.run(
@@ -343,6 +388,8 @@ def test_la_sauvegarde_est_planifiee_et_a_deja_tourne(serveur):
         fr="Aucune archive non vide dans /srv/sauvegardes : la minuterie est en "
         "place mais n'a jamais rien produit. Déclenchez-la une fois pour le "
         "prouver.",
+        ko="/srv/sauvegardes에 비어 있지 않은 아카이브가 없습니다. 타이머가 구성되어 "
+        "있더라도 아직 결과물을 생성하지 못했습니다. 한 번 실행해 정상 동작을 검증하세요.",
     )
 
     # Une archive qui ne contient pas la livraison n'est pas une sauvegarde.
@@ -364,6 +411,9 @@ def test_la_sauvegarde_est_planifiee_et_a_deja_tourne(serveur):
         f"le marqueur {MARQUEUR} est introuvable, aussi bien en clair que dans "
         "une archive tar. Une sauvegarde qui ne sauvegarde pas le contenu "
         "n'en est pas une.",
+        ko="/srv/sauvegardes의 파일에 배포 콘텐츠가 포함되어 있지 않습니다. "
+        f"일반 파일과 tar 아카이브 어디에서도 마커({MARQUEUR})를 찾을 수 없습니다. "
+        "콘텐츠를 담지 않은 백업은 백업이 아닙니다.",
     )
 
 
@@ -394,5 +444,8 @@ def test_tout_revient_apres_un_redemarrage(client, ip_serveur):
         fr=f"Deux minutes après le redémarrage, le client obtient toujours "
         f"{code or 'aucune réponse'}. Quelque chose n'a pas été rendu "
         "persistant : montage, service, pare-feu ou étiquette SELinux.",
+        ko="재부팅 후 2분이 지났지만 클라이언트가 여전히 "
+        f"'{code or 'no answer'}' 응답을 받고 있습니다. 마운트, 서비스, "
+        "방화벽 또는 SELinux 레이블 중 하나가 영구적으로 설정되지 않았습니다.",
     )
     )

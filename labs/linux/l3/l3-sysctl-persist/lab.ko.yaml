@@ -1,0 +1,4 @@
+id: l3-sysctl-persist
+title: "sysctl.d로 커널 매개변수 영구 보안 강화"
+description: "/etc/sysctl.d를 통해 IP 포워딩과 ICMP 리다이렉트를 즉시 비활성화하고 재부팅 후에도 유지되도록 설정합니다. 실제 적용된 sysctl 커널 값과 설정 파일로 영속성을 검증합니다."
+doc_url: "https://www.stephane-robert.info/en/docs/linux/secure/sysctl/"
