@@ -1,0 +1,4 @@
+id: l1-first-terminal
+title: "터미널 첫걸음"
+description: "기본 명령어(whoami, pwd, hostname, date)를 실행하고 그 출력을 파일에 기록합니다."
+doc_url: "https://www.stephane-robert.info/en/docs/linux/fundamentals/discover-linux/terminal-prompt/"

@@ -1,0 +1,56 @@
+# 카탈로그 한국어 오버라이드 (dsoxlab이 `meta.ko.yml`로 동적 로드).
+# `repo.title`, `repo.description` 및 `sections[].{id, title, description}`만
+# 포함하며, 섹션은 위치가 아닌 `id`로 매칭됩니다.
+
+repo:
+  title: "Linux DevSecOps 실습: RHCSA + LFCS 2026"
+  description: >-
+    Stéphane Robert 블로그의 Linux 강좌용 실습 랩 플랫폼입니다.
+    RHCSA EX200v10(RHEL 10) 및 LFCS 2026(멀티 배포판) 자격증 범위를 다룹니다.
+    모든 랩은 입력한 명령어가 아니라 pytest-testinfra로 확인한 실제 시스템 상태로 채점합니다.
+
+sections:
+  - id: l1
+    title: "기초 (l1)"
+    description: >-
+      Linux, 셸, 파일 시스템의 기본을 익힙니다. 런타임: shell.
+
+  - id: l2
+    title: "운영 및 유지보수 (l2)"
+    description: >-
+      스토리지, LVM, 계정·권한, 패키지, 기본 보안을 다룹니다. 런타임: vm.
+
+  - id: l3
+    title: "서비스 및 트러블슈팅 (l3)"
+    description: >-
+      systemd, 작업 스케줄링, 로그, 커널, 장애 복구를 다룹니다. 런타임: vm.
+
+  - id: l4
+    title: "네트워크, 보안 및 컨테이너 (l4)"
+    description: >-
+      chrony, NetworkManager, firewalld, SSH, SELinux, Podman을 다룹니다. 런타임: vm.
+
+  - id: ebpf
+    title: "eBPF: 추적 및 보안 강화 (심화)"
+    description: >-
+      eBPF(BCC, bpftrace)로 커널을 관찰하고 보안 강화에 활용합니다.
+      AlmaLinux 10과 Ubuntu 24.04(BTF 지원 6.x 커널)에서 진행합니다. 런타임: vm.
+
+  - id: lfcs
+    title: "Debian 및 Ubuntu 변형 (lfcs)"
+    description: >-
+      LFCS의 Debian 계열 추가 범위로, l1-l4의 RHEL 커리큘럼에서 다루지 않는
+      주제(apt, ufw, AppArmor, netplan 등)를 실습합니다. 전체 LFCS 보기는
+      `certification_tags`를 통해 확인합니다.
+
+  - id: drills
+    title: "드릴: 실전 시험 조건"
+    description: >-
+      시험 조건으로 진행하는 단기 실전 훈련입니다. 여러 과제를 힌트 없이 제한 시간 내에
+      수행하며, `certification_tags`로 RHCSA·LFCS에 공유되고 원하는 배포판
+      (`dsoxlab check --target`)으로 검증할 수 있습니다.
+
+  - id: capstones
+    title: "캡스톤 (종합 프로젝트)"
+    description: >-
+      여러 영역을 아우르는 종합 실습과 모의시험입니다.

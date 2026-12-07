@@ -30,6 +30,8 @@ def _read() -> str:
         "dsoxlab run l1-first-terminal",
         fr="premiers-pas.txt introuvable. Lance d'abord : "
         "dsoxlab run l1-first-terminal",
+        ko="premiers-pas.txt 파일을 찾을 수 없습니다. 먼저 다음 명령을 실행하세요: "
+        "dsoxlab run l1-first-terminal",
     )
     return ANSWER_FILE.read_text(encoding="utf-8")
 
@@ -49,6 +51,8 @@ def test_no_placeholder() -> None:
         "with the commands' real output.",
         fr=f"Le fichier contient encore '{PLACEHOLDER}'. Renseigne les 4 champs "
         "avec la sortie réelle des commandes.",
+        ko=f"파일에 '{PLACEHOLDER}' 플레이스홀더가 남아 있습니다. "
+        "4개 필드를 명령어의 실제 출력값으로 채워 주세요.",
     )
 
 
@@ -73,6 +77,8 @@ def test_le_fichier_a_ete_edite_et_non_recree() -> None:
         f"'{PLACEHOLDER}'.",
         fr="Le fichier n'a pas encore été édité : les quatre champs portent "
         f"toujours '{PLACEHOLDER}'.",
+        ko="파일이 아직 편집되지 않았습니다. 네 개 필드에 여전히 "
+        f"'{PLACEHOLDER}' 값이 남아 있습니다.",
     )
     assert SENTINELLE_EN_TETE in contenu, message(
         en="The provided header is gone from premiers-pas.txt. It only "
@@ -85,6 +91,11 @@ def test_le_fichier_a_ete_edite_et_non_recree() -> None:
         "qui en efface tout le contenu. Ouvre le fichier dans un éditeur "
         "(nano, vim) et change les quatre valeurs sur place : `dsoxlab reset "
         "l1-first-terminal` te rend le fichier de départ.",
+        ko="premiers-pas.txt에서 기본 제공 헤더가 사라졌습니다. 보통 `>` "
+        "리다이렉션처럼 파일을 새로 덮어써서 생성한 경우 기존 내용이 모두 "
+        "지워지며 이 문제가 발생합니다. 편집기(nano, vim)로 파일을 열어 "
+        "네 가지 값을 직접 수정하세요. `dsoxlab reset l1-first-terminal` "
+        "명령으로 초기 파일을 복구할 수 있습니다.",
     )
 
 
@@ -97,12 +108,15 @@ def test_user_matches_real() -> None:
     assert value, message(
         en="USER field empty. Run: whoami, then report the output.",
         fr="Champ USER vide. Lance `whoami`, puis reporte la sortie.",
+        ko="USER 필드가 비어 있습니다. `whoami` 명령을 실행한 뒤 출력값을 입력하세요.",
     )
     assert value == real, message(
         en=f"USER is '{value}' but your real user is '{real}'. "
         "Do not guess: run `whoami` and paste the real output.",
         fr=f"USER vaut '{value}' mais ton utilisateur réel est '{real}'. "
         "Ne devine pas : lance `whoami` et colle la vraie sortie.",
+        ko=f"입력된 USER 값('{value}')이 실제 사용자('{real}')와 일치하지 "
+        "않습니다. 추측하지 말고 `whoami`를 실행해 나온 실제 출력값을 입력하세요.",
     )
 
 
@@ -114,12 +128,15 @@ def test_machine_matches_real() -> None:
     assert value, message(
         en="MACHINE field empty. Run: hostname, then report the output.",
         fr="Champ MACHINE vide. Lance `hostname`, puis reporte la sortie.",
+        ko="MACHINE 필드가 비어 있습니다. `hostname` 명령을 실행한 뒤 출력값을 입력하세요.",
     )
     assert value in (real, real_short), message(
         en=f"MACHINE is '{value}' but the real name is '{real}'. "
         "Run `hostname` and paste the real output.",
         fr=f"MACHINE vaut '{value}' mais le nom réel est '{real}'. "
         "Lance `hostname` et colle la vraie sortie.",
+        ko=f"입력된 MACHINE 값('{value}')이 실제 머신 이름('{real}')과 "
+        "일치하지 않습니다. `hostname`을 실행해 나온 실제 출력값을 입력하세요.",
     )
 
 
@@ -130,12 +147,15 @@ def test_home_matches_real() -> None:
     assert value, message(
         en="HOME field empty. Run: echo $HOME, then report the output.",
         fr="Champ HOME vide. Lance `echo $HOME`, puis reporte la sortie.",
+        ko="HOME 필드가 비어 있습니다. `echo $HOME` 명령을 실행한 뒤 출력값을 입력하세요.",
     )
     assert value.rstrip("/") == real.rstrip("/"), message(
         en=f"HOME is '{value}' but your real home is '{real}'. "
         "Run `echo $HOME` and paste the real output.",
         fr=f"HOME vaut '{value}' mais ton home réel est '{real}'. "
         "Lance `echo $HOME` et colle la vraie sortie.",
+        ko=f"입력된 HOME 값('{value}')이 실제 홈 디렉터리('{real}')와 "
+        "일치하지 않습니다. `echo $HOME`을 실행해 나온 실제 출력값을 입력하세요.",
     )
 
 
@@ -149,6 +169,7 @@ def test_date_is_real() -> None:
     assert value, message(
         en="DATE field empty. Run: date, then report the output.",
         fr="Champ DATE vide. Lance `date`, puis reporte la sortie.",
+        ko="DATE 필드가 비어 있습니다. `date` 명령을 실행한 뒤 출력값을 입력하세요.",
     )
     assert year in value, message(
         en=f"DATE ('{value}') does not contain the current year ({year}). "
@@ -157,6 +178,9 @@ def test_date_is_real() -> None:
         fr=f"DATE ('{value}') ne contient pas l'année courante ({year}). "
         "Lance `date` maintenant et colle la sortie fraîche, ne recopie pas "
         "une date d'exemple.",
+        ko=f"입력된 DATE 값('{value}')에 현재 연도({year})가 포함되어 있지 "
+        "않습니다. 지금 `date` 명령을 실행해 나온 최신 출력값을 붙여 넣으세요. "
+        "예시 날짜를 그대로 복사하면 안 됩니다.",
     )
 
 

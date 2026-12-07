@@ -65,6 +65,7 @@ def _lire(host, cle: str) -> str:
     assert resultat.rc == 0, message(
         en=f"Cannot read {cle}: {resultat.stderr.strip()}",
         fr=f"Impossible de lire {cle} : {resultat.stderr.strip()}",
+        ko=f"커널 설정을 읽을 수 없습니다({cle}): {resultat.stderr.strip()}",
     )
     return resultat.stdout.strip()
 
@@ -102,6 +103,9 @@ def test_ebpf_non_privilegie_desactive(host):
         "redémarrage, le lab ne pourrait plus le réinitialiser. La valeur "
         "attendue est 2 (même effet pour les appelants, mais réversible). "
         "Redémarre la VM, puis recommence.",
+        ko=f"{UNPRIV} 값이 1입니다. 커널이 다음 재부팅까지 이 값을 잠가 두므로 "
+        "실습 환경을 초기화할 수 없습니다. 기대 값은 2입니다(호출자에 대한 효과는 "
+        "같지만 되돌릴 수 있습니다). VM을 재부팅한 뒤 다시 시작하세요.",
     )
     assert valeur == "2", message(
         en=f"{UNPRIV} is {valeur}: unprivileged users can still call bpf(). "
@@ -109,6 +113,8 @@ def test_ebpf_non_privilegie_desactive(host):
         fr=f"{UNPRIV} vaut {valeur} : un utilisateur sans privilège peut "
         "encore appeler bpf(). La documentation du noyau donne le sens de 0, "
         "1 et 2.",
+        ko=f"{UNPRIV} 값이 {valeur}입니다. 비특권 사용자가 여전히 bpf()를 "
+        "호출할 수 있습니다. 0, 1, 2의 의미는 커널 문서를 참고하세요.",
     )
 
 
@@ -123,6 +129,9 @@ def test_jit_durci_pour_tous(host):
         "s'appliquer à tous les programmes, y compris ceux que charge root : "
         "1 ne couvre que les appelants sans privilège, déjà bloqués. Lis la "
         "valeur en root (sudo).",
+        ko=f"{JIT} 값이 {valeur}입니다. 서버에서는 root가 적재한 프로그램을 포함해 "
+        "모든 프로그램에 보안 강화(하드닝)를 적용해야 합니다. 1은 이미 차단된 "
+        "비특권 호출자만 대상으로 합니다. root 권한(sudo)으로 값을 확인하세요.",
     )
 
 
@@ -134,6 +143,7 @@ def test_bpf_refuse_a_un_utilisateur_sans_privilege(host):
     assert not sortie.startswith("UNSUPPORTED"), message(
         en=f"The probe does not support this architecture: {sortie}",
         fr=f"La sonde ne gère pas cette architecture : {sortie}",
+        ko=f"프로브가 이 아키텍처를 지원하지 않습니다: {sortie}",
     )
     assert sortie.startswith("ERRNO EPERM"), message(
         en="The kernel still lets the unprivileged user 'nobody' create an "
@@ -144,6 +154,10 @@ def test_bpf_refuse_a_un_utilisateur_sans_privilege(host):
         f"créer une table eBPF (la sonde répond : « {sortie or resultat.stderr.strip()} »). "
         "Attendu : l'appel est refusé avec EPERM. Une valeur écrite dans un "
         "fichier ne suffit pas, c'est le noyau en marche qui doit refuser.",
+        ko="커널이 여전히 비특권 사용자 'nobody'의 eBPF 맵 생성을 허용하고 있습니다"
+        f"(프로브 응답: '{sortie or resultat.stderr.strip()}'). "
+        "기대 동작: 호출이 EPERM으로 거부되어야 합니다. 파일에 값을 기록하는 것만으로는 "
+        "충분하지 않으며, 실행 중인 커널이 직접 거부해야 합니다.",
     )
 
 
@@ -154,6 +168,8 @@ def test_jit_durci_persiste(apres_rechargement):
         "invalid, so nothing is guaranteed at boot.",
         fr="`sysctl --system` a échoué : un fichier de configuration est "
         "invalide, rien n'est garanti au démarrage.",
+        ko="`sysctl --system` 실행에 실패했습니다. 설정 파일 중 하나가 유효하지 "
+        "않으므로 부팅 시 적용을 보장할 수 없습니다.",
     )
     valeur = apres_rechargement["apres"][JIT]
     assert valeur == "2", message(
@@ -162,6 +178,8 @@ def test_jit_durci_persiste(apres_rechargement):
         fr=f"Après un rechargement de la configuration sysctl, {JIT} vaut "
         f"{valeur} : le réglage ne vit qu'en mémoire. Il serait perdu au "
         "prochain démarrage.",
+        ko=f"sysctl 설정을 다시 불러온 뒤 {JIT} 값이 {valeur}입니다. "
+        "이 설정은 메모리에만 존재하므로 다음 부팅 시 사라집니다.",
     )
 
 
@@ -174,6 +192,8 @@ def test_ebpf_non_privilegie_persiste_malgre_le_fichier_de_debug(apres_rechargem
                 "cannot be proven. Expected value: 2.",
                 fr=f"{UNPRIV} vaut 1 (verrouillé jusqu'au redémarrage) : la "
                 "persistance ne peut pas être prouvée. Valeur attendue : 2.",
+                ko=f"{UNPRIV} 값이 1(재부팅 전까지 잠금)이므로 영속성을 검증할 수 "
+                "없습니다. 기대 값: 2.",
             )
         )
     valeur = apres_rechargement["apres"][UNPRIV]
@@ -186,4 +206,8 @@ def test_ebpf_non_privilegie_persiste_malgre_le_fichier_de_debug(apres_rechargem
         f"{valeur}. Soit le réglage n'a jamais été écrit dans un fichier, soit "
         "un fichier lu plus tard le remet en place. `sysctl --system` affiche "
         "chaque fichier lu, dans l'ordre : le dernier à fixer une clé l'emporte.",
+        ko=f"sysctl 설정을 다시 불러온 뒤 {UNPRIV} 값이 {valeur}입니다. "
+        "설정이 파일에 기록되지 않았거나, 나중에 읽히는 다른 파일이 값을 되돌리고 "
+        "있습니다. `sysctl --system`은 읽는 모든 파일을 순서대로 출력하며, "
+        "같은 키를 마지막으로 설정하는 파일이 우선합니다.",
     )
