@@ -1,38 +1,31 @@
-# A data mount stuck read-only
+# 읽기 전용으로 고정된 데이터 마운트
 
-## The situation
+## 상황
 
-Applications writing to `/srv/data` are failing: the filesystem is mounted
-**read-only**, and worse, a typo has crept into `/etc/fstab` — on a real reboot
-the box would drop into emergency mode. Diagnose and repair.
+`/srv/data`에 데이터를 기록하는 애플리케이션이 모두 실패하고 있습니다. 해당 파일 시스템이 **읽기 전용**으로 마운트되어 있으며, 설상가상으로 `/etc/fstab`에도 오타가 들어가 있어 실제로 재부팅하면 시스템이 응급 모드(emergency mode)로 빠지게 됩니다. 원인을 진단하고 복구하세요.
 
-The point: an invalid mount option in `/etc/fstab` stays invisible until
-something re-reads the file; at boot, it stops everything. So you need both:
-make `/srv/data` writable again, and make sure the declaration is sound before
-you would ever reboot.
+핵심은 이렇습니다. `/etc/fstab`에 잘못된 마운트 옵션이 있어도 파일을 다시 읽기 전까지는 드러나지 않지만, 부팅 시점에는 전체 부팅을 멈추게 만듭니다. 따라서 두 가지 작업을 모두 처리해야 합니다. `/srv/data`를 다시 쓰기 가능한 상태로 만들고, 재부팅하기 전에 `/etc/fstab` 선언에 문제가 없는지 확인해야 합니다.
 
-Method in the companion guide:
+연계 가이드(영문)에서 자세한 방법을 확인할 수 있습니다:
 https://www.stephane-robert.info/en/docs/linux/troubleshoot/read-only-filesystem/
 
-## What is asked
+## 과제 내용
 
-### Mission
+### 미션
 
-`/srv/data` is read-only and `/etc/fstab` is broken. Fix it.
+`/srv/data`가 읽기 전용 상태이며 `/etc/fstab`에 오류가 있습니다. 이를 복구하세요.
 
-### Goal (expected state)
+### 목표 (기대 상태)
 
-1. `/srv/data` is mounted **read-write** (and writable).
-2. `mount -a` succeeds (returns 0).
-3. The invalid option (`defalts`) is gone from `/etc/fstab`.
+1. `/srv/data`가 **읽기-쓰기** 모드로 마운트되어 있고 실제로 쓰기가 가능합니다.
+2. `mount -a` 명령이 성공합니다(종료 코드 0).
+3. `/etc/fstab`에서 잘못된 옵션(`defalts`)이 제거되어 있습니다.
 
-### Constraints
+### 제약 조건
 
-- Fix the fstab entry, then `mount -o remount,rw /srv/data`. Test with
-  `mount -a`. Validation reads the **actual state** (mount options, writability,
-  mount -a).
+- `/etc/fstab` 항목을 수정한 뒤 `mount -o remount,rw /srv/data` 명령으로 다시 마운트하고 `mount -a`로 점검하세요. 검증은 마운트 옵션, 실제 쓰기 가능 여부, `mount -a` 실행 결과 등 **실제 시스템 상태**를 확인합니다.
 
-### Validation
+### 검증
 
 ```bash
 dsoxlab check l3-fs-readonly-recover

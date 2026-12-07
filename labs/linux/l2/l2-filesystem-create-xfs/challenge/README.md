@@ -1,39 +1,33 @@
-# Put a real filesystem on a partition
+# 파티션에 파일 시스템 구성하기
 
-## The situation
+## 상황
 
-A blank partition is waiting. A partition is just reserved space until it holds a
-**filesystem**. Your job is to format it as **XFS** (the RHEL default, great for
-large files and scaling), give it a **label** so it is easy to identify, and
-mount it.
+비어 있는 파티션 하나가 준비되어 있습니다. 파티션은 **파일 시스템**을 생성하기 전까지는 단순히 예약된 공간일 뿐입니다. 이 파티션을 대용량 파일과 확장에 강점을 가진 RHEL 기본 파일 시스템인 **XFS**로 포맷하고, 쉽게 식별할 수 있도록 **레이블**(label)을 지정한 뒤 마운트해야 합니다.
 
-The point: a label is a tag carried by the filesystem itself. It lets you refer
-to that filesystem by a stable name instead of a fragile device name that can
-change from one boot to the next.
+핵심은 레이블이 파일 시스템 자체에 저장되는 식별 태그라는 점입니다. 레이블을 사용하면 재부팅할 때마다 바뀔 수 있는 불안정한 장치 이름 대신 일관된 이름으로 파일 시스템을 지정할 수 있습니다.
 
-Method in the companion guide:
+연계 가이드(영문)에서 절차를 확인할 수 있습니다:
 https://www.stephane-robert.info/en/docs/linux/storage/xfs/
 
-## What is asked
+## 과제 내용
 
-### Mission
+### 미션
 
-A blank partition is ready on the VM (see `lsblk`). Format it and mount it.
+VM에 빈 파티션이 준비되어 있습니다(`lsblk`로 확인). 해당 파티션을 포맷하고 마운트하세요.
 
-### Goal (expected state)
+### 목표 (기대 상태)
 
-1. The partition carries an **XFS** filesystem.
-2. Its **label** is `DATA`.
-3. It is **mounted** on `/srv/xfs`.
-4. The mount is of type **xfs**.
+1. 파티션에 **XFS** 파일 시스템이 생성되어 있습니다.
+2. 파일 시스템의 **레이블**이 `DATA`입니다.
+3. `/srv/xfs` 경로에 **마운트**되어 있습니다.
+4. 마운트 유형이 **xfs**입니다.
 
-### Constraints
+### 제약 조건
 
-- `mkfs.xfs -L DATA <partition>` for the format + label, `mount` for the mount.
-  Spot the partition with `lsblk` (the one without a filesystem).
-- Validation reads the **real state** (type, label, mount), not the command.
+- 포맷과 레이블 지정에는 `mkfs.xfs -L DATA <partition>`, 마운트에는 `mount`를 사용하세요. `lsblk`로 파일 시스템이 없는 대상 파티션을 먼저 확인하세요.
+- 검증은 입력한 명령어가 아니라 **실제 시스템 상태**(유형, 레이블, 마운트)를 확인합니다.
 
-### Validation
+### 검증
 
 ```bash
 dsoxlab check l2-filesystem-create-xfs

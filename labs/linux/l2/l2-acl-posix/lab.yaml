@@ -1,16 +1,16 @@
 id: l2-acl-posix
-title: "Grant fine-grained access with POSIX ACLs"
-description: "Go beyond ugo: give one user rw on a file and a group rx on a directory, with a default ACL so new files inherit it — using setfacl/getfacl."
+title: "POSIX ACL로 세밀한 접근 권한 부여"
+description: "기본 ugo 권한을 넘어 setfacl/getfacl로 특정 사용자에게 파일의 rw 권한을, 그룹에 디렉터리의 rx 권한을 부여하고, 새 파일에 상속되는 기본 ACL을 설정합니다."
 section: l2
 lab_type: lab
 level: l2
 track:
-  - administration
+- administration
 skills:
-  - setfacl
-  - getfacl
-  - acl
-  - default-acl
+- setfacl
+- getfacl
+- acl
+- default-acl
 difficulty: intermediate
 estimated_time: 25m
 runtime:
@@ -21,19 +21,19 @@ runtime:
   default: rhel
   snapshot_required: false
   targets:
-    - name: rhel
-      host: alma-rhcsa-1.lab
-      label_en: "AlmaLinux 10 (setfacl, getfacl, default ACL)"
-      label_fr: "AlmaLinux 10 (setfacl, getfacl, ACL par défaut)"
+  - name: rhel
+    host: alma-rhcsa-1.lab
+    label_en: "AlmaLinux 10 (setfacl, getfacl, default ACL)"
+    label_fr: "AlmaLinux 10 (setfacl, getfacl, ACL par défaut)"
 distros:
-  - rhel10
-  - almalinux10
-  - ubuntu24.04
+- rhel10
+- almalinux10
+- ubuntu24.04
 doc_url: https://www.stephane-robert.info/docs/admin-serveurs/linux/securiser/acl/
 validation:
   functional: true
   security: true
   persistence_after_reboot: false
 certification_tags:
-  - rhcsa
-  - lfcs
+- rhcsa
+- lfcs

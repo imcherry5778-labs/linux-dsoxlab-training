@@ -1,16 +1,16 @@
 id: l3-service-diagnose
-title: "Diagnose and fix a systemd service stuck in a crash loop"
-description: "A systemd service keeps restarting because of a missing config file. Use systemctl + journalctl to find the root cause and fix it permanently."
+title: "크래시 루프에 빠진 systemd 서비스 진단 및 복구"
+description: "설정 파일 누락으로 반복 재시작되는 systemd 서비스를 다룹니다. systemctl과 journalctl로 근본 원인을 찾아 영구적으로 복구하세요."
 section: l3
 lab_type: lab
 level: l3
 track:
-  - depanner
+- depanner
 skills:
-  - systemd
-  - journalctl
-  - service-management
-  - debug
+- systemd
+- journalctl
+- service-management
+- debug
 difficulty: intermediate
 estimated_time: 30m
 
@@ -25,24 +25,24 @@ runtime:
   default: rhel
   snapshot_required: false
   targets:
-    - name: rhel
-      host: alma-rhcsa-1.lab
-      label_en: "AlmaLinux 10 (systemd + journalctl + SELinux)"
-      label_fr: "AlmaLinux 10 (systemd + journalctl + SELinux)"
-    - name: ubuntu
-      host: ubuntu-lfcs-1.lab
-      label_en: "Ubuntu 24.04 (systemd + journalctl + AppArmor)"
-      label_fr: "Ubuntu 24.04 (systemd + journalctl + AppArmor)"
+  - name: rhel
+    host: alma-rhcsa-1.lab
+    label_en: "AlmaLinux 10 (systemd + journalctl + SELinux)"
+    label_fr: "AlmaLinux 10 (systemd + journalctl + SELinux)"
+  - name: ubuntu
+    host: ubuntu-lfcs-1.lab
+    label_en: "Ubuntu 24.04 (systemd + journalctl + AppArmor)"
+    label_fr: "Ubuntu 24.04 (systemd + journalctl + AppArmor)"
 
 distros:
-  - rhel10
-  - almalinux10
-  - ubuntu24.04
+- rhel10
+- almalinux10
+- ubuntu24.04
 doc_url: https://www.stephane-robert.info/docs/admin-serveurs/linux/depanner/service-ne-demarre-pas/
 validation:
   functional: true
   security: false
   persistence_after_reboot: true
 certification_tags:
-  - rhcsa
-  - lfcs
+- rhcsa
+- lfcs

@@ -24,17 +24,17 @@ def test_swapfile_exists_and_secure(host):
     """Le swap file doit exister et être en 0600 root:root (critère sécurité)."""
     f = host.file(SWAPFILE)
     assert f.exists, message(
-        en=f"{SWAPFILE} must exist: sudo dd if=/dev/zero of={SWAPFILE} bs=1M count=256",
+        en=f"스왑 파일({SWAPFILE})이 존재해야 합니다: sudo dd if=/dev/zero of={SWAPFILE} bs=1M count=256",
         fr=f"{SWAPFILE} doit exister : sudo dd if=/dev/zero of={SWAPFILE} bs=1M count=256",
         ko=f"스왑 파일({SWAPFILE})이 존재해야 합니다: sudo dd if=/dev/zero of={SWAPFILE} bs=1M count=256",
     )
     assert f.user == "root" and f.group == "root", message(
-        en=f"{SWAPFILE} must belong to root:root (seen: {f.user}:{f.group}).",
+        en=f"{SWAPFILE} 파일의 소유권은 root:root여야 합니다 (확인된 값: {f.user}:{f.group}).",
         fr=f"{SWAPFILE} doit appartenir à root:root (vu : {f.user}:{f.group}).",
         ko=f"{SWAPFILE} 파일의 소유권은 root:root여야 합니다 (확인된 값: {f.user}:{f.group}).",
     )
     assert f.mode == 0o600, message(
-        en=f"{SWAPFILE} must be mode 0600 (seen: {oct(f.mode)}). sudo chmod 0600 {SWAPFILE}",
+        en=f"{SWAPFILE} 파일의 권한은 0600이어야 합니다 (확인된 값: {oct(f.mode)}). sudo chmod 0600 {SWAPFILE}",
         fr=f"{SWAPFILE} doit être en 0600 (vu : {oct(f.mode)}). sudo chmod 0600 {SWAPFILE}",
         ko=f"{SWAPFILE} 파일의 권한은 0600이어야 합니다 (확인된 값: {oct(f.mode)}). sudo chmod 0600 {SWAPFILE}",
     )
@@ -49,14 +49,14 @@ def test_swapfile_size(host):
     """
     out = host.run(f"stat -c %s {SWAPFILE}")
     assert out.rc == 0, message(
-        en=f"{SWAPFILE} cannot be found.",
+        en=f"파일을 찾을 수 없습니다: {SWAPFILE}.",
         fr=f"{SWAPFILE} introuvable.",
         ko=f"파일을 찾을 수 없습니다: {SWAPFILE}.",
     )
     taille = int(out.stdout.strip())
     attendu = 256 * 1024 * 1024
     assert abs(taille - attendu) <= 1024 * 1024, message(
-        en=f"{SWAPFILE} must be 256 MiB (seen: {taille // (1024 * 1024)} MiB). "
+        en=f"{SWAPFILE} 파일의 크기는 256 MiB여야 합니다 (확인된 크기: {taille // (1024 * 1024)} MiB). "
         f"sudo dd if=/dev/zero of={SWAPFILE} bs=1M count=256",
         fr=f"{SWAPFILE} doit faire 256 MiB (vu : {taille // (1024 * 1024)} MiB). "
         f"sudo dd if=/dev/zero of={SWAPFILE} bs=1M count=256",
@@ -72,8 +72,8 @@ def test_swap_active(host):
     # trouvé dans un « /swapfile2 » resté d'un autre essai.
     actifs = [x.strip() for x in out.stdout.splitlines() if x.strip()]
     assert SWAPFILE in actifs, message(
-        en=f"{SWAPFILE} must be active. After mkswap: sudo swapon {SWAPFILE}. "
-        f"Active swaps: {actifs or 'none'}.",
+        en=f"{SWAPFILE} 스왑이 활성화되어 있어야 합니다. mkswap 실행 후 다음 명령을 실행하세요: sudo swapon {SWAPFILE}. "
+        f"활성 스왑 목록: {actifs or 'none'}.",
         fr=f"{SWAPFILE} doit être actif. Après mkswap : sudo swapon {SWAPFILE}. "
         f"Swaps actifs : {actifs or 'aucun'}.",
         ko=f"{SWAPFILE} 스왑이 활성화되어 있어야 합니다. mkswap 실행 후 다음 명령을 실행하세요: sudo swapon {SWAPFILE}. "
@@ -89,7 +89,7 @@ def test_swap_persistent_fstab(host):
         for line in fstab.splitlines()
     )
     assert has_line, message(
-        en="Add a swap entry for /swapfile in /etc/fstab: "
+        en="/etc/fstab에 /swapfile 스왑 항목을 추가하세요: "
         "/swapfile none swap sw 0 0",
         fr="Ajoutez une entrée swap pour /swapfile dans /etc/fstab : "
         "/swapfile none swap sw 0 0",
@@ -102,8 +102,8 @@ def test_swappiness_is_ten(host):
     """vm.swappiness doit valoir 10, et le rester après un redémarrage."""
     out = host.run("sysctl -n vm.swappiness")
     assert out.stdout.strip() == "10", message(
-        en=f"vm.swappiness must be 10 (seen: {out.stdout.strip()}). "
-        "Set it in /etc/sysctl.d/99-swappiness.conf then run sysctl -p.",
+        en=f"vm.swappiness 값은 10이어야 합니다 (확인된 값: {out.stdout.strip()}). "
+        "/etc/sysctl.d/99-swappiness.conf에 설정한 뒤 sysctl -p를 실행하세요.",
         fr=f"vm.swappiness doit valoir 10 (vu : {out.stdout.strip()}). "
         "Posez-le dans /etc/sysctl.d/99-swappiness.conf puis sysctl -p.",
         ko=f"vm.swappiness 값은 10이어야 합니다 (확인된 값: {out.stdout.strip()}). "
@@ -118,10 +118,9 @@ def test_swappiness_is_ten(host):
         "/etc/sysctl.conf /etc/sysctl.d/ /usr/lib/sysctl.d/"
     )
     assert declaree.rc == 0, message(
-        en="vm.swappiness is indeed 10, but no file in /etc/sysctl.d/ "
-        "declares it: the value was set by hand and will disappear at the "
-        "first reboot. Write it into "
-        "/etc/sysctl.d/99-swappiness.conf.",
+        en="현재 vm.swappiness 값은 10이지만 /etc/sysctl.d/ 아래 어떤 파일에도 "
+        "선언되어 있지 않습니다. 수동으로만 적용한 값은 첫 재부팅 시 사라지므로 "
+        "/etc/sysctl.d/99-swappiness.conf 파일에 기록하세요.",
         fr="vm.swappiness vaut bien 10, mais aucun fichier de /etc/sysctl.d/ ne "
         "le déclare : la valeur a été posée à la main et disparaîtra au "
         "premier redémarrage. Écrivez-la dans "

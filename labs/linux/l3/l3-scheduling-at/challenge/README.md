@@ -1,36 +1,32 @@
-# Run something once, later
+# 지정한 시각에 한 번만 명령 실행하기
 
-## The situation
+## 상황
 
-Cron repeats a job on a schedule. But sometimes you want a command to run
-**once**, at a specific time, and never again — a maintenance action tonight, a
-reminder in an hour. That's what **`at`** is for.
+cron은 정해진 일정에 따라 작업을 반복 실행합니다. 하지만 오늘 밤의 유지보수 작업이나 한 시간 뒤의 알림처럼, 특정 시각에 **단 한 번만** 실행하고 다시는 반복하지 않아야 할 때도 있습니다. 바로 이때 **`at`** 명령을 사용합니다.
 
-The point: a one-shot job is put in a queue, then handed to a daemon that will
-run it at the stated time and forget it. Unlike cron it does not repeat, and
-nothing runs at all if that daemon is not running.
+핵심은 이렇습니다. 일회성 작업은 대기열에 등록된 뒤 전담 데몬에 넘겨지며, 데몬이 지정된 시각에 명령을 한 번 실행하고 나면 작업은 사라집니다. cron과 달리 반복되지 않으며, 이 데몬이 실행 중이지 않으면 예약된 작업은 전혀 동작하지 않습니다.
 
-Method in the companion guide:
+연계 가이드(영문)에서 자세한 방법을 확인할 수 있습니다:
 https://www.stephane-robert.info/en/docs/linux/operate/scheduling/at/
 
-## What is asked
+## 과제 내용
 
-### Mission
+### 미션
 
-Schedule `touch /run/rapport.done` to run once, later, with `at`.
+`at`을 사용해 `touch /run/rapport.done` 명령이 나중에 한 번 실행되도록 예약하세요.
 
-### Goal (expected state)
+### 목표 (기대 상태)
 
-1. `atd` is running.
-2. A job is queued (`atq` not empty), scheduled in the future.
-3. The queued job runs `touch /run/rapport.done` (`at -c <n>`).
+1. `atd` 데몬이 실행 중입니다.
+2. 미래 시각으로 예약된 작업이 대기열에 등록되어 있습니다(`atq` 출력이 비어 있지 않음).
+3. 대기열에 등록된 작업이 `touch /run/rapport.done`을 실행하도록 설정되어 있습니다(`at -c <n>`).
 
-### Constraints
+### 제약 조건
 
-- Use `at` (not cron): the job must be one-shot.
-- Validation reads `atq` and the job's script, not your history.
+- cron이 아니라 `at`을 사용하세요. 작업은 반드시 일회성이어야 합니다.
+- 검증은 명령어 기록이 아니라 `atq` 출력과 예약된 작업 스크립트를 확인합니다.
 
-### Validation
+### 검증
 
 ```bash
 dsoxlab check l3-scheduling-at

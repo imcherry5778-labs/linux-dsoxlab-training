@@ -1,39 +1,33 @@
-# /data is running out of space
+# /data 공간이 부족합니다
 
-## The situation
+## 상황
 
-On **alma-rhcsa-1.lab**, an application writes to `/data`, a 1 GiB XFS volume
-backed by the logical volume `vgdata/lvdata`. The volume group still has free
-space on its physical volume. You need to give `/data` more room **without
-downtime** and make sure it stays that way after a reboot.
+**alma-rhcsa-1.lab** 서버에서 한 애플리케이션이 `/data` 경로에 데이터를 기록하고 있습니다. `/data`는 논리 볼륨(LV) `vgdata/lvdata` 위에 구성된 1 GiB 크기의 XFS 볼륨이며, 볼륨 그룹(VG)의 물리 볼륨(PV)에는 아직 여유 공간이 남아 있습니다. **서비스 중단 없이** `/data`의 용량을 늘리고, 재부팅 후에도 확장된 상태와 마운트가 그대로 유지되도록 구성해야 합니다.
 
-The trap: the logical volume and the filesystem sitting on it are two distinct
-layers. Growing one is not enough, and until the other follows, the space you
-added stays invisible to the application.
+주의할 함정이 있습니다. 논리 볼륨과 그 위에 올라간 파일 시스템은 서로 다른 두 계층입니다. 한쪽만 확장해서는 충분하지 않으며, 나머지 계층까지 함께 확장하지 않으면 새로 추가한 공간이 애플리케이션에 보이지 않습니다.
 
-Method in the companion guide:
+연계 가이드(영문)에서 절차를 확인할 수 있습니다:
 https://www.stephane-robert.info/en/docs/linux/storage/lvm/
 
-## What is asked
+## 과제 내용
 
-### Mission
+### 미션
 
-`/data` (XFS, 1 GiB, backed by `vgdata/lvdata`) is too small. Grow it, online,
-and keep it persistent.
+`/data`(XFS, 1 GiB, `vgdata/lvdata` 기반)의 용량이 부족합니다. 온라인으로 확장하고 재부팅 후에도 영구적으로 유지되도록 구성하세요.
 
-### Goal (expected state)
+### 목표 (기대 상태)
 
-- `vgdata/lvdata` is **≥ 3 GiB**.
-- The XFS filesystem of `/data` **reflects** the extension (`df` shows ≥ 3 G).
-- `/data` is mounted and declared in `/etc/fstab` **by UUID** (survives reboot).
+- `vgdata/lvdata`가 **≥ 3 GiB** 크기로 확장되어 있습니다.
+- `/data`의 XFS 파일 시스템에 확장이 **반영**되어 있습니다(`df` 출력 기준 ≥ 3 G).
+- `/data`가 마운트되어 있으며, `/etc/fstab`에 **UUID 기준**으로 등록되어 있습니다(재부팅 후에도 유지).
 
-### Constraints
+### 제약 조건
 
-- Without unmounting `/data` (online extension).
-- Validation checks the **system state**, not the commands typed:
-  extending the LV without growing the XFS fails.
+- `/data`를 마운트 해제하지 않고 작업하세요(온라인 확장).
+- 검증은 입력한 명령어가 아니라 **시스템 상태**를 확인합니다.
+  논리 볼륨만 확장하고 XFS 파일 시스템을 늘리지 않으면 실패합니다.
 
-### Validation
+### 검증
 
 ```bash
 dsoxlab check l2-lvm-extend-persist

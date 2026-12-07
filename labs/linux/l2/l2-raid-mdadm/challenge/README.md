@@ -1,43 +1,35 @@
-# Add redundant storage with software RAID
+# 소프트웨어 RAID로 이중화 스토리지 구성하기
 
-## The situation
+## 상황
 
-On **alma-rhcsa-1.lab**, a small service stores data that must survive a single
-disk failure. You don't have a hardware RAID controller, so you'll use **Linux
-software RAID** with `mdadm`.
+**alma-rhcsa-1.lab** 서버에서 한 서비스가 디스크 1개의 장애에도 견딜 수 있어야 하는 데이터를 저장합니다. 하드웨어 RAID 컨트롤러가 없으므로, `mdadm`을 이용한 **Linux 소프트웨어 RAID**를 구성합니다.
 
-Two spare disks are attached to the machine; their device names are recorded in
-`/root/raid-disks.env`, and they are the only ones you may touch. What you need
-out of them is a mirror that holds up, and that is still there after a reboot.
+머신에는 여분의 디스크 2개가 연결되어 있습니다. 두 디스크의 장치 이름은 `/root/raid-disks.env`에 기록되어 있으며, 이 두 디스크만 작업에 사용해야 합니다. 목표는 디스크 장애를 견디고 재부팅 후에도 그대로 유지되는 미러(RAID 1) 구성을 만드는 것입니다.
 
-Method in the companion guide:
+연계 가이드(영문)에서 절차를 확인할 수 있습니다:
 https://www.stephane-robert.info/en/docs/linux/storage/raid-mdadm/
 
-## L2 : Software RAID 1 with mdadm
+## L2 : mdadm으로 소프트웨어 RAID 1 구성
 
-### Mission
+### 미션
 
-Two disks are available on **alma-rhcsa-1.lab** (their device names are in
-`/root/raid-disks.env`). Build a **redundant RAID 1** that survives the loss of
-one disk.
+**alma-rhcsa-1.lab** 서버에 디스크 2개가 준비되어 있습니다(장치 이름은 `/root/raid-disks.env` 참조). 디스크 1개가 손실되어도 데이터가 유지되는 **이중화 RAID 1**을 구성하세요.
 
-1. Create a **RAID 1** array `/dev/md0` from the two disks.
-2. Format it (`mkfs.xfs`) and **mount** it on `/mnt/raid`.
-3. Make it **persistent** by declaring it in `/etc/mdadm.conf`.
+1. 두 디스크로 **RAID 1** 어레이 `/dev/md0`을 생성하세요.
+2. XFS로 포맷(`mkfs.xfs`)한 뒤 `/mnt/raid`에 **마운트**하세요.
+3. `/etc/mdadm.conf`에 어레이를 등록하여 재부팅 후에도 **영구적으로 유지**되도록 설정하세요.
 
-### Constraints
+### 제약 조건
 
-- The array must be level **raid1** with **2 active devices**.
-- It must be mounted on `/mnt/raid`.
-- `/etc/mdadm.conf` must contain its `ARRAY` line.
+- 어레이는 **raid1** 레벨이며 **활성 디스크 2개**로 구성되어야 합니다.
+- `/mnt/raid`에 마운트되어 있어야 합니다.
+- `/etc/mdadm.conf`에 해당 어레이의 `ARRAY` 행이 포함되어 있어야 합니다.
 
-### Useful approach
+### 유용한 접근법
 
-The steps follow from the companion guide linked in the course's
-`## Reminder`. If you get stuck, `dsoxlab hint` spells them out, at the
-stated cost.
+세부 절차는 강의 문서의 `## 핵심 복습`에 연결된 연계 가이드를 참고하면 도출할 수 있습니다. 진행이 막히면 안내된 점수를 사용해 `dsoxlab hint`로 힌트를 확인하세요.
 
-### Validation
+### 검증
 
 ```bash
 dsoxlab check l2-raid-mdadm

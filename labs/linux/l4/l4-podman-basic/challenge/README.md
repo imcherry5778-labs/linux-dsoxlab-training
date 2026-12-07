@@ -1,35 +1,31 @@
-# Get a container running
+# 컨테이너 실행하기
 
-## The situation
+## 상황
 
-Podman is installed and the image is already pulled. Run a container that stays
-up in the background — the everyday Podman move: a named, detached container.
+Podman이 설치되어 있고 이미지도 이미 받아져 있습니다. 백그라운드에서 계속 실행되는 컨테이너를 띄워 보세요. 이름을 지정해 분리(detached) 모드로 실행하는 것은 Podman의 가장 기본적인 일상 작업입니다.
 
-The point: a container runs either in the foreground or detached in the
-background, and that second mode, with an explicit name, is the everyday one. Its
-state is read from Podman, not from your shell history. This is the foundation
-the container-persistence lab builds on.
+핵심 원리는 다음과 같습니다. 컨테이너는 포그라운드에서 실행하거나 백그라운드에 분리해 실행할 수 있으며, 명시적인 이름을 붙여 백그라운드로 실행하는 방식이 실무의 표준입니다. 컨테이너의 상태는 셸 명령 이력이 아니라 Podman에서 직접 조회해 확인합니다. 이 실습은 이후 컨테이너 영속성 실습의 토대가 됩니다.
 
-Method in the companion guide:
-https://www.stephane-robert.info/docs/conteneurs/moteurs-conteneurs/podman/ (in French)
+연계 가이드(프랑스어)에서 자세한 방법을 확인할 수 있습니다:
+https://www.stephane-robert.info/docs/conteneurs/moteurs-conteneurs/podman/
 
-## What is asked
+## 과제 내용
 
-### Mission
+### 미션
 
-Run a detached container named `web` and prove it's up.
+`web`이라는 이름의 컨테이너를 백그라운드(분리 모드)로 실행하고 정상 동작 상태를 확인하세요.
 
-### Goal (expected state)
+### 목표 (기대 상태)
 
-1. A container named `web` exists.
-2. It is running (`podman inspect -f '{{.State.Running}}' web` → `true`).
-3. It runs the `ubi9/ubi-micro` image.
+1. `web`이라는 이름의 컨테이너가 존재합니다.
+2. 실행 중입니다 (`podman inspect -f '{{.State.Running}}' web` → `true`).
+3. `ubi9/ubi-micro` 이미지를 사용합니다.
 
-### Constraints
+### 제약 조건
 
-- Validation reads Podman's container state, not your shell history.
+- 검증 과정에서는 셸 명령 이력이 아니라 Podman의 컨테이너 상태를 직접 확인합니다.
 
-### Validation
+### 검증
 
 ```bash
 dsoxlab check l4-podman-basic

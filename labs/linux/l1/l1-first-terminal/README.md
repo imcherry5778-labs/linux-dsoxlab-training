@@ -1,40 +1,22 @@
-# Lab — first steps in the terminal
+# 실습 — 터미널 첫걸음
 
-## Reminder
+## 핵심 복습
 
-[**Opening a terminal and understanding the prompt**](https://www.stephane-robert.info/en/docs/linux/fundamentals/discover-linux/terminal-prompt/)
+[**터미널 열기와 프롬프트 이해하기**](https://www.stephane-robert.info/en/docs/linux/fundamentals/discover-linux/terminal-prompt/) (영문)
 
-Before you have typed a single letter, the terminal already shows a line: the
-**prompt**. The guide explains how to read it: it says who you are, on which
-machine and in which directory you are, and its last character announces whether
-you are working as an ordinary user (`$`) or as the administrator (`#`). It also
-recalls three words that are readily confused: the **terminal** is the window
-that displays text, the **shell** is the program that interprets what you type,
-the **session** is the active connection, from login to logout. This lab adds
-what reading alone does not tell: where that line comes from (the `PS1`
-variable), how to know which shell is really running, and which typing habits
-save time from the first hour.
+키보드로 글자를 하나도 입력하기 전부터 터미널에는 이미 한 줄이 표시되어 있습니다. 바로 **프롬프트**입니다. 연계 가이드는 이 프롬프트를 읽는 법을 설명합니다. 프롬프트는 현재 접속한 사용자, 작업 중인 머신, 현재 위치하고 있는 디렉터리를 알려 주며, 맨 끝 기호를 통해 일반 사용자(`$`)인지 관리자(`#`)인지 구분해 줍니다. 또한 자주 혼동되는 세 가지 용어도 짚어 줍니다. **터미널**은 텍스트를 화면에 표시하는 창이고, **셸**은 입력한 명령을 해석하는 프로그램이며, **세션**은 로그인부터 로그아웃까지 유지되는 활성 연결입니다. 이 랩에서는 글을 읽는 것만으로는 알기 어려운 내용, 즉 프롬프트가 어디에서 만들어지는지(`PS1` 변수), 실제로 어떤 셸이 실행 중인지 확인하는 방법, 그리고 처음 한 시간부터 작업 속도를 높여 주는 입력 습관을 함께 다룹니다.
 
-The structure of a command and how to query the documentation are covered in the
-neighbouring labs `l1-read-a-command` and `l1-get-help`: none of that is repeated
-here.
+명령어의 구조와 문서를 조회하는 방법은 인접한 랩인 `l1-read-a-command`와 `l1-get-help`에서 다루므로 여기서는 반복하지 않습니다.
 
-## The course
+## 개념 및 실습 강의
 
-The examples below are not about the challenge: they work in
-`/tmp/cours-l1-terminal`, a setup you build and will throw away at the end. The
-point is to learn to read your screen and to use your keyboard, not to copy an
-answer.
+아래 예제는 챌린지 과제 자체와는 무관하며, 직접 만들고 실습 끝에 삭제할 `/tmp/cours-l1-terminal` 환경에서 진행합니다. 목표는 정답을 베끼는 것이 아니라 화면을 읽고 키보드를 능숙하게 다루는 법을 익히는 것입니다.
 
-Every output reproduced here was recorded on **Ubuntu 24.04.2 LTS** with
-`GNU bash, version 5.2.21(1)-release`, **without a single `sudo`**. The session
-used for the captures runs under **zsh**, not bash: every time a bash behaviour
-is shown, bash was started explicitly, with `bash -c '...'` for a single command
-and `script -qec "bash --norc -i"` when a real interactive terminal was needed.
+이 문서에 수록된 모든 출력은 **Ubuntu 24.04.2 LTS**와 `GNU bash, version 5.2.21(1)-release` 환경에서 **`sudo`를 단 한 번도 사용하지 않고** 기록했습니다. 출력을 캡처한 세션은 bash가 아닌 **zsh**에서 실행 중이었으므로, bash의 동작을 보여 줄 때마다 매번 명시적으로 bash를 호출했습니다. 단일 명령에는 `bash -c '...'`를, 실제 대화형 터미널이 필요할 때는 `script -qec "bash --norc -i"`를 사용했습니다.
 
-### The prompt, piece by piece
+### 프롬프트 구성 요소 하나씩 살펴보기
 
-Build the setup, then open a bash **with no configuration** thanks to `--norc`:
+먼저 실습용 디렉터리를 만든 뒤 `--norc` 옵션을 사용해 **설정을 읽지 않는** bash를 실행해 보세요.
 
 ```bash
 mkdir -p /tmp/cours-l1-terminal/atelier/notes/2026
@@ -42,41 +24,27 @@ cd /tmp/cours-l1-terminal
 bash --norc -i
 ```
 
-The prompt immediately becomes `bash-5.2$`: this is the **default bash prompt**,
-compiled into the program and used when no configuration file is read. Neither
-your name, nor the machine, nor the directory: all of that comes from the
-distribution, not from bash. You will leave this shell with `exit`. The usual
-prompt of a distribution rather looks like this (the guide's example):
+프롬프트가 즉시 `bash-5.2$`로 바뀝니다. 이는 설정 파일을 전혀 읽지 않았을 때 쓰이는 **bash 기본 프롬프트**로, 프로그램 자체에 내장되어 있습니다. 사용자 이름도, 머신 이름도, 현재 디렉터리도 보이지 않습니다. 이 정보들은 모두 bash가 아니라 배포판 설정에서 제공하기 때문입니다. 이 셸은 `exit`로 종료할 수 있습니다. 일반적인 Linux 배포판의 프롬프트는 다음과 같은 형태를 띱니다(연계 가이드 예시).
 
 ```text
 student@serveur:~$
 ```
 
-| Element | Meaning |
+| 요소 | 의미 |
 |---|---|
-| `student` | name of the logged-in user |
-| `@` and `:` | separators |
-| `serveur` | machine name |
-| `~` | current directory (`~` is the shortcut for the home directory) |
-| `$` | you are an ordinary user (`#` if you are root) |
+| `student` | 로그인한 사용자 이름 |
+| `@`와 `:` | 구분 기호 |
+| `serveur` | 머신 이름 |
+| `~` | 현재 디렉터리(`~`는 홈 디렉터리의 축약 표기) |
+| `$` | 일반 사용자 상태(root라면 `#`) |
 
-On the capture machine, after the `cd` of the setup, the real prompt was
-`student@poste:/tmp/cours-l1-terminal$`. The directory is no longer `~` but the
-path of the setup: that part **follows your moves**, recomputed before each
-display. This is the first reason to read it.
+실제 캡처 머신에서 실습 디렉터리로 `cd` 이동한 뒤의 프롬프트는 `student@poste:/tmp/cours-l1-terminal$`였습니다. 디렉터리 부분이 `~`가 아니라 실습 경로로 바뀐 것을 볼 수 있습니다. 이 영역은 프롬프트가 표시될 때마다 다시 계산되어 **이동 경로를 실시간으로 따라갑니다**. 프롬프트를 눈여겨보아야 하는 첫 번째 이유입니다.
 
-### `$` or `#`: the distinction that costs dearly
+### `$`와 `#`: 큰 차이를 만드는 한 글자
 
-The guide is categorical: if the prompt ends with `#`, you are **root**, the
-administrator, and a mistake can break the system. Stay an ordinary user unless
-you explicitly need otherwise.
+연계 가이드는 이 점을 분명히 강조합니다. 프롬프트가 `#`으로 끝나면 관리자인 **root** 상태이며, 작은 실수 하나로도 시스템 전체가 망가질 수 있습니다. 꼭 필요한 경우가 아니라면 항상 일반 사용자로 작업하세요.
 
-That character is not chosen at random in the configuration: bash decides it
-itself according to the effective identity of the process. The sequence that
-produces it is `\$`; on an ordinary account it gives `$`, with an effective
-identifier equal to 0 it gives `#`. The two cases side by side (`${PS1@P}` asks
-bash to expand a prompt as it would on screen, which avoids opening a real
-session):
+이 기호는 설정 파일에 임의로 적어 둔 것이 아니라, 실행 중인 프로세스의 유효 사용자 ID에 따라 bash가 직접 결정합니다. 이를 만들어 내는 시퀀스가 `\$`입니다. 일반 계정에서는 `$`로, 유효 ID가 0일 때는 `#`으로 표시됩니다. 두 경우를 나란히 비교해 보겠습니다(`${PS1@P}`는 실제 세션을 새로 열지 않고도 bash가 화면에 표시할 형태로 프롬프트를 확장해 보여 줍니다).
 
 ```bash
 bash -c 'PS1='\''\u@\h:\w\$ '\''; echo "[${PS1@P}]"'
@@ -88,29 +56,19 @@ fakeroot -- bash -c 'PS1='\''\u@\h:\w\$ '\''; echo "[${PS1@P}]"'
 [root@poste:/tmp/cours-l1-terminal# ]
 ```
 
-> `fakeroot` is **not** a way of becoming the administrator: it only makes
-> programs believe they run as root, without giving them the rights. Here it
-> only serves to show the `#`. On a real administration session (`sudo -i`),
-> that `#` appears for real.
+> `fakeroot`는 관리자가 되는 도구가 **아닙니다**. 실제 권한을 부여하지 않은 채 프로그램이 root로 실행되는 것처럼 보이게 만들 뿐이며, 여기서는 `#` 기호만 시연하기 위해 사용했습니다. 실제 관리자 세션(`sudo -i`)에서는 이 `#`이 진짜 관리자 권한과 함께 나타납니다.
 
-The habit to build: **before validating a destructive command, look at the last
-character of your prompt.**
+반드시 몸에 익혀야 할 습관이 있습니다. **시스템에 영향을 주는 위험한 명령어를 실행하기 전에는 항상 프롬프트의 마지막 글자를 확인하세요.**
 
-### `PS1`: the recipe behind the display
+### `PS1`: 프롬프트 표시를 결정하는 설정식
 
-Everything above lives in one variable, `PS1`, and `echo "$PS1"` reveals the
-recipe. In the configuration-less bash started earlier, it answers `\s-\v\$ `,
-which explains the `bash-5.2$` observed: `\s` is the shell name, `\v` its
-version, `\$` the final character. In a bash that reads the distribution
-configuration (`bash -i`), the same command gives something else:
+지금까지 살펴본 내용은 모두 `PS1`이라는 변수 하나에 담겨 있으며, `echo "$PS1"`으로 그 구성을 확인할 수 있습니다. 앞서 실행한 무설정 bash에서는 `\s-\v\$ `가 출력되는데, 이것이 방금 본 `bash-5.2$`의 정체입니다. `\s`는 셸 이름, `\v`는 셸 버전, `\$`는 마지막 기호를 뜻합니다. 반면 배포판 설정을 읽는 bash(`bash -i`)에서 같은 명령을 실행하면 다른 값이 나옵니다.
 
 ```text
 ${debian_chroot:+($debian_chroot)}\u@\h:\w\$
 ```
 
-You find in it exactly the prompt `student@poste:/tmp/cours-l1-terminal$`. That
-recipe did not fall from the sky: on this Ubuntu machine, it is written plainly
-in the template configuration file for new accounts.
+여기에서 앞서 본 `student@poste:/tmp/cours-l1-terminal$` 프롬프트의 구조가 그대로 드러납니다. 이 설정식은 하늘에서 뚝 떨어진 것이 아닙니다. 이 Ubuntu 머신에서는 새 계정을 만들 때 쓰는 기본 설정 템플릿 파일에 그대로 적혀 있습니다.
 
 ```bash
 grep -n 'PS1=' /etc/skel/.bashrc
@@ -122,21 +80,18 @@ grep -n 'PS1=' /etc/skel/.bashrc
 [...]
 ```
 
-Two versions, chosen depending on whether the terminal can display colours or
-not: line 62 is the plain version, line 60 the same one with colour codes
-(`\[\033[01;32m\]` and friends) inserted.
+터미널이 색상을 표시할 수 있는지에 따라 두 가지 버전 중 하나가 선택됩니다. 62번 줄은 기본(단색) 버전이고, 60번 줄은 그 사이에 색상 코드(`\[\033[01;32m\]` 등)를 끼워 넣은 버전입니다.
 
-| Sequence | What it displays |
+| 시퀀스 | 표시 내용 |
 |---|---|
-| `\u` | user name |
-| `\h` | machine name |
-| `\w` | current directory, full path (`~` for the home directory) |
-| `\W` | current directory, **last element only** |
-| `\$` | `#` if the effective identifier is 0, `$` otherwise |
-| `\s` `\v` | name and version of the shell |
+| `\u` | 사용자 이름 |
+| `\h` | 머신 이름 |
+| `\w` | 현재 디렉터리 전체 경로(홈 디렉터리는 `~`) |
+| `\W` | 현재 디렉터리의 **마지막 이름만** 표시 |
+| `\$` | 유효 ID가 0이면 `#`, 그 외에는 `$` |
+| `\s` `\v` | 셸의 이름과 버전 |
 
-The difference between `\w` and `\W` shows in two lines, from
-`/tmp/cours-l1-terminal/atelier/notes/2026`:
+`/tmp/cours-l1-terminal/atelier/notes/2026` 디렉터리에서 실행해 보면 `\w`와 `\W`의 차이가 두 줄 만에 분명히 드러납니다.
 
 ```bash
 bash -c 'PS1='\''\u@\h:\w\$ '\''; echo "${PS1@P}"'
@@ -148,14 +103,11 @@ student@poste:/tmp/cours-l1-terminal/atelier/notes/2026$
 student@poste:2026$
 ```
 
-`\W` fits in a corner of the screen but does not say where you are: two `2026`
-directories located in two different trees look identical.
+`\W`는 화면 구석에 간결하게 들어가지만 현재 정확한 위치를 알려 주지 못합니다. 서로 다른 디렉터리 트리에 있는 두 개의 `2026` 디렉터리가 똑같이 표시되기 때문입니다.
 
-### Terminal, shell, console: three distinct things
+### 터미널, 셸, 콘솔: 서로 다른 세 가지 개념
 
-The most stubborn confusion of the beginner clears up with two commands that
-**do not answer the same thing**. Run first in the capture session, then inside
-a bash:
+입문자가 가장 자주 헷갈리는 부분은 **서로 다른 답을 내놓는** 두 명령어를 실행해 보면 단번에 정리됩니다. 먼저 캡처 세션에서 실행하고, 이어서 bash 안에서 실행해 보았습니다.
 
 ```bash
 echo "$SHELL" ; ps -p $$ -o comm=
@@ -169,18 +121,11 @@ zsh
 bash
 ```
 
-`$SHELL` did not move, and that is normal: this variable contains the shell
-**declared for your account** in the user database, not the one that is running.
-That field is read directly, it is the seventh of the line:
-`getent passwd "$(id -u)" | cut -d: -f7` answers `/usr/bin/zsh` here, the same
-value as `$SHELL`.
+`$SHELL` 값이 바뀌지 않았지만 이는 정상입니다. 이 변수에는 현재 실행 중인 셸이 아니라 사용자 데이터베이스에 **계정 기본값으로 등록된** 셸이 들어 있기 때문입니다. 해당 항목은 일곱 번째 필드에서 직접 읽을 수 있습니다. `getent passwd "$(id -u)" | cut -d: -f7`을 실행하면 여기서도 `$SHELL`과 같은 `/usr/bin/zsh`가 출력됩니다.
 
-`ps -p $$ -o comm=`, on the other hand, queries the current process: `$$` is the
-number of the running shell and `comm` its name. This is **the** reliable answer
-to the question "which shell am I in?". The two diverge as soon as a shell
-starts another one, which happens all the time.
+반면 `ps -p $$ -o comm=`는 현재 실행 중인 프로세스를 직접 조회합니다. `$$`는 현재 셸의 프로세스 번호이고 `comm`은 그 이름입니다. "지금 어떤 셸 안에 있는가?"라는 질문에 **가장 정확한** 답을 주는 명령어가 바로 이것입니다. 한 셸 안에서 다른 셸을 실행하는 일은 아주 흔하며, 그 순간 두 명령의 결과는 달라집니다.
 
-The terminal is **another process**, the parent of the shell:
+한편 터미널은 셸의 부모에 해당하는 **별도의 프로세스**입니다.
 
 ```bash
 ps -o pid,tty,comm --forest -p $PPID --ppid $PPID
@@ -192,22 +137,11 @@ ps -o pid,tty,comm --forest -p $PPID --ppid $PPID
 1768437 pts/9     \_ bash
 ```
 
-The window (here `script`, the program that provided the terminal for the
-capture; on a desktop it would be `gnome-terminal` or `konsole`) and the shell
-it hosts are indeed two separate processes. Close the window, the shell dies;
-type `exit` in the shell, the window closes. They remain distinct.
+터미널 창(여기서는 캡처용 터미널을 제공한 `script`이며, 데스크톱 환경에서는 `gnome-terminal`이나 `konsole`에 해당합니다)과 그 안에서 실행되는 셸은 엄연히 서로 다른 두 프로세스입니다. 창을 닫으면 셸이 종료되고, 셸에서 `exit`를 입력하면 창이 닫히지만 둘은 별개의 프로그램입니다.
 
-The link between the two carries a file name, which `tty` displays:
-`/dev/pts/9`. `pts` means *pseudo-terminal*, a terminal emulated by a program.
-The **console** is the physical terminal of the machine, the one you see on the
-screen plugged into the server before any graphical desktop even starts; it
-exists independently of any window and carries another name, which
-`ls -l /dev/tty1` shows to be present:
-`crw--w---- 1 root tty 4, 1 juil. 14 07:50 /dev/tty1`.
+이 둘을 연결하는 통로는 파일 이름을 가지며 `tty` 명령어로 확인할 수 있습니다(`/dev/pts/9`). 여기서 `pts`는 *pseudo-terminal*(가상 터미널), 즉 프로그램이 에뮬레이션한 터미널을 뜻합니다. 반대로 **콘솔**은 머신의 물리적 터미널을 가리킵니다. 그래픽 데스크톱이 시작되기도 전에 서버에 직접 연결된 모니터 화면에 나타나는 바로 그 화면으로, 창과 무관하게 존재하며 다른 장치 이름을 갖습니다. `ls -l /dev/tty1`로 확인하면 실제로 존재하는 장치 파일임을 알 수 있습니다: `crw--w---- 1 root tty 4, 1 juil. 14 07:50 /dev/tty1`.
 
-That leaves the `TERM` variable, which says **which terminal model** it is. It
-is used by programs that draw on the screen (colours, cursor position) to know
-what they are allowed to send:
+마지막으로 `TERM` 변수는 **어떤 모델의 터미널인지** 알려 줍니다. 화면에 색상이나 커서 위치를 그리는 프로그램은 이 값을 보고 어떤 제어 시퀀스를 보낼 수 있는지 판단합니다.
 
 ```bash
 echo "$TERM" ; tput colors
@@ -218,17 +152,11 @@ xterm-256color
 256
 ```
 
-> The capture session having no `TERM`, the value was set explicitly on the
-> command line for this demonstration. In a real terminal, the terminal itself
-> fills it in. A missing or incorrect `TERM` gives a display with no colour, or
-> even stray characters.
+> 출력을 캡처한 세션에는 `TERM`이 설정되어 있지 않았기 때문에 이 시연에서는 명령줄에서 값을 명시적으로 지정했습니다. 실제 터미널에서는 터미널 프로그램이 이 값을 자동으로 채워 줍니다. `TERM`이 비어 있거나 잘못 설정되어 있으면 색상이 표시되지 않거나 이상한 문자가 깨져 나올 수 있습니다.
 
-### The habits that save time
+### 작업 시간을 줄여 주는 핵심 습관
 
-**The Tab key completes.** Type the beginning of a command or a path then Tab:
-the shell finishes the word if there is only one possibility. If there are
-several, a **second** press of Tab lists them all. The `compgen` command shows
-what Tab would suggest, without having to press it:
+**Tab 키로 자동 완성하세요.** 명령어나 경로의 앞부분만 입력한 뒤 Tab을 누르면, 후보가 하나뿐일 때 셸이 나머지 글자를 자동으로 완성합니다. 후보가 여러 개라면 Tab을 **한 번 더** 눌러 전체 목록을 볼 수 있습니다. `compgen` 명령어를 사용하면 실제로 Tab을 누르지 않고도 어떤 후보가 제안되는지 확인할 수 있습니다.
 
 ```bash
 compgen -f /etc/os-
@@ -244,13 +172,9 @@ syslinux
 systemctl
 ```
 
-A single candidate for `/etc/os-`, so Tab completes directly; several for `sys`,
-so Tab-Tab shows the list. Always complete: it is faster, and a typo in a path
-becomes impossible.
+`/etc/os-`는 후보가 하나뿐이므로 Tab 한 번으로 바로 완성되고, `sys`는 후보가 여러 개이므로 Tab을 두 번 누르면 목록이 표시됩니다. 항상 자동 완성을 활용하세요. 입력 속도가 빨라질 뿐 아니라 경로 오타도 원천적으로 막을 수 있습니다.
 
-**History saves retyping.** The shell keeps what you typed. The Up arrow goes
-back command by command, `history` shows the numbered list and `!<number>`
-replays a line:
+**명령어 히스토리를 활용하면 다시 칠 필요가 없습니다.** 셸은 사용자가 입력한 명령을 기억합니다. 위쪽 화살표(↑)로 이전 명령을 하나씩 불러올 수 있고, `history`는 번호가 매겨진 목록을 보여 주며, `!<번호>`를 입력하면 해당 번호의 명령을 다시 실행합니다.
 
 ```text
 bash-5.2$ history
@@ -263,32 +187,26 @@ ls atelier
 notes
 ```
 
-`!2` **redisplays** the command before running it: you see what you are
-relaunching. To find a line without knowing its number, **Ctrl+R** opens a
-search in the history; type a few letters, the most recent match appears, Enter
-runs it. After typing `atel`, the line displayed was:
+`!2`는 실행하기 전에 해당 명령을 **먼저 화면에 다시 보여 주므로** 무엇을 재실행하는지 바로 확인할 수 있습니다. 번호를 모를 때는 **Ctrl+R**로 히스토리 검색을 열 수 있습니다. 몇 글자만 입력하면 가장 최근에 일치하는 명령이 나타나고, Enter를 누르면 그대로 실행됩니다. `atel`을 입력했을 때 표시된 화면은 다음과 같습니다.
 
 ```text
 (reverse-i-search)`atel': ls atelier/notes
 ```
 
-**The editing shortcuts save the Left arrow.** They fall into two families, and
-the distinction is useful: some are handled by the **terminal** itself (they
-work even when no shell is listening), the others by the bash editing library.
+**편집 단축키를 익히면 왼쪽 화살표를 연타할 필요가 없습니다.** 단축키는 두 부류로 나뉘며, 이 차이를 알아 두면 유용합니다. 일부는 **터미널** 자체가 처리해 셸이 대기 중이 아닐 때도 동작하고, 나머지는 bash의 편집 라이브러리가 처리합니다.
 
-| Shortcut | Effect | Handled by |
+| 단축키 | 동작 | 처리 주체 |
 |---|---|---|
-| **Ctrl+A** | go to the beginning of the line | bash |
-| **Ctrl+E** | go to the end of the line | bash |
-| **Ctrl+U** | erase from the cursor back to the beginning | terminal and bash |
-| **Ctrl+W** | erase the word before the cursor | terminal and bash |
-| **Ctrl+L** | clear the screen | bash |
-| **Ctrl+R** | search the history | bash |
-| **Ctrl+C** | interrupt the running command | terminal |
-| **Ctrl+D** | end of input; on an empty line, closes the shell | terminal |
+| **Ctrl+A** | 줄의 맨 앞으로 이동 | bash |
+| **Ctrl+E** | 줄의 맨 끝으로 이동 | bash |
+| **Ctrl+U** | 커서 위치부터 줄의 맨 앞까지 삭제 | 터미널과 bash |
+| **Ctrl+W** | 커서 앞의 한 단어 삭제 | 터미널과 bash |
+| **Ctrl+L** | 화면 지우기 | bash |
+| **Ctrl+R** | 히스토리 검색 | bash |
+| **Ctrl+C** | 실행 중인 명령 중단 | 터미널 |
+| **Ctrl+D** | 입력 종료(빈 줄에서 누르면 셸 종료) | 터미널 |
 
-This table is not an opinion. On the bash side, `bind -P` lists the bindings
-actually in place; here are the lines that concern us:
+이 표는 어림짐작으로 정리한 것이 아닙니다. bash 쪽에서는 `bind -P`로 실제 적용된 키 바인딩 목록을 확인할 수 있습니다. 관련 항목만 추려 보면 다음과 같습니다.
 
 ```text
 beginning-of-line can be found on "\C-a", "\eOH", "\e[1~", "\e[H".
@@ -301,9 +219,7 @@ unix-line-discard can be found on "\C-u".
 unix-word-rubout can be found on "\C-w".
 ```
 
-`\C-a` reads "Ctrl+A", and `\C-i` is the code of the Tab key: completion is
-therefore a shortcut like the others. On the terminal side, `stty -a` shows the
-control characters intercepted before the shell even sees them:
+`\C-a`는 "Ctrl+A"를 뜻하며, `\C-i`는 Tab 키의 코드입니다. 즉 자동 완성 역시 다른 단축키와 같은 바인딩입니다. 터미널 쪽에서는 `stty -a`로 셸에 도달하기 전에 터미널이 먼저 가로채는 제어 문자를 확인할 수 있습니다.
 
 ```text
 intr = ^C; quit = ^\; erase = ^?; kill = ^U; eof = ^D; eol = <undef>;
@@ -311,9 +227,7 @@ intr = ^C; quit = ^\; erase = ^?; kill = ^U; eof = ^D; eol = <undef>;
 werase = ^W; lnext = ^V; discard = ^O; min = 1; time = 0;
 ```
 
-`intr = ^C` means the terminal turns that character into an interrupt signal:
-this is why **Ctrl+C** works even on a program that knows nothing about bash.
-Check it, with a command that lasts:
+`intr = ^C`는 터미널이 해당 문자를 인터럽트 시그널로 변환한다는 뜻입니다. 그래서 bash를 전혀 모르는 프로그램이 실행 중일 때도 **Ctrl+C**가 동작합니다. 오래 걸리는 명령어로 직접 확인해 보겠습니다.
 
 ```text
 bash-5.2$ sleep 30
@@ -322,27 +236,23 @@ bash-5.2$ echo "code retour = $?"
 code retour = 130
 ```
 
-The `130` is the signature of a command killed by Ctrl+C. Finally, **Ctrl+D** on
-an **empty** line closes the session: it is the keyboard equivalent of `exit`.
+`130`은 Ctrl+C로 중단된 명령어가 반환하는 대표적인 종료 코드입니다. 마지막으로 **빈** 줄에서 **Ctrl+D**를 누르면 세션이 종료됩니다. `exit` 명령어의 키보드 단축키라고 생각하면 됩니다.
 
-### Writing to a file without leaving the terminal
+### 터미널을 벗어나지 않고 파일 편집하기
 
-So far you have been reading. An administrator, however, spends the day
-**modifying** files, and most servers have no graphical interface: the editor is
-a basic tool, just like `cd`.
+지금까지는 화면을 읽기만 했습니다. 하지만 시스템 관리자는 하루 종일 파일을 **수정**하며, 대부분의 서버에는 그래픽 인터페이스가 없습니다. 따라서 텍스트 편집기는 `cd`와 마찬가지로 가장 기본적인 도구입니다.
 
-Two editors are available almost everywhere. The first takes a minute to learn,
-the second is the one you land on when the first is missing.
+거의 모든 환경에서 접하게 되는 편집기는 두 가지입니다. 첫 번째는 1분이면 익힐 수 있고, 두 번째는 첫 번째 편집기가 없을 때 반드시 마주하게 되는 편집기입니다.
 
-#### `nano`: the one that shows its commands
+#### `nano`: 단축키를 화면에 보여 주는 편집기
 
-Create a demonstration file, unrelated to anything:
+실습 과제와 무관한 연습용 파일을 하나 만들어 보겠습니다.
 
 ```bash
 nano /tmp/demo-carnet.txt
 ```
 
-The screen fills up, and the bottom bar lists the shortcuts:
+화면 전체가 편집기로 전환되며, 하단 표시줄에 단축키 안내가 나타납니다.
 
 ```text
   GNU nano 7.2                    /tmp/demo-carnet.txt
@@ -353,17 +263,13 @@ tuesday: log rotation
 ^X Exit       ^R Read File  ^\ Replace    ^U Paste
 ```
 
-The cursor types directly: enter your text as in any editor. The `^` in the bar
-means the **Ctrl** key, so `^O` reads "Ctrl+O". The whole sequence is three
-gestures:
+커서 위치에 곧바로 글자가 입력되므로 일반 편집기와 똑같이 텍스트를 작성하면 됩니다. 하단 표시줄의 `^` 기호는 **Ctrl** 키를 뜻하므로 `^O`는 "Ctrl+O"로 읽습니다. 저장하고 종료하는 전체 과정은 세 단계뿐입니다.
 
-1. **Ctrl+O** to write the file. nano shows the proposed name at the bottom,
-   confirm with **Enter**.
-2. **Ctrl+X** to quit.
-3. If you quit without writing, nano asks `Save modified buffer?` and waits for
-   `Y`, `N` or Ctrl+C to cancel.
+1. **Ctrl+O**를 눌러 파일을 저장합니다. nano가 하단에 제안하는 파일 이름을 보여 주면 **Enter**로 확인합니다.
+2. **Ctrl+X**를 눌러 종료합니다.
+3. 저장하지 않고 종료하려 하면 nano가 `Save modified buffer?`라고 묻습니다. 이때 저장하려면 `Y`, 버리려면 `N`, 취소하려면 Ctrl+C를 누릅니다.
 
-Check the result without reopening the editor:
+편집기를 다시 열지 않고 결과를 확인해 보겠습니다.
 
 ```text
 bash-5.2$ cat /tmp/demo-carnet.txt
@@ -371,31 +277,26 @@ monday: database backup
 tuesday: log rotation
 ```
 
-#### `vi`: the one you cannot get out of
+#### `vi`: 빠져나오기 어려운 편집기
 
-`nano` is not always installed, `vi` almost always is. Its quirk is
-disconcerting: it starts in **normal mode**, where keys are **commands**, not
-text. Typing "hello" does not write it, it runs five commands.
+`nano`는 설치되어 있지 않은 경우도 있지만 `vi`는 거의 모든 시스템에 기본으로 들어 있습니다. 처음에는 동작 방식이 낯설 수 있습니다. `vi`는 키 입력을 글자가 아니라 **명령**으로 해석하는 **일반 모드**(normal mode)로 시작하기 때문입니다. 이 상태에서 "hello"를 입력해도 글자가 써지지 않고 다섯 개의 명령어가 실행됩니다.
 
 ```bash
 vi /tmp/demo-carnet.txt
 ```
 
-| You want to | Type | Note |
+| 원하는 작업 | 입력 | 참고 |
 |---|---|---|
-| write text | `i` | enters insert mode, `-- INSERT --` shows at the bottom |
-| go back to commands | **Esc** | required before any `:` command |
-| save and quit | `:wq` then Enter | `w` for write, `q` for quit |
-| quit **without** saving | `:q!` then Enter | the `!` forces changes to be dropped |
+| 텍스트 입력 | `i` | 입력 모드로 전환되며 하단에 `-- INSERT --` 표시 |
+| 명령 모드로 복귀 | **Esc** | `:` 명령을 입력하기 전에 반드시 실행 |
+| 저장 후 종료 | `:wq` 입력 후 Enter | `w`는 write(저장), `q`는 quit(종료) |
+| 저장하지 **않고** 종료 | `:q!` 입력 후 Enter | `!`는 변경 사항을 강제로 버림 |
 
-The famous "how do I exit vim" has an answer: **Esc**, then `:q!`, then Enter.
-The habit to build is to press Esc whenever you are lost, which always brings
-you back to normal mode.
+유명한 질문인 "vim에서 어떻게 나가나요?"의 정답은 **Esc**를 누른 뒤 `:q!`를 입력하고 Enter를 치는 것입니다. 지금 어떤 상태인지 헷갈릴 때마다 일단 Esc를 누르는 습관을 들이세요. 언제든 일반 모드로 안전하게 돌아올 수 있습니다.
 
-#### Which editor starts on its own
+#### 기본으로 실행되는 편집기
 
-Some commands (`crontab -e`, `visudo`, `systemctl edit`) open an editor without
-asking which one. They follow the `EDITOR` variable:
+일부 명령어(`crontab -e`, `visudo`, `systemctl edit`)는 어떤 편집기를 쓸지 묻지 않고 바로 편집기를 엽니다. 이때 `EDITOR` 환경 변수의 값을 따릅니다.
 
 ```text
 bash-5.2$ echo "$EDITOR"
@@ -405,32 +306,31 @@ bash-5.2$ echo "$EDITOR"
 nano
 ```
 
-When empty, the system falls back to its default, often `vi`. That is why you
-need the four survival gestures above, even if you prefer `nano`.
+이 변수가 비어 있으면 시스템은 기본 편집기(대개 `vi`)를 실행합니다. `nano`를 선호하더라도 위의 네 가지 기본 생존 조작법을 꼭 알아 두어야 하는 이유입니다.
 
-Clean up the demonstration:
+연습용 파일을 삭제해 정리합니다.
 
 ```bash
 rm /tmp/demo-carnet.txt
 ```
 
-### Troubleshooting
+### 문제 해결 (트러블슈팅)
 
-| Symptom | Likely cause | Check |
+| 증상 | 예상 원인 | 확인 방법 |
 |---|---|---|
-| the prompt shows `#` | you are root, or in a `sudo -i` | `id -u`; if it answers `0`, leave with `exit` |
-| the prompt is reduced to `bash-5.2$` | the shell does not read the account configuration | restart without `--norc`, or check `~/.bashrc` |
-| `echo "$SHELL"` does not match the shell in use | `$SHELL` gives the declared shell, not the running one | `ps -p $$ -o comm=` |
-| Tab completes nothing | no candidate, or completion not installed | `compgen -c <beginning>` to see the candidates |
-| `\$` in `PS1` always shows `$` | `PS1` was defined between **double** quotes, where `\$` becomes a literal `$` | redefine `PS1` between **single** quotes |
-| display with no colour, or stray characters | `TERM` missing or incorrect | `echo "$TERM"` then `tput colors` |
-| the Ctrl+something shortcuts do not respond | you are not in an interactive shell input | `tty` must answer a `/dev/pts/...` |
-| Ctrl+D does not close the shell | the `IGNOREEOF` variable is set | use `exit` |
-| `nano: command not found` | the editor is not installed (common on a minimal image) | use `vi`, present everywhere |
-| cannot get out of `vi` | you are in insert mode | **Esc**, then `:q!`, then Enter |
-| in `vi`, typed text triggers actions | you are in normal mode, not insert mode | **Esc** then `i` to insert |
+| 프롬프트에 `#`이 표시됨 | root 계정이거나 `sudo -i` 세션 상태 | `id -u` 실행 후 `0`이 나오면 `exit`로 빠져나오기 |
+| 프롬프트가 `bash-5.2$`로만 표시됨 | 셸이 계정 설정 파일을 읽지 않음 | `--norc` 없이 다시 실행하거나 `~/.bashrc` 확인 |
+| `echo "$SHELL"` 결과가 사용 중인 셸과 다름 | `$SHELL`은 실행 중인 셸이 아니라 등록된 기본 셸을 표시 | `ps -p $$ -o comm=`로 실제 셸 확인 |
+| Tab을 눌러도 아무것도 완성되지 않음 | 일치하는 후보가 없거나 자동 완성 패키지가 미설치 | `compgen -c <앞글자>`로 후보 목록 확인 |
+| `PS1`의 `\$`가 항상 `$`로만 표시됨 | `PS1`을 **큰따옴표**로 감싸 정의해 `\$`가 문자 `$`로 고정됨 | `PS1`을 **작은따옴표**로 감싸 다시 정의 |
+| 색상이 나오지 않거나 문자가 깨짐 | `TERM` 변수가 비어 있거나 잘못됨 | `echo "$TERM"` 후 `tput colors` 확인 |
+| Ctrl 계열 단축키가 동작하지 않음 | 대화형 셸 입력 상태가 아님 | `tty` 실행 시 `/dev/pts/...`가 출력되는지 확인 |
+| Ctrl+D를 눌러도 셸이 닫히지 않음 | `IGNOREEOF` 변수가 설정되어 있음 | `exit` 명령으로 종료 |
+| `nano: command not found` 오류 발생 | 편집기가 설치되지 않음(최소 설치 이미지에서 흔함) | 어디에나 기본 설치된 `vi` 사용 |
+| `vi`에서 빠져나오지 못함 | 입력 모드 상태임 | **Esc** 누른 뒤 `:q!` 입력 후 Enter |
+| `vi`에서 글자를 치면 이상한 동작이 실행됨 | 입력 모드가 아니라 일반 모드 상태임 | **Esc** 후 `i`를 눌러 입력 모드로 전환 |
 
-To finish, leave the disposable bash and erase the setup:
+마지막으로 실습용 bash를 종료하고 연습 디렉터리를 삭제하세요.
 
 ```bash
 exit

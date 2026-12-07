@@ -26,7 +26,7 @@ def test_connection_activated(host):
     """La connexion doit être active."""
     state = host.check_output("nmcli -g GENERAL.STATE con show %s", CONN).strip()
     assert state == "activated", message(
-        en=f"lab-net must be 'activated' (seen: {state!r}). nmcli con up {CONN}",
+        en=f"lab-net 연결 상태가 'activated'여야 합니다 (현재 값: {state!r}). nmcli con up {CONN}",
         fr=f"lab-net doit être 'activated' (vu : {state!r}). nmcli con up {CONN}",
         ko=f"lab-net 연결 상태가 'activated'여야 합니다 (현재 값: {state!r}). nmcli con up {CONN}",
     )
@@ -38,8 +38,8 @@ def test_autoconnect_enabled(host):
         "nmcli -g connection.autoconnect con show %s", CONN
     ).strip()
     assert ac == "yes", message(
-        en=f"connection.autoconnect 'yes' expected (seen: {ac!r}), otherwise the connection "
-        f"does not come back at reboot. nmcli con mod {CONN} connection.autoconnect yes",
+        en=f"connection.autoconnect 값이 'yes'여야 합니다 (현재 값: {ac!r}). 그렇지 않으면 "
+        f"재부팅 시 연결이 복구되지 않습니다. nmcli con mod {CONN} connection.autoconnect yes",
         fr=f"connection.autoconnect attendu 'yes' (vu : {ac!r}), sinon la connexion "
         f"ne remonte pas au reboot. nmcli con mod {CONN} connection.autoconnect yes",
         ko=f"connection.autoconnect 값이 'yes'여야 합니다 (현재 값: {ac!r}). 그렇지 않으면 "
@@ -51,7 +51,7 @@ def test_address_is_live(host):
     """L'adresse doit être active sur lab1."""
     out = host.check_output("ip -4 addr show lab1")
     assert "198.51.100.10" in out, message(
-        en="lab1 must carry 198.51.100.10 live.",
+        en="lab1 인터페이스에 198.51.100.10 주소가 활성화되어 있어야 합니다.",
         fr="lab1 doit porter 198.51.100.10 en live.",
         ko="lab1 인터페이스에 198.51.100.10 주소가 활성화되어 있어야 합니다.",
     )

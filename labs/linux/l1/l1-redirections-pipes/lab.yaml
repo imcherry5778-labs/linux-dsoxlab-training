@@ -1,32 +1,32 @@
 id: l1-redirections-pipes
-title: "Redirect streams and chain commands with pipes"
-description: "Redirect stdout and stderr, merge them, and chain commands with pipes to produce exact artifacts."
+title: "리다이렉션과 파이프로 명령어 연결"
+description: "표준 출력(stdout)과 표준 오류(stderr)를 리다이렉션하거나 병합하고, 파이프로 명령어를 연결해 정확한 결과 파일을 생성합니다."
 section: l1
 lab_type: lab
 level: l1
 track:
-  - fondamentaux
+- fondamentaux
 skills:
-  - redirections
-  - pipes
-  - stderr
-  - stdout
+- redirections
+- pipes
+- stderr
+- stdout
 difficulty: beginner
 estimated_time: 20m
 runtime:
   type: shell
   workdir: challenge/work
   fixtures:
-    - journal.log
+  - journal.log
 distros:
-  - debian12
-  - ubuntu24.04
-  - rhel10
-  - almalinux10
+- debian12
+- ubuntu24.04
+- rhel10
+- almalinux10
 doc_url: https://www.stephane-robert.info/docs/admin-serveurs/linux/fondamentaux/manipuler-fichiers-texte/redirections-pipes/
 validation:
   functional: true
   security: false
   persistence_after_reboot: false
 certification_tags:
-  - rhcsa
+- rhcsa

@@ -25,7 +25,7 @@ def test_default_target_is_multi_user(host):
     """La cible par défaut doit être multi-user.target."""
     default = host.check_output("systemctl get-default")
     assert default.strip() == "multi-user.target", message(
-        en=f"The default target must be multi-user.target (seen: {default!r}). "
+        en=f"기본 타깃은 multi-user.target이어야 합니다(현재: {default!r}). "
         "systemctl set-default multi-user.target",
         fr=f"La cible par défaut doit être multi-user.target (vue : {default!r}). "
         "systemctl set-default multi-user.target",

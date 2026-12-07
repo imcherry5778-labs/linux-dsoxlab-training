@@ -1,40 +1,32 @@
-# Mount only when needed
+# 필요할 때만 마운트하기
 
-## The situation
+## 상황
 
-Some filesystems shouldn't stay mounted all the time — a rarely-used disk, a
-network share. **autofs** mounts them **on access** and unmounts them after an
-idle timeout, saving resources and avoiding stale mounts. Here the spare disk
-holds an XFS filesystem; wire it up so that touching `/autofs/data` mounts it.
+자주 사용하지 않는 디스크나 네트워크 공유처럼 일부 파일 시스템은 항상 마운트해 둘 필요가 없습니다. **autofs**는 경로에 **접근하는 순간** 파일 시스템을 마운트하고, 일정 시간 유휴 상태가 지속되면 자동으로 마운트 해제하여 리소스를 절약하고 유령(stale) 마운트를 방지합니다. 이 실습의 추가 디스크에는 XFS 파일 시스템이 준비되어 있습니다. `/autofs/data`에 접근하면 해당 디스크가 자동으로 마운트되도록 구성해야 합니다.
 
-The point: autofs mounts nothing until the path is actually used, and unmounts on
-its own once nobody needs it. It still has to be told what to mount, and under
-which path.
+핵심은 경로가 실제로 사용되기 전까지는 autofs가 아무것도 마운트하지 않으며, 더 이상 사용하는 주체가 없으면 스스로 마운트 해제한다는 점입니다. 이를 위해 어떤 장치를 어느 경로 아래에 마운트할지 autofs에 미리 정의해 두어야 합니다.
 
-Method in the companion guide:
+연계 가이드(영문)에서 절차를 확인할 수 있습니다:
 https://www.stephane-robert.info/en/docs/linux/storage/autofs/
 
-## What is asked
+## 과제 내용
 
-### Mission
+### 미션
 
-Configure autofs to mount the extra disk on demand under `/autofs/data`.
+추가 디스크가 `/autofs/data` 경로에 온디맨드로 자동 마운트되도록 autofs를 구성하세요.
 
-### Goal (expected state)
+### 목표 (기대 상태)
 
-1. The **autofs** service is running.
-2. A **master** map maps `/autofs` to `/etc/auto.lab`.
-3. The **mount** map `/etc/auto.lab` describes `data` as `xfs` toward the
-   partition.
-4. Accessing `/autofs/data` **triggers** the mount (`marker.txt` readable, xfs
-   type).
+1. **autofs** 서비스가 실행 중입니다.
+2. **마스터** 맵이 `/autofs` 경로를 `/etc/auto.lab` 파일에 연결합니다.
+3. **마운트** 맵 `/etc/auto.lab`에 대상 파티션을 가리키는 `xfs` 유형의 `data` 항목이 정의되어 있습니다.
+4. `/autofs/data`에 접근하면 마운트가 **트리거**됩니다(`marker.txt` 읽기 가능, xfs 유형).
 
-### Constraints
+### 제약 조건
 
-- Target partition in `/root/autofs-disk.env`. `systemctl restart autofs` after
-  editing the maps. Validation **triggers the access** and reads the real state.
+- 대상 파티션 정보는 `/root/autofs-disk.env`에 기록되어 있습니다. 맵 파일을 편집한 뒤 `systemctl restart autofs`로 서비스를 재시작하세요. 검증은 실제로 **접근을 트리거**하여 시스템 상태를 확인합니다.
 
-### Validation
+### 검증
 
 ```bash
 dsoxlab check l2-autofs-ondemand

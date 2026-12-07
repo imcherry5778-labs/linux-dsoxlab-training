@@ -1,57 +1,59 @@
-# Storage, against the clock
+# 시간과의 싸움, 스토리지 구성
 
-## The situation
+## 상황
 
-Storage is where RHCSA and LFCS candidates lose the most points, for one reason:
-the chain is long, from the bare disk to a mount that survives a reboot, and a
-single missing link makes everything else worthless.
+스토리지는 RHCSA와 LFCS 응시자가 가장 많은 점수를 잃는 영역입니다. 이유는 단 하나입니다.
+빈 디스크에서 시작해 재부팅 후에도 유지되는 마운트까지 이어지는 단계가 길고, 그중 고리
+하나만 빠져도 전체 구성이 무용지물이 되기 때문입니다.
 
-This drill is a **stopwatch**: 5 tasks, 25 minutes, no hints. The same skills
-serve both certifications: partitioning, LVM, filesystems and swap behave
-identically on RHEL and Debian.
+이 드릴은 **시간 제한 실전 훈련**입니다. 5개 과제, 25분, 힌트는 제공되지 않습니다.
+파티셔닝, LVM, 파일 시스템, 스왑은 RHEL과 Debian에서 완전히 동일하게 동작하므로 두
+자격증에 똑같이 적용됩니다.
 
-Read the subject: `dsoxlab challenge drill-storage`.
+`dsoxlab challenge drill-storage` 명령으로 과제 내용을 확인하세요.
 
-## Drill — partitions, LVM and swap
+## 드릴 — 파티션, LVM, 스왑
 
-**Format**: 5 tasks, 100 points, 25 minutes. **No hints.**
-The disk **`/dev/vdb`** is attached and **blank**.
+**형식**: 5개 과제, 100점, 25분. **힌트 없음.**
+**`/dev/vdb`** 디스크가 연결되어 있으며 현재 **비어 있는** 상태입니다.
 
 ```bash
-dsoxlab check drill-storage                  # AlmaLinux (default)
+dsoxlab check drill-storage                  # AlmaLinux (기본값)
 dsoxlab check drill-storage --target ubuntu  # Ubuntu
 ```
 
 ---
 
-### Task 1 — Partition (20 pts)
+### 과제 1 — 파티션 생성 (20 pts)
 
-On `/dev/vdb`, create a **GPT** table and two partitions: **`/dev/vdb1` of
-2 GiB** and **`/dev/vdb2` of 1 GiB**.
+`/dev/vdb`에 **GPT** 파티션 테이블을 만들고 **`/dev/vdb1`(2 GiB)** 및 **`/dev/vdb2`(1 GiB)**
+두 파티션을 생성하세요.
 
-### Task 2 — The LVM stack (20 pts)
+### 과제 2 — LVM 스택 구성 (20 pts)
 
-Make `/dev/vdb1` a physical volume, in the volume group **`vgdrill`**. Create
-the logical volume **`lvdata`** of **1 GiB**, formatted **XFS**.
+`/dev/vdb1`을 물리 볼륨(PV)으로 초기화하고 **`vgdrill`** 볼륨 그룹(VG)에 추가하세요.
+그 안에 **1 GiB** 크기의 **`lvdata`** 논리 볼륨(LV)을 만들고 **XFS** 파일 시스템으로
+포맷하세요.
 
-### Task 3 — Persistent mount (20 pts)
+### 과제 3 — 영구 마운트 설정 (20 pts)
 
-Mount `lvdata` on **`/mnt/data`**, persistently, **by UUID** — not by device
-path.
+`lvdata`를 장치 경로가 아닌 **UUID 기준**으로 **`/mnt/data`** 마운트 지점에 영구적으로
+마운트하세요.
 
-### Task 4 — Swap (20 pts)
+### 과제 4 — 스왑 구성 (20 pts)
 
-Add **128 MiB** of swap as the file **`/swapfile`**, active and persistent.
+**`/swapfile`** 파일로 **128 MiB** 크기의 스왑 공간을 추가하고, 활성화 및 영구 설정까지
+완료하세요.
 
-### Task 5 — Extend online (20 pts)
+### 과제 5 — 온라인 확장 (20 pts)
 
-Extend **`lvdata` to 1.5 GiB**. The filesystem must reflect the new size
-**without unmounting** — an extended volume whose filesystem did not follow
-gives you no usable space at all.
+**`lvdata` 크기를 1.5 GiB로** 확장하세요. **마운트 해제 없이** 파일 시스템에도 새 크기가
+반영되어야 합니다. 논리 볼륨만 확장하고 파일 시스템이 따라오지 않으면 늘어난 공간을
+전혀 사용할 수 없습니다.
 
 ---
 
-## Validate
+## 검증
 
 ```bash
 dsoxlab check drill-storage

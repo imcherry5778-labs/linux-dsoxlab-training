@@ -1,15 +1,15 @@
 id: l3-boot-target
-title: "Set the default systemd boot target"
-description: "A server has no business booting into a graphical target. Set the default to multi-user.target and confirm it."
+title: "기본 systemd 부팅 타깃 설정"
+description: "서버는 그래픽 타깃으로 부팅할 필요가 없습니다. 기본 부팅 타깃을 multi-user.target으로 변경하고 적용 상태를 확인합니다."
 section: l3
 lab_type: lab
 level: l3
 track:
-  - exploiter
+- exploiter
 skills:
-  - systemd
-  - systemctl
-  - targets
+- systemd
+- systemctl
+- targets
 difficulty: beginner
 estimated_time: 15m
 runtime:
@@ -20,19 +20,19 @@ runtime:
   default: rhel
   snapshot_required: false
   targets:
-    - name: rhel
-      host: alma-rhcsa-1.lab
-      label_en: "AlmaLinux 10 (systemctl set-default)"
-      label_fr: "AlmaLinux 10 (systemctl set-default)"
+  - name: rhel
+    host: alma-rhcsa-1.lab
+    label_en: "AlmaLinux 10 (systemctl set-default)"
+    label_fr: "AlmaLinux 10 (systemctl set-default)"
 distros:
-  - rhel10
-  - almalinux10
-  - ubuntu24.04
+- rhel10
+- almalinux10
+- ubuntu24.04
 doc_url: https://www.stephane-robert.info/docs/admin-serveurs/linux/exploiter/demarrage-reboot/
 validation:
   functional: true
   security: false
   persistence_after_reboot: true
 certification_tags:
-  - rhcsa
-  - lfcs
+- rhcsa
+- lfcs

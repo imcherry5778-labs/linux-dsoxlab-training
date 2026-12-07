@@ -1,12 +1,11 @@
-# The LFCS exam, under exam conditions
+# 실전 시험 조건의 LFCS
 
-## The situation
+## 상황
 
-This capstone is not a lab: it is a **mock exam**. No hints, no step-by-step, a
-clock, and a passing score. It covers the **5 official LFCS domains** in their
-real weights:
+이 캡스톤은 일반 실습이 아니라 **모의시험**입니다. 힌트도, 단계별 안내도 없이 제한 시간과
+합격 기준만 주어집니다. **LFCS 공식 5개 영역**을 실제 출제 비중 그대로 다룹니다.
 
-| Domain | Weight | Tasks |
+| 영역 | 비중 | 과제 |
 |---|---|---|
 | Essential Commands | 20% | 1–4 |
 | Operations Deployment | 25% | 5–8 |
@@ -14,189 +13,189 @@ real weights:
 | Networking | 25% | 11–14 |
 | Storage | 20% | 15–17 |
 
-**17 tasks, 100 points, 120 minutes, 70/100 to pass.**
-Every task maps onto a **published objective** of the domain it serves. Two
-skills this capstone used to test are gone: **disk quotas**, which belong to no
-LFCS objective, and **sudo delegation**, which the blueprint names nowhere.
-They gave way to **automounting** and **ACLs**, which are objectives.
+**17개 과제, 100점 만점, 120분, 합격 기준 70/100점.**
+모든 과제는 각 영역의 **공식 출제 목표**에 대응합니다. 예전에 이 캡스톤에서 다루던
+두 가지 항목은 제외되었습니다. 어느 LFCS 출제 목표에도 포함되지 않는 **디스크 쿼터**와
+시험 청사진 어디에도 언급되지 않은 **sudo 위임** 대신, 공식 출제 목표에 해당하는
+**자동 마운트**와 **ACL**이 포함되었습니다.
 
+모든 작업은 단일 Ubuntu 24.04 VM에서 진행합니다. LFCS는 여러 배포판을 대상으로 하며,
+이번 시험은 그중 Debian 계열 환경을 다룹니다.
 
-Everything happens on a single Ubuntu 24.04 VM — the LFCS is multi-distro, and
-this run is the Debian side of it.
+응시자들이 가장 많이 탈락하는 규칙은 바로 **영속성**입니다. 재부팅 시 사라지는 설정은
+0점 처리됩니다. 테스트는 입력한 명령어가 아니라 시스템의 최종 상태를 검증합니다.
 
-The rule that fails candidates: **persistence**. Whatever vanishes at reboot
-scores zero. The tests read the state of the system, not the commands you typed.
+`dsoxlab challenge lfcs-mock-exam` 명령으로 과제 내용을 확인하세요.
 
-Read the subject: `dsoxlab challenge lfcs-mock-exam`.
+## LFCS 캡스톤 — 모의시험
 
-## LFCS Capstone — Mock Exam
+**형식**: 17개 과제, 100점 만점, VM 1대, 120분.
+**합격 기준**: 70/100점. **힌트**는 제공되지 않습니다.
 
-**Format**: 17 tasks, 100 points, 1 VM, 120 minutes.
-**Passing score**: 70/100. **No hints** will be revealed.
+## 실습 머신
 
-## Your machine
-
-| Host | Role |
+| 호스트 | 역할 |
 |---|---|
-| `ubuntu-lfcs-1.lab` | Ubuntu 24.04 — all 17 tasks |
+| `ubuntu-lfcs-1.lab` | Ubuntu 24.04 — 전체 17개 과제 |
 
-Connect via `dsoxlab ssh ubuntu-lfcs-1.lab`. You are `student` with sudo NOPASSWD.
+`dsoxlab ssh ubuntu-lfcs-1.lab` 명령으로 접속하세요. 기본 계정은 비밀번호 없이 sudo를
+사용할 수 있는 `student`입니다.
 
-Changes must be **persistent after reboot**. A configuration that works right now
-but was applied only with a live command (no persistence) does not count.
+모든 변경 사항은 **재부팅 후에도 영구적으로 유지**되어야 합니다. 지금 당장은 동작하더라도
+영속성 설정 없이 일회성 런타임 명령으로만 적용된 구성은 인정되지 않습니다.
 
-**Never touch the management interface** — it is the management interface. Network tasks use the
-dedicated `lab0` interface. The disk `/dev/vdb` (5 GiB) is attached and blank.
+**관리 인터페이스는 절대 건드리지 마세요.** 기본 경로를 담당하는 인터페이스입니다. 네트워크
+과제는 전용 `lab0` 인터페이스를 사용합니다. `/dev/vdb` 디스크(5 GiB)는 비어 있는 상태로
+연결되어 있습니다.
 
 ---
 
-## Section A — Essential Commands (20 pts)
+## 섹션 A — 필수 명령(Essential Commands) (20 pts)
 
-### Task 1 — Put `/srv/deploiement` under Git (5 pts)
+### 과제 1 — `/srv/deploiement`에 Git 버전 관리 적용 (5 pts)
 
-The directory `/srv/deploiement` holds two working files and a `.cache/`
-subdirectory that must never be versioned.
+`/srv/deploiement` 디렉터리에는 작업 파일 2개와 절대 버전 관리 대상이 되어서는 안 되는
+`.cache/` 하위 디렉터리가 들어 있습니다.
 
-- Initialise a Git repository **in `/srv/deploiement`**
-- `config.yml` and `notes.txt` are **tracked and committed**
-- `.cache/` is **ignored**: `git status` must no longer mention it
-- Create a branch named **`recette`**; you do not have to switch to it
+- **`/srv/deploiement` 내부에** Git 저장소 초기화
+- `config.yml` 및 `notes.txt` 파일이 **추적 및 커밋**되어 있어야 함
+- `.cache/`가 **무시(ignored)** 처리되어 `git status` 출력에 더 이상 표시되지 않아야 함
+- **`recette`** 브랜치 생성 (해당 브랜치로 전환할 필요는 없음)
 
-### Task 2 — Repair `collecteur.service` (6 pts)
+### 과제 2 — `collecteur.service` 복구 (6 pts)
 
-The `collecteur.service` unit is installed but refuses to start. The script it
-is meant to run, `/usr/local/bin/collecteur.sh`, is correct: **do not rewrite
-it**, the two faults are elsewhere.
+`collecteur.service` 유닛이 설치되어 있지만 시작되지 않습니다. 이 서비스가 실행해야 하는
+스크립트 `/usr/local/bin/collecteur.sh` 자체는 정상입니다. **스크립트를 다시 작성하지
+마세요.** 두 가지 결함은 다른 곳에 있습니다.
 
-- `systemctl start collecteur` must succeed
-- The service must be **active** and **enabled at boot**
-- `/var/log/collecteur.log` must start filling up
+- `systemctl start collecteur` 실행이 성공해야 함
+- 서비스는 **활성(active)** 상태이며 **부팅 시 활성화(enabled)** 상태여야 함
+- `/var/log/collecteur.log` 파일에 로그가 기록되기 시작해야 함
 
-### Task 3 — Find the missing disk space (4 pts)
+### 과제 3 — 사라진 디스크 공간 찾기 (4 pts)
 
-`df` reports several hundred megabytes used under `/var` that `du` cannot
-account for. A process is holding a file that was **deleted but is still open**.
+`df`에서는 `/var` 아래 수백 메가바이트가 사용 중인 것으로 표시되지만 `du`에서는 해당
+용량이 잡히지 않습니다. 어떤 프로세스가 **삭제되었지만 아직 열려 있는** 파일을 점유하고
+있습니다.
 
-- Write the **systemd unit name** responsible into **`/root/diskspace.txt`**
-  (one line, the name alone is enough)
-- **Release the space**: that unit must no longer run, and must not come back at
-  boot
+- 원인이 되는 **systemd 유닛 이름**을 **`/root/diskspace.txt`** 파일에 기록하세요
+  (한 줄에 이름만 작성하면 됩니다)
+- **공간 해제**: 해당 유닛이 더 이상 실행되지 않으며 부팅 시에도 다시 시작되지 않아야 합니다
 
-### Task 4 — Self-signed certificate (5 pts)
+### 과제 4 — 자체 서명 인증서 생성 (5 pts)
 
-Produce a certificate for the collector, under `/etc/ssl/lab/`:
+`/etc/ssl/lab/` 아래에 수집기용 인증서를 생성하세요.
 
-- Private key **`/etc/ssl/lab/collecteur.key`**, readable **by root only**
-- Certificate **`/etc/ssl/lab/collecteur.crt`**, self-signed with that key
+- 개인 키 **`/etc/ssl/lab/collecteur.key`**: **root만** 읽기 가능
+- 인증서 **`/etc/ssl/lab/collecteur.crt`**: 해당 키로 자체 서명
 - **CN = `collecteur.lab`**
-- Valid for **at least 365 days** from today
+- 오늘 기준으로 **최소 365일 이상** 유효
 
 ---
 
-## Section B — Operations Deployment (25 pts)
+## 섹션 B — 운영 배포(Operations Deployment) (25 pts)
 
-### Task 5 — Install and freeze a package (5 pts)
+### 과제 5 — 패키지 설치 및 버전 고정 (5 pts)
 
-Install **`tree`** and put it on **hold** so an upgrade can never move it.
+**`tree`** 패키지를 설치하고, 업그레이드 시 버전이 변경되지 않도록 **hold** 상태로
+고정하세요.
 
-### Task 6 — A service unit (7 pts)
+### 과제 6 — 서비스 유닛 구성 (7 pts)
 
-Create the systemd service **`labwatch.service`** that runs
-`/usr/local/bin/labwatch.sh` (already provided, executable). It must be
-**enabled** and **running**, and come back after a reboot.
+이미 제공된 실행 가능 스크립트 `/usr/local/bin/labwatch.sh`를 실행하는 systemd 서비스
+**`labwatch.service`** 유닛을 생성하세요. 이 서비스는 **활성화(enabled)** 및 **실행 중**
+상태여야 하며, 재부팅 후에도 다시 시작되어야 합니다.
 
-### Task 7 — A timer (7 pts)
+### 과제 7 — 타이머 구성 (7 pts)
 
-Create the systemd timer **`labreport.timer`** that triggers
-`labreport.service` **every day at 03:00**. The unit `labreport.service` must run
-`/usr/local/bin/labreport.sh` (already provided). The timer must be **enabled**
-and **active**.
+**매일 03:00**에 `labreport.service`를 트리거하는 systemd 타이머 **`labreport.timer`**
+유닛을 생성하세요. `labreport.service` 유닛은 이미 제공된 `/usr/local/bin/labreport.sh`를
+실행해야 합니다. 타이머는 **활성화(enabled)** 및 **활성(active)** 상태여야 합니다.
 
-### Task 8 — A cron job (6 pts)
+### 과제 8 — cron 작업 예약 (6 pts)
 
-For the user **`devops`**, schedule via **cron** the command
-`/usr/local/bin/labreport.sh` **every 10 minutes**.
-
----
-
-## Section C — Users and Groups (10 pts)
-
-### Task 9 — Create an account (5 pts)
-
-Create the user **`auditor1`**:
-
-- UID **`3001`**
-- login shell **`/bin/bash`**
-- member of the supplementary group **`auditors`**
-
-### Task 10 — Open `/srv/rapports` with ACLs (5 pts)
-
-`/srv/rapports` is owned by `root:root` with mode `0750`: the user `devops` has
-no access at all. Let them in **without changing the owner or the group**, and
-**without opening anything to the rest of the world**. A `chmod` that grants
-access to everyone does not count.
-
-- `devops` gets **`rwx`** on `/srv/rapports`
-- `devops` gets **`rw`** on the existing `bilan.csv` file
-- Every **new** file created in that directory must grant them **`rw`**
-  automatically, with no further action
+**`devops`** 사용자에 대해 `/usr/local/bin/labreport.sh` 명령이 **10분마다** 실행되도록
+**cron**으로 예약하세요.
 
 ---
 
-## Section D — Networking (25 pts)
+## 섹션 C — 사용자 및 그룹(Users and Groups) (10 pts)
 
-### Task 11 — Static IP (8 pts)
+### 과제 9 — 계정 생성 (5 pts)
 
-On the dedicated interface **`lab0`** (dummy), declare with **netplan** the
-static address **`198.51.100.10/24`**. It must be live and persistent.
+다음 조건으로 **`auditor1`** 사용자를 생성하세요.
 
-### Task 12 — Static route (5 pts)
+- UID: **`3001`**
+- 로그인 셸: **`/bin/bash`**
+- 보조 그룹: **`auditors`** 구성원
 
-Still with netplan, add a static route to **`203.0.113.0/24` via
-`198.51.100.1`**.
+### 과제 10 — ACL로 `/srv/rapports` 접근 권한 부여 (5 pts)
 
-### Task 13 — Firewall (7 pts)
+`/srv/rapports`는 소유자가 `root:root`이고 권한 모드가 `0750`이어서 `devops` 사용자가 전혀
+접근할 수 없습니다. **소유자나 그룹을 변경하지 않고**, 또한 **다른 모든 사용자에게 권한을
+열지 않은 채** 접근을 허용하세요. 모든 사용자에게 접근을 허용하는 `chmod`는 인정되지
+않습니다.
 
-With **ufw**: allow **`8080/tcp`**, and enable the firewall. SSH
-(`OpenSSH`) must remain allowed — if you lock yourself out, you lose the
-remaining tasks.
-
-### Task 14 — Name resolution (5 pts)
-
-Make the name **`lab-target.lab`** resolve locally to **`198.51.100.10`**,
-without any DNS server.
-
----
-
-## Section E — Storage (20 pts)
-
-### Task 15 — LVM and persistent mount (8 pts)
-
-On `/dev/vdb`:
-
-- create a partition `/dev/vdb1` of **2 GiB**
-- make it an LVM physical volume, in the volume group **`vgdata`**
-- create the logical volume **`lvapp`** of **1 GiB**, formatted **XFS**
-- mount it on **`/data`** at boot, **by UUID** (not by device path)
-
-### Task 16 — On-demand automount (7 pts)
-
-Create a second partition **`/dev/vdb2`** of **1 GiB** formatted **XFS**, then
-have it mounted **on demand** by the automounter.
-
-- The mount point is **`/mnt/auto/donnees`**
-- It must **not** appear in `/etc/fstab`: `autofs` is what mounts it
-- A plain `ls /mnt/auto/donnees` triggers the mount
-- The `autofs` service is **active and enabled at boot**
-
-### Task 17 — Swap (5 pts)
-
-Add **256 MiB** of swap as a **file** `/swapfile`, active and persistent at
-boot. Total swap must grow by ~256 MiB.
+- `devops`에게 `/srv/rapports`에 대한 **`rwx`** 권한 부여
+- `devops`에게 기존 `bilan.csv` 파일에 대한 **`rw`** 권한 부여
+- 해당 디렉터리에 새로 생성되는 모든 **신규** 파일에 별도 조치 없이 **`rw`** 권한이 자동
+  부여되도록 설정
 
 ---
 
-## Validate
+## 섹션 D — 네트워킹(Networking) (25 pts)
+
+### 과제 11 — 정적 IP 설정 (8 pts)
+
+전용 인터페이스 **`lab0`** (dummy)에 **netplan**으로 **`198.51.100.10/24`** 정적 IP 주소를
+선언하세요. 현재 즉시 적용되어 있어야 하며 재부팅 후에도 유지되어야 합니다.
+
+### 과제 12 — 정적 경로 설정 (5 pts)
+
+동일하게 netplan으로 **`198.51.100.1`** 게이트웨이를 경유해 **`203.0.113.0/24`** 대역으로
+가는 정적 경로를 추가하세요.
+
+### 과제 13 — 방화벽 설정 (7 pts)
+
+**ufw**로 **`8080/tcp`** 포트를 허용하고 방화벽을 활성화하세요. SSH(`OpenSSH`)는 계속
+허용되어 있어야 합니다. 본인의 접속이 차단되면 남은 과제를 진행할 수 없습니다.
+
+### 과제 14 — 로컬 이름 해석 설정 (5 pts)
+
+DNS 서버 없이 **`lab-target.lab`** 호스트명이 로컬에서 **`198.51.100.10`** 주소로
+해석되도록 설정하세요.
+
+---
+
+## 섹션 E — 스토리지(Storage) (20 pts)
+
+### 과제 15 — LVM 구성 및 영구 마운트 (8 pts)
+
+`/dev/vdb`에 다음을 구성하세요.
+
+- **2 GiB** 크기의 `/dev/vdb1` 파티션 생성
+- 해당 파티션을 LVM 물리 볼륨(PV)으로 만들고 **`vgdata`** 볼륨 그룹(VG)에 추가
+- **1 GiB** 크기의 논리 볼륨(LV) **`lvapp`** 생성 후 **XFS**로 포맷
+- 장치 경로가 아닌 **UUID 기준**으로 부팅 시 **`/data`** 지점에 마운트
+
+### 과제 16 — 요청 시 자동 마운트 구성 (7 pts)
+
+**1 GiB** 크기의 두 번째 **`/dev/vdb2`** 파티션을 생성해 **XFS**로 포맷한 뒤, 자동
+마운터(automounter)를 통해 **요청 시** 마운트되도록 구성하세요.
+
+- 마운트 지점: **`/mnt/auto/donnees`**
+- `/etc/fstab`에 등록되어서는 **안 되며**, `autofs`가 마운트를 처리해야 함
+- 단순한 `ls /mnt/auto/donnees` 실행만으로 마운트가 트리거되어야 함
+- `autofs` 서비스는 **활성(active) 및 부팅 시 활성화(enabled)** 상태여야 함
+
+### 과제 17 — 스왑 구성 (5 pts)
+
+**256 MiB** 크기의 스왑을 `/swapfile` **파일** 형태로 추가해 활성화하고 부팅 시에도
+유지되도록 설정하세요. 전체 스왑 크기가 약 256 MiB 증가해야 합니다.
+
+---
+
+## 검증
 
 ```bash
 dsoxlab check lfcs-mock-exam

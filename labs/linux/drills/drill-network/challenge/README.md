@@ -1,33 +1,33 @@
-# The address that disappears
+# 사라지는 IP 주소
 
-## The situation
+## 상황
 
-An address set by hand works right away: it is there, `ping` answers, you move
-on. And it is gone at the next reload. It had never existed anywhere but in the
-kernel's memory.
+수동으로 IP 주소를 설정하면 당장은 잘 동작합니다. 주소도 할당되고 `ping` 응답도
+돌아오므로 그대로 다음 문제로 넘어가기 쉽습니다. 하지만 네트워크를 다시 불러오는 순간
+흔적도 없이 사라집니다. 커널 메모리에만 잠시 존재했을 뿐이기 때문입니다.
 
-Configuring the network means **declaring** it to the tool that owns it, and that
-tool is not the same on RHEL and on Debian. Same objective, two implementations:
-so this drill exists once, and its subject names neither.
+네트워크를 제대로 구성한다는 것은 이를 관리하는 도구에 설정을 **선언**하는 것입니다.
+다만 그 도구는 RHEL과 Debian에서 서로 다릅니다. 목표는 같고 구현만 다르므로 이 드릴은
+하나로 통합되어 있으며, 과제에서는 도구 이름을 따로 명시하지 않습니다.
 
-**Stopwatch**: 4 tasks, 20 minutes, no hints.
+**시간 제한**: 4개 과제, 20분, 힌트 없음.
 
-Everything happens on the dedicated `lab0` interface. **Never touch the
-management interface**, the one carrying your default route: its name changes
-with the provider and the distribution, and if you cut it you lose the machine.
+모든 작업은 전용 `lab0` 인터페이스에서 진행합니다. **관리용 인터페이스는 절대 건드리지
+마세요.** 기본 라우트를 담당하는 관리용 인터페이스의 이름은 프로바이더와 배포판에 따라
+다르며, 이 연결이 끊어지면 머신 접속을 잃게 됩니다.
 
-Read the subject: `dsoxlab challenge drill-network`.
+`dsoxlab challenge drill-network` 명령으로 과제 내용을 확인하세요.
 
-## Drill — static networking
+## 드릴 — 정적 네트워크
 
-**Format**: 4 tasks, 100 points, 20 minutes. **No hints.**
+**형식**: 4개 과제, 100점, 20분. **힌트 없음.**
 
-Everything happens on the **dedicated `lab0` interface** (dummy).
+모든 작업은 **전용 `lab0` 더미 인터페이스**에서 진행합니다.
 
-> **Never touch the management interface** — the one carrying your default
-> route. Cut it and you lose the machine, and the drill with it.
+> **관리용 인터페이스는 절대 건드리지 마세요.** 기본 라우트를 담당하는 인터페이스이며,
+> 연결을 끊으면 머신 접속과 함께 드릴 전체를 잃게 됩니다.
 
-The subject **does not name the tool**: use your distribution's.
+과제에서는 **도구 이름을 명시하지 않습니다**. 사용 중인 배포판의 도구를 사용하세요.
 
 ```bash
 dsoxlab check drill-network                  # AlmaLinux — nmcli
@@ -36,29 +36,30 @@ dsoxlab check drill-network --target ubuntu  # Ubuntu — netplan
 
 ---
 
-### Task 1 — A static address (25 pts)
+### 과제 1 — 정적 IP 주소 설정 (25 pts)
 
-**`lab0`** must carry **`203.0.113.20/24`**.
+**`lab0`** 인터페이스에 **`203.0.113.20/24`** 주소가 설정되어 있어야 합니다.
 
-### Task 2 — A static route (25 pts)
+### 과제 2 — 정적 라우트 설정 (25 pts)
 
-A route to **`192.0.2.0/24` via `203.0.113.1`**.
+**`192.0.2.0/24` 대역으로 `203.0.113.1`을 경유하는** 정적 라우트가 설정되어 있어야
+합니다.
 
-### Task 3 — MTU (25 pts)
+### 과제 3 — MTU 설정 (25 pts)
 
-**`lab0`** must carry an **MTU of 1400**.
+**`lab0`** 인터페이스의 **MTU가 1400으로** 설정되어 있어야 합니다.
 
-### Task 4 — Local name (25 pts)
+### 과제 4 — 로컬 호스트 이름 해석 (25 pts)
 
-**`lab-net.lab`** must resolve to **`203.0.113.20`**, with no DNS server
-involved.
+DNS 서버 없이 **`lab-net.lab`** 호스트 이름이 **`203.0.113.20`** 주소로 해석되어야
+합니다.
 
 ---
 
-**Everything is checked after a network reload.** What you typed by hand does not
-survive one.
+**모든 항목은 네트워크를 다시 불러온 뒤 검증합니다.** 수동으로 입력한 일시적인 설정은
+유지되지 않습니다.
 
-## Validate
+## 검증
 
 ```bash
 dsoxlab check drill-network

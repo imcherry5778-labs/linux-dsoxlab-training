@@ -1,6 +1,6 @@
 id: l1-navigate-filesystem
-title: Navigate the filesystem
-description: Use cd, ls, mkdir, cp, mv, rm to build a target directory tree from scratch.
+title: 파일 시스템 탐색
+description: cd, ls, mkdir, cp, mv, rm 명령어로 목표 디렉터리 트리를 처음부터 구축합니다.
 section: l1
 lab_type: lab
 level: l1

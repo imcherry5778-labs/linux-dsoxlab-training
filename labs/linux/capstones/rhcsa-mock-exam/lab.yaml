@@ -1,31 +1,31 @@
 id: rhcsa-mock-exam
-title: "RHCSA EX200 mock exam — 20 tasks across 2 VMs"
-description: "Performance-based RHCSA mock exam covering 10 RHCSA domains: storage (LVM, swap, NFS client), shell scripting, networking (static IP, firewalld), users/groups, ACLs, services (systemd units, timers, time client), SELinux (modes, contexts, booleans, port labels), software (DNF, Flatpak), boot recovery (rd.break root reset). 20 tasks scored on 100 points across 2 VMs (server + client). 70/100 to pass. No hints."
+title: "RHCSA EX200 모의시험 — VM 2대, 20개 과제"
+description: "RHCSA 10개 영역을 아우르는 실기 기반 RHCSA 모의시험입니다. 스토리지(LVM, 스왑, NFS 클라이언트), 셸 스크립팅, 네트워킹(정적 IP, firewalld), 사용자 및 그룹, ACL, 서비스(systemd 유닛, 타이머, 시간 클라이언트), SELinux(모드, 컨텍스트, 불리언, 포트 레이블), 소프트웨어(DNF, Flatpak), 부팅 복구(rd.break를 이용한 root 비밀번호 재설정)를 다룹니다. VM 2대(서버 + 클라이언트)에 걸쳐 20개 과제(100점 만점)를 수행하며, 합격 기준은 70/100점이고 힌트는 제공되지 않습니다."
 section: capstones
 lab_type: capstone
 level: l2
 track:
-  - capstones
+- capstones
 skills:
-  - lvm
-  - filesystems-xfs
-  - swap
-  - nfs-client
-  - users-groups
-  - acl-posix
-  - shell-scripting
-  - networking-static
-  - firewalld
-  - systemd-units
-  - systemd-timers
-  - time-client
-  - selinux-contexts
-  - selinux-booleans
-  - selinux-ports
-  - dnf
-  - flatpak
-  - boot-recovery
-  - ssh-hardening
+- lvm
+- filesystems-xfs
+- swap
+- nfs-client
+- users-groups
+- acl-posix
+- shell-scripting
+- networking-static
+- firewalld
+- systemd-units
+- systemd-timers
+- time-client
+- selinux-contexts
+- selinux-booleans
+- selinux-ports
+- dnf
+- flatpak
+- boot-recovery
+- ssh-hardening
 difficulty: advanced
 estimated_time: 180m
 
@@ -44,25 +44,25 @@ runtime:
   default: server
   snapshot_required: false
   targets:
-    - name: server
-      host: alma-rhcsa-1.lab
-      label_en: "Server (srv-rhcsa-1.lab) — 15 tasks: storage, shell script, services, SELinux"
-      label_fr: "Serveur (srv-rhcsa-1.lab) — 15 tâches : stockage, script shell, services, SELinux"
-    - name: client
-      host: alma-rhcsa-2.lab
-      label_en: "Client (srv-rhcsa-2.lab) — 5 tasks: NFS mount, time client, SSH key auth, root recovery"
-      label_fr: "Client (srv-rhcsa-2.lab) — 5 tâches : montage NFS, client de temps, SSH clé, recovery root"
+  - name: server
+    host: alma-rhcsa-1.lab
+    label_en: "Server (srv-rhcsa-1.lab) — 15 tasks: storage, shell script, services, SELinux"
+    label_fr: "Serveur (srv-rhcsa-1.lab) — 15 tâches : stockage, script shell, services, SELinux"
+  - name: client
+    host: alma-rhcsa-2.lab
+    label_en: "Client (srv-rhcsa-2.lab) — 5 tasks: NFS mount, time client, SSH key auth, root recovery"
+    label_fr: "Client (srv-rhcsa-2.lab) — 5 tâches : montage NFS, client de temps, SSH clé, recovery root"
 
 distros:
-  - almalinux10
-  - rhel10
+- almalinux10
+- rhel10
 doc_url: https://www.stephane-robert.info/docs/admin-serveurs/linux/certifications/rhcsa/
 validation:
   functional: true
   security: true
   persistence_after_reboot: true
 certification_tags:
-  - rhcsa
+- rhcsa
 
 # Capstone = pas de hints (mode examen). Le score affiché est binaire
 # par tâche (0 ou pondération). Le passing score est 70 conformément

@@ -1,33 +1,33 @@
 id: l1-find-files
-title: "Locate files with find by name, size and permissions"
-description: "Extract a project tree and use find to list files by name pattern, by size and by exact permissions — producing the results into files that are checked against the real tree."
+title: "find로 이름·크기·권한별 파일 검색"
+description: "프로젝트 디렉터리 아카이브를 압축 해제하고 find 명령으로 이름 패턴, 크기, 정확한 권한 조건에 맞는 파일을 찾아 결과 파일로 저장합니다."
 section: l1
 lab_type: lab
 level: l1
 track:
-  - fondamentaux
+- fondamentaux
 skills:
-  - find
-  - search
-  - permissions
-  - file-size
+- find
+- search
+- permissions
+- file-size
 difficulty: beginner
 estimated_time: 25m
 runtime:
   type: shell
   workdir: challenge/work
   fixtures:
-    - projet.tar.gz
+  - projet.tar.gz
 distros:
-  - debian12
-  - ubuntu24.04
-  - rhel10
-  - almalinux10
+- debian12
+- ubuntu24.04
+- rhel10
+- almalinux10
 doc_url: https://www.stephane-robert.info/docs/admin-serveurs/linux/fondamentaux/manipuler-fichiers-texte/rechercher-fichiers/
 validation:
   functional: true
   security: false
   persistence_after_reboot: false
 certification_tags:
-  - rhcsa
-  - lfcs
+- rhcsa
+- lfcs

@@ -1,15 +1,15 @@
 id: l4-podman-basic
-title: "Run a detached container with Podman"
-description: "Pull an image and run a named container detached, and prove it is up — the Podman basics for RHCSA containers."
+title: "Podman 백그라운드 컨테이너 실행"
+description: "이미지를 받아 이름을 지정한 백그라운드 컨테이너를 실행하고 정상 동작 여부를 검증하며, RHCSA를 위한 Podman 기초를 학습합니다."
 section: l4
 lab_type: lab
 level: l4
 track:
-  - conteneurs
+- conteneurs
 skills:
-  - podman
-  - containers
-  - images
+- podman
+- containers
+- images
 difficulty: intermediate
 estimated_time: 20m
 runtime:
@@ -20,17 +20,17 @@ runtime:
   default: rhel
   snapshot_required: false
   targets:
-    - name: rhel
-      host: alma-rhcsa-1.lab
-      label_en: "AlmaLinux 10 (podman)"
-      label_fr: "AlmaLinux 10 (podman)"
+  - name: rhel
+    host: alma-rhcsa-1.lab
+    label_en: "AlmaLinux 10 (podman)"
+    label_fr: "AlmaLinux 10 (podman)"
 distros:
-  - rhel10
-  - almalinux10
+- rhel10
+- almalinux10
 doc_url: https://www.stephane-robert.info/docs/conteneurs/moteurs-conteneurs/podman/
 validation:
   functional: true
   security: false
   persistence_after_reboot: false
 certification_tags:
-  - rhcsa
+- rhcsa

@@ -1,48 +1,40 @@
-# A per-project environment file
+# 프로젝트별 환경 설정 파일
 
-## The situation
+## 상황
 
-Real projects ship an environment file you `source` to set everything up in one
-shot: a few variables, one built from another, and a project-local `bin/` put
-first on `PATH` so its tools win. Write that file.
+실제 프로젝트에서는 `source` 명령 한 번으로 작업 환경을 모두 구성할 수 있도록 환경 설정 파일을 함께 제공합니다. 필요한 변수 몇 개를 정의하고, 한 변수를 다른 변수에 재사용하며, 프로젝트 내부의 `bin/` 디렉터리를 `PATH`의 맨 앞에 배치해 프로젝트 전용 도구가 우선 실행되도록 만드는 식입니다. 이 파일을 직접 작성해 보세요.
 
-The contract, the one the tests check: `env.sh`, in the work directory, once
-sourced (`source env.sh`), leaves the environment in this state:
+테스트가 검증하는 규격은 다음과 같습니다. 작업 디렉터리의 `env.sh`를 `source env.sh`로 불러왔을 때 환경이 다음 상태여야 합니다.
 
-1. `PROJET` is exported and equals `dsoxlab`;
-2. `EDITOR` is exported and equals `vim`;
-3. `GREETING` reuses `PROJET`: its value is `Bienvenue sur dsoxlab`;
-4. `PATH` starts with `$PWD/bin`, the project's `bin/` coming first.
+1. `PROJET`이 내보내기(export)되어 있고 값은 `dsoxlab`입니다.
+2. `EDITOR`가 내보내기(export)되어 있고 값은 `vim`입니다.
+3. `GREETING`은 `PROJET`을 재사용해 `Bienvenue sur dsoxlab` 값을 가집니다.
+4. `PATH`는 `$PWD/bin`으로 시작해 프로젝트의 `bin/` 디렉터리가 가장 먼저 탐색됩니다.
 
-The point: a variable only exists for child processes if it is published to
-them, and the order of `PATH` decides which binary wins when two share a name.
-The tests source your file in a subshell and launch a child process to confirm
-the variables are truly exported.
+핵심은 두 가지입니다. 변수는 내보내기(`export`)를 해야 자식 프로세스에서도 사용할 수 있고, 같은 이름의 바이너리가 여러 개 있을 때는 `PATH`의 순서에 따라 실행될 대상이 결정됩니다. 테스트에서는 서브셸에서 파일을 `source`한 뒤 자식 프로세스를 실행해 변수가 실제로 내보내기되었는지 확인합니다.
 
-Method in the companion guide:
+연계 가이드(영문)에서 자세한 방법을 확인할 수 있습니다:
 https://www.stephane-robert.info/en/docs/linux/fundamentals/shell-efficiency/environment-variables/
 
-## What is asked
+## 과제 내용
 
-### Mission
+### 미션
 
-Write `env.sh` in `challenge/work/`. Once sourced, it configures
-the project environment.
+`challenge/work/` 디렉터리에 `env.sh` 파일을 작성하세요. `source`로 불러왔을 때 프로젝트 환경을 구성해야 합니다.
 
-### Contract (after `source env.sh`)
+### 규격 (`source env.sh` 실행 후)
 
-1. `PROJET` exported = `dsoxlab`.
-2. `EDITOR` exported = `vim`.
-3. `GREETING` = `Bienvenue sur dsoxlab` (built from `$PROJET`).
-4. `PATH` starts with `$PWD/bin`.
+1. `PROJET` 내보내기(export) = `dsoxlab`.
+2. `EDITOR` 내보내기(export) = `vim`.
+3. `GREETING` = `Bienvenue sur dsoxlab` (`$PROJET`을 재사용해 구성).
+4. `PATH`가 `$PWD/bin`으로 시작함.
 
-### Constraints
+### 제약 조건
 
-- `export` to publish the variables, `$PWD/bin` at the head of `PATH`.
-- Validation **sources** your file in a subshell and launches a child to
-  verify the real export. Do not touch your actual `~/.bashrc`.
+- 변수를 내보내려면 `export`를 사용하고, `PATH`의 맨 앞에 `$PWD/bin`을 추가하세요.
+- 검증 과정에서는 서브셸에서 파일을 **직접 `source`하고** 자식 프로세스를 실행해 실제 내보내기 여부를 확인합니다. 실제 `~/.bashrc` 파일은 건드리지 마세요.
 
-### Validation
+### 검증
 
 ```bash
 dsoxlab check l1-env-profiles

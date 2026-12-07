@@ -1,34 +1,34 @@
 id: l1-bash-script
-title: "Write a first Bash script: variables, a loop and a condition"
-description: "Write rapport.sh that reads a status file passed as an argument, counts UP/DOWN with a loop, prints them, and exits non-zero when any host is down."
+title: "첫 Bash 스크립트 작성: 변수, 반복문, 조건문"
+description: "인수로 전달된 상태 파일을 읽어 반복문으로 UP/DOWN 수를 집계·출력하고, 중단된 호스트가 있으면 0이 아닌 종료 코드로 종료하는 rapport.sh 스크립트를 작성합니다."
 section: l1
 lab_type: lab
 level: l1
 track:
-  - fondamentaux
+- fondamentaux
 skills:
-  - bash
-  - script
-  - loop
-  - condition
-  - exit-code
+- bash
+- script
+- loop
+- condition
+- exit-code
 difficulty: beginner
 estimated_time: 35m
 runtime:
   type: shell
   workdir: challenge/work
   fixtures:
-    - serveurs.txt
+  - serveurs.txt
 distros:
-  - debian12
-  - ubuntu24.04
-  - rhel10
-  - almalinux10
+- debian12
+- ubuntu24.04
+- rhel10
+- almalinux10
 doc_url: https://www.stephane-robert.info/docs/admin-serveurs/linux/fondamentaux/efficace-shell/premier-script/
 validation:
   functional: true
   security: false
   persistence_after_reboot: false
 certification_tags:
-  - rhcsa
-  - lfcs
+- rhcsa
+- lfcs

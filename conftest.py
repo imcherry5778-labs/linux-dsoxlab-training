@@ -315,9 +315,9 @@ def pytest_runtest_call(item) -> None:
     if item.get_closest_marker("garde_fou") and not _TACHES_REUSSIES.get(str(item.path)):
         pytest.fail(
             message(
-                en="Guardrail not counted: no lab task is completed yet. It "
-                "checks what your fix must not break, and only awards points "
-                "once the fix has started.",
+                en="가드레일 미채점: 아직 완료된 실습 과제가 없습니다. 가드레일은 "
+                "복구 작업 중 기존 시스템을 망가뜨리지 않았는지 확인하는 항목으로, "
+                "과제를 하나 이상 완료한 뒤에만 점수가 반영됩니다.",
                 fr="Garde-fou non compté : aucune tâche du lab n'est encore faite. Il "
                 "vérifie ce que ta réparation ne doit pas casser, et ne vaut des "
                 "points qu'une fois la réparation commencée.",

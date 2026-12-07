@@ -1,56 +1,61 @@
-# SELinux, and what does not survive
+# SELinux, 그리고 유지되지 않는 설정
 
-## The situation
+## 상황
 
-The reflex that fails RHCSA candidates: flip SELinux into enforcing on the fly,
-and move on. It works, until the reboot. Same story with a file context set by
-hand: the service starts, all is well, and the first relabel wipes it.
+RHCSA 응시자가 가장 자주 저지르는 실수가 있습니다. 실행 중인 시스템에서 SELinux를
+강제(`enforcing`) 모드로 즉석 전환하고 그대로 다음 문제로 넘어가는 것입니다. 당장은
+잘 동작하지만 재부팅하면 무너집니다. 파일 컨텍스트를 수동으로 지정한 경우도 마찬가지입니다.
+서비스가 정상 기동되어 문제가 없어 보이지만, 첫 번째 재레이블링(relabel)이 실행되는 순간
+설정이 초기화됩니다.
 
-SELinux has a **runtime** and a **policy**. What you change at runtime is
-temporary, what you write into the policy survives. Every task in this drill is
-built on that distinction.
+SELinux에는 **런타임(runtime)** 영역과 **정책(policy)** 영역이 따로 있습니다. 런타임에서
+변경한 내용은 일시적이며, 정책에 기록한 내용만 영구적으로 유지됩니다. 이 드릴의 모든 과제는
+바로 이 구분을 중심으로 설계되어 있습니다.
 
-This drill is a **stopwatch**: 4 tasks, 20 minutes, no hints. RHCSA only; Debian
-has AppArmor, an entirely different model, drilled in `drill-apparmor`.
+이 드릴은 **시간 제한 실전 훈련**입니다. 4개 과제, 20분, 힌트는 제공되지 않습니다.
+RHCSA 전용이며, Debian은 완전히 다른 모델인 AppArmor를 사용하므로 `drill-apparmor`에서
+따로 훈련합니다.
 
-Read the subject: `dsoxlab challenge drill-selinux`.
+`dsoxlab challenge drill-selinux` 명령으로 과제 내용을 확인하세요.
 
-## Drill — SELinux
+## 드릴 — SELinux
 
-**Format**: 4 tasks, 100 points, 20 minutes. **No hints.**
+**형식**: 4개 과제, 100점, 20분. **힌트 없음.**
 
 ```bash
 dsoxlab check drill-selinux
 ```
 
-SELinux is currently in **permissive**, a context is wrong, a boolean is off.
+현재 SELinux는 **허용(`permissive`) 모드**로 되어 있고, 파일 컨텍스트 하나가 잘못되어 있으며,
+불리언 하나가 꺼져 있습니다.
 
 ---
 
-### Task 1 — Enforcing, for good (25 pts)
+### 과제 1 — 영구적인 강제(enforcing) 모드 적용 (25 pts)
 
-SELinux must be **enforcing now**, and still be after a **reboot**.
+SELinux는 **지금 즉시 강제(`enforcing`) 모드**여야 하며, **재부팅 후에도** 그대로 유지되어야
+합니다.
 
-### Task 2 — The right context (25 pts)
+### 과제 2 — 올바른 파일 컨텍스트 설정 (25 pts)
 
-`/srv/web/index.html` must carry the **`httpd_sys_content_t`** context — and
-keep it **after a relabel**.
+`/srv/web/index.html`에 **`httpd_sys_content_t` 컨텍스트**가 적용되어야 하며,
+**재레이블링 후에도** 유지되어야 합니다.
 
-### Task 3 — The boolean (25 pts)
+### 과제 3 — 불리언 활성화 (25 pts)
 
-**`httpd_can_network_connect`** must be **on**, and stay on after a reboot.
+**`httpd_can_network_connect`** 불리언은 **`on` 상태**여야 하며, 재부팅 후에도 그대로
+유지되어야 합니다.
 
-### Task 4 — A non-standard port (25 pts)
+### 과제 4 — 비표준 포트 레이블 지정 (25 pts)
 
-Port **`8888/tcp`** must carry the **`http_port_t`** label, so a web service can
-bind to it.
+웹 서비스가 바인딩할 수 있도록 **`8888/tcp` 포트**에 **`http_port_t` 레이블**이
+지정되어야 합니다.
 
 ---
 
-**Your contexts are checked after a relabel.** What the policy does not know
-does not survive.
+**컨텍스트는 재레이블링 이후에 검증합니다.** 정책에 등록되지 않은 설정은 유지되지 않습니다.
 
-## Validate
+## 검증
 
 ```bash
 dsoxlab check drill-selinux

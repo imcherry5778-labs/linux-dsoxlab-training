@@ -1,16 +1,16 @@
 id: l2-storage-performance
-title: "Tune a mount for performance with noatime (persistently)"
-description: "A read-heavy filesystem wastes I/O writing access times. Add the noatime mount option, make it active and persistent in /etc/fstab."
+title: "noatime 옵션으로 마운트 성능 최적화"
+description: "읽기 작업이 많은 파일 시스템의 불필요한 접근 시간 기록 I/O를 줄이기 위해 noatime 마운트 옵션을 적용하고 /etc/fstab에 영구 등록합니다."
 section: l2
 lab_type: lab
 level: l2
 track:
-  - stockage
+- stockage
 skills:
-  - mount-options
-  - noatime
-  - performance
-  - fstab
+- mount-options
+- noatime
+- performance
+- fstab
 difficulty: intermediate
 estimated_time: 20m
 runtime:
@@ -21,18 +21,18 @@ runtime:
   default: rhel
   snapshot_required: false
   targets:
-    - name: rhel
-      host: alma-rhcsa-1.lab
-      label_en: "AlmaLinux 10 (noatime, remount, fstab)"
-      label_fr: "AlmaLinux 10 (noatime, remount, fstab)"
+  - name: rhel
+    host: alma-rhcsa-1.lab
+    label_en: "AlmaLinux 10 (noatime, remount, fstab)"
+    label_fr: "AlmaLinux 10 (noatime, remount, fstab)"
 distros:
-  - rhel10
-  - almalinux10
-  - ubuntu24.04
+- rhel10
+- almalinux10
+- ubuntu24.04
 doc_url: https://www.stephane-robert.info/docs/admin-serveurs/linux/stockage/performances-disques/
 validation:
   functional: true
   security: false
   persistence_after_reboot: true
 certification_tags:
-  - lfcs
+- lfcs

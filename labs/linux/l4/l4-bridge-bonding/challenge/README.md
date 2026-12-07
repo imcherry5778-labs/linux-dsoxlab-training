@@ -1,43 +1,34 @@
-# Aggregate two links for redundancy
+# 이중화를 위한 두 네트워크 링크 집계
 
-## The situation
+## 상황
 
-Two network links should act as one, with failover: if the active one drops, the
-other takes over. That's a **bond** in `active-backup` mode, with `miimon=100`.
-On top of it sits a **bridge** — the layer where VMs or containers would attach.
-Build both with NetworkManager, on dedicated interfaces, and make it persistent.
+두 개의 네트워크 링크가 장애 조치(failover) 기능을 갖춘 하나의 링크처럼 동작해야 합니다. 활성 링크가 끊어지면 대기 링크가 즉시 역할을 이어받습니다. 이를 `miimon=100` 옵션이 적용된 `active-backup` 모드의 **본드(bond)** 구성이라고 합니다. 그 위에는 가상 머신이나 컨테이너가 연결되는 계층인 **브리지(bridge)** 계층을 올립니다. NetworkManager를 사용해 전용 인터페이스에 두 구성을 모두 만들고 영구적으로 유지되도록 설정하세요.
 
-You work on `dummy1`, `dummy2`, `bond0` and `br0`. **Never touch the management
-interface** — the one carrying your default route: it is your link to the box.
+작업 대상은 `dummy1`, `dummy2`, `bond0`, `br0`입니다. **관리 인터페이스는 절대 건드리지 마세요.** 기본 라우트를 담당하는 인터페이스는 현재 머신에 접속하는 연결 통로입니다.
 
-The point: a bond aggregates links (`active-backup` = redundancy, one active at a
-time, `miimon` polls link state), and a bridge sits above to give a single L2
-domain. NetworkManager keeps each one as a connection profile on disk, and that
-profile is what makes the whole thing survive a reboot.
+핵심 원리는 다음과 같습니다. 본드는 여러 링크를 하나로 집계하며(`active-backup`은 한 번에 하나의 링크만 활성화해 이중화를 제공하고, `miimon`은 링크 상태를 주기적으로 점검합니다), 브리지는 그 위에서 단일 L2 도메인을 제공합니다. NetworkManager는 각 구성을 디스크의 연결 프로필로 저장하며, 이 프로필 덕분에 재부팅 후에도 전체 구성이 유지됩니다.
 
-Method in the companion guide:
+연계 가이드(영문)에서 자세한 방법을 확인할 수 있습니다:
 https://www.stephane-robert.info/en/docs/linux/networking/bond-bridge/
 
-## What is asked
+## 과제 내용
 
-### Mission
+### 미션
 
-Aggregate two links: an `active-backup` bond with two slaves, under a bridge.
+두 슬레이브 인터페이스로 `active-backup` 본드를 구성하고, 그 위에 브리지를 올려 두 링크를 집계하세요.
 
-### Goal (expected state)
+### 목표 (기대 상태)
 
-1. `bond0` is a bond in `active-backup` mode, slaves `dummy1` + `dummy2`
-   (`/proc/net/bonding/bond0`).
-2. `br0` is a bridge and `bond0` is one of its ports
-   (`/sys/class/net/br0/brif/`).
-3. The connection profiles persist on disk.
+1. `bond0`이 `dummy1`과 `dummy2`를 슬레이브로 하는 `active-backup` 모드의 본드로 구성되어 있습니다 (`/proc/net/bonding/bond0`).
+2. `br0`이 브리지로 구성되어 있으며 `bond0`이 그 포트 중 하나입니다 (`/sys/class/net/br0/brif/`).
+3. 연결 프로필이 디스크에 영구 저장되어 있습니다.
 
-### Constraints
+### 제약 조건
 
-- **Never touch the management interface** — the one carrying your default route. Work only on the dedicated interfaces.
-- Validation reads the bonding state, the bridge ports and the on-disk profiles.
+- **관리 인터페이스는 절대 건드리지 마세요.** 기본 라우트를 담당하는 인터페이스를 제외하고 전용 인터페이스에서만 작업하세요.
+- 검증 과정에서는 본딩 상태, 브리지 포트, 디스크에 저장된 연결 프로필을 확인합니다.
 
-### Validation
+### 검증
 
 ```bash
 dsoxlab check l4-bridge-bonding

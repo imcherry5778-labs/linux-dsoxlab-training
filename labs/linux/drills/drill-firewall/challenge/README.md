@@ -1,27 +1,27 @@
-# The firewall, and the rule that vanishes
+# 방화벽, 그리고 사라지는 규칙
 
-## The situation
+## 상황
 
-Every RHCSA candidate has done it: open the port, test it, it works, move on, and
-lose the points, because the rule was never made permanent. It lived in memory
-and died at the first reload.
+RHCSA 응시자라면 누구나 한 번쯤 겪는 실수가 있습니다. 포트를 열고 테스트까지 통과해
+다음 문제로 넘어갔는데 점수를 잃는 경우입니다. 규칙을 영구 적용하지 않았기 때문입니다.
+메모리에만 남아 있던 규칙은 방화벽을 처음 다시 불러오는 순간 사라집니다.
 
-This drill is a **stopwatch**: 5 tasks, 20 minutes, no hints. The objective is
-the same on both certifications; only the tool changes with the distribution, so
-the subject does not name it.
+이 드릴은 **시간 제한 실전 훈련**입니다. 5개 과제, 20분, 힌트는 제공되지 않습니다.
+두 자격증의 목표는 동일하고 배포판에 따라 도구만 달라지므로 과제에서 도구 이름은
+따로 명시하지 않습니다.
 
-One thing not to forget: you work over SSH. A firewall that closes on you costs
-you the machine, and every remaining task with it.
+한 가지 꼭 기억하세요. 지금 SSH로 연결해 작업하고 있습니다. 방화벽이 자신의 연결을
+차단하면 머신 접속을 잃고 남은 과제까지 모두 놓치게 됩니다.
 
-Read the subject: `dsoxlab challenge drill-firewall`.
+`dsoxlab challenge drill-firewall` 명령으로 과제 내용을 확인하세요.
 
-## Drill — firewall
+## 드릴 — 방화벽
 
-**Format**: 5 tasks, 100 points, 20 minutes. **No hints.**
+**형식**: 5개 과제, 100점, 20분. **힌트 없음.**
 
-The subject **does not name the tool**: use your distribution's.
+과제에서는 **도구 이름을 명시하지 않습니다**. 사용 중인 배포판의 도구를 사용하세요.
 
-> **Careful**: you are working over SSH. Lose it and you lose the drill.
+> **주의**: 현재 SSH로 작업 중입니다. SSH 연결을 잃으면 드릴 전체를 실패하게 됩니다.
 
 ```bash
 dsoxlab check drill-firewall                  # AlmaLinux — firewalld
@@ -30,32 +30,33 @@ dsoxlab check drill-firewall --target ubuntu  # Ubuntu — ufw
 
 ---
 
-### Task 1 — Bring it up (20 pts)
+### 과제 1 — 방화벽 활성화 (20 pts)
 
-The firewall must be **active**, and must still be there **after a reboot**.
+방화벽이 **활성(active)** 상태여야 하며, **재부팅 후에도** 계속 동작해야 합니다.
 
-### Task 2 — HTTP (20 pts)
+### 과제 2 — HTTP 허용 (20 pts)
 
-Allow **`80/tcp`**.
+**`80/tcp`** 포트를 허용하세요.
 
-### Task 3 — The application (20 pts)
+### 과제 3 — 애플리케이션 포트 허용 (20 pts)
 
-Allow **`8443/tcp`**.
+**`8443/tcp`** 포트를 허용하세요.
 
-### Task 4 — Keep the door open (20 pts)
+### 과제 4 — SSH 접속 유지 (20 pts)
 
-**SSH must remain allowed.**
+**SSH는 계속 허용된 상태여야 합니다.**
 
-### Task 5 — Telnet, never (20 pts)
+### 과제 5 — Telnet 명시적 거부 (20 pts)
 
-**`23/tcp`** must be **explicitly rejected** — not merely "not allowed".
+**`23/tcp`** 포트는 단순히 '허용하지 않음' 상태가 아니라 **명시적으로 거부되도록** 설정해야
+합니다.
 
 ---
 
-**Your rules are checked after a firewall reload.** A rule that does not survive
-one does not count.
+**설정한 규칙은 방화벽을 다시 불러온 뒤 검증합니다.** 재로드 후 유지되지 않는 규칙은
+인정되지 않습니다.
 
-## Validate
+## 검증
 
 ```bash
 dsoxlab check drill-firewall

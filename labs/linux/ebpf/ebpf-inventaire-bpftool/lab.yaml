@@ -1,17 +1,17 @@
 id: ebpf-inventaire-bpftool
-title: "Inventory the loaded eBPF programs with bpftool and stop the service that carries one"
-description: "A service with a harmless name loads an eBPF program into the kernel. List the programs with bpftool, find which process and which systemd service carry the unknown one, name its type, then stop the service and keep it from coming back, without touching the programs systemd loads."
+title: "bpftool로 eBPF 프로그램 점검 및 미인가 서비스 중지"
+description: "평범한 이름의 서비스가 커널에 eBPF 프로그램을 적재하고 있습니다. bpftool로 적재된 프로그램 목록을 점검하고, 정체불명의 프로그램을 보유한 프로세스와 systemd 서비스를 찾아 유형을 기록한 뒤, systemd가 적재한 정상 프로그램은 건드리지 않고 해당 서비스를 영구 중지합니다."
 section: ebpf
 lab_type: lab
 level: l4
 track:
-  - securiser
+- securiser
 skills:
-  - ebpf
-  - bpftool
-  - systemd
-  - inventory
-  - incident-response
+- ebpf
+- bpftool
+- systemd
+- inventory
+- incident-response
 difficulty: intermediate
 estimated_time: 25m
 runtime:
@@ -22,18 +22,18 @@ runtime:
   default: rhel
   snapshot_required: false
   targets:
-    - name: rhel
-      host: alma-rhcsa-1.lab
-      label_en: "AlmaLinux 10 (bpftool 7.7, bpftrace 0.24, kernel 6.12)"
-      label_fr: "AlmaLinux 10 (bpftool 7.7, bpftrace 0.24, noyau 6.12)"
-    - name: ubuntu
-      host: ubuntu-lfcs-1.lab
-      label_en: "Ubuntu 24.04 (bpftool 7.4, bpftrace 0.20, kernel 6.8)"
-      label_fr: "Ubuntu 24.04 (bpftool 7.4, bpftrace 0.20, noyau 6.8)"
+  - name: rhel
+    host: alma-rhcsa-1.lab
+    label_en: "AlmaLinux 10 (bpftool 7.7, bpftrace 0.24, kernel 6.12)"
+    label_fr: "AlmaLinux 10 (bpftool 7.7, bpftrace 0.24, noyau 6.12)"
+  - name: ubuntu
+    host: ubuntu-lfcs-1.lab
+    label_en: "Ubuntu 24.04 (bpftool 7.4, bpftrace 0.20, kernel 6.8)"
+    label_fr: "Ubuntu 24.04 (bpftool 7.4, bpftrace 0.20, noyau 6.8)"
 distros:
-  - almalinux10
-  - rhel10
-  - ubuntu24.04
+- almalinux10
+- rhel10
+- ubuntu24.04
 doc_url: https://www.stephane-robert.info/docs/admin-serveurs/linux/ebpf/durcissement/surface-attaque-bpf/
 validation:
   functional: true

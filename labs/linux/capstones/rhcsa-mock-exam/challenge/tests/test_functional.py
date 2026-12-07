@@ -49,19 +49,19 @@ def test_01_partition_gpt_vdb(srv1):
     """Tâche 1 : /dev/vdb a une table GPT et 2 partitions ~4 GiB."""
     out = srv1.run("parted -s /dev/vdb print")
     assert out.rc == 0, message(
-        en=f"parted /dev/vdb failed: {out.stderr}",
+        en=f"parted /dev/vdb 실행에 실패했습니다: {out.stderr}",
         fr=f"parted /dev/vdb échoue : {out.stderr}",
         ko=f"parted /dev/vdb 실행에 실패했습니다: {out.stderr}",
     )
     assert "gpt" in out.stdout.lower(), message(
-        en="A GPT partition table is expected on /dev/vdb",
+        en="/dev/vdb에 GPT 파티션 테이블이 필요합니다.",
         fr="Table de partitions GPT attendue sur /dev/vdb",
         ko="/dev/vdb에 GPT 파티션 테이블이 필요합니다.",
     )
     # 2 partitions visibles
     parts = re.findall(r"^\s*(\d+)\s+", out.stdout, re.MULTILINE)
     assert len(parts) >= 2, message(
-        en=f"At least 2 partitions expected, found: {len(parts)}",
+        en=f"파티션이 최소 2개 필요합니다. 확인된 개수: {len(parts)}",
         fr=f"Au moins 2 partitions attendues, trouvé : {len(parts)}",
         ko=f"파티션이 최소 2개 필요합니다. 확인된 개수: {len(parts)}",
     )
@@ -73,33 +73,33 @@ def test_02_lvm_lvdata_mounted_on_data(srv1):
     # VG existe
     vg = srv1.run("vgs --noheadings -o vg_name vgapp")
     assert vg.rc == 0 and "vgapp" in vg.stdout, message(
-        en="VG vgapp missing",
+        en="볼륨 그룹(VG) vgapp이 없습니다.",
         fr="VG vgapp absent",
         ko="볼륨 그룹(VG) vgapp이 없습니다.",
     )
     # LV existe avec ~3 GiB initial (peut avoir été étendu dans tâche 3)
     lv = srv1.run("lvs --noheadings -o lv_name vgapp/lvdata")
     assert lv.rc == 0 and "lvdata" in lv.stdout, message(
-        en="LV lvdata missing",
+        en="논리 볼륨(LV) lvdata가 없습니다.",
         fr="LV lvdata absent",
         ko="논리 볼륨(LV) lvdata가 없습니다.",
     )
     # Monté sur /data en XFS
     mp = srv1.mount_point("/data")
     assert mp.exists, message(
-        en="/data is not a mount point",
+        en="/data가 마운트 지점이 아닙니다.",
         fr="/data n'est pas un point de montage",
         ko="/data가 마운트 지점이 아닙니다.",
     )
     assert mp.filesystem == "xfs", message(
-        en=f"Filesystem xfs expected, found {mp.filesystem}",
+        en=f"파일 시스템은 xfs여야 합니다. 확인된 값: {mp.filesystem}",
         fr=f"FS attendu xfs, trouvé {mp.filesystem}",
         ko=f"파일 시스템은 xfs여야 합니다. 확인된 값: {mp.filesystem}",
     )
     # Persistant via UUID dans /etc/fstab (pas par chemin /dev/...)
     fstab = srv1.file("/etc/fstab").content_string
     assert re.search(r"^UUID=\S+\s+/data\s+xfs", fstab, re.MULTILINE), message(
-        en="The /data mount must be declared in /etc/fstab by UUID, as XFS",
+        en="/data 마운트는 /etc/fstab에 UUID 기준 XFS로 선언되어야 합니다.",
         fr="Le mount /data doit être déclaré dans /etc/fstab par UUID en XFS",
         ko="/data 마운트는 /etc/fstab에 UUID 기준 XFS로 선언되어야 합니다.",
     )
@@ -110,13 +110,13 @@ def test_03_lvdata_extended_to_3_5g(srv1):
     """Tâche 3 : lvdata étendu à 3.5 GiB et XFS reflète la nouvelle taille."""
     lv = srv1.run("lvs --noheadings --units g -o lv_size vgapp/lvdata")
     assert lv.rc == 0, message(
-        en=f"Cannot read the size of vgapp/lvdata: {lv.stderr.strip()}",
+        en=f"vgapp/lvdata의 크기를 읽을 수 없습니다: {lv.stderr.strip()}",
         fr=f"Impossible de lire la taille de vgapp/lvdata : {lv.stderr.strip()}",
         ko=f"vgapp/lvdata의 크기를 읽을 수 없습니다: {lv.stderr.strip()}",
     )
     size = float(lv.stdout.strip().rstrip("g").replace(",", "."))
     assert size >= 3.45, message(
-        en=f"lvdata must be at least 3.5 GiB, found {size}",
+        en=f"lvdata 크기는 최소 3.5 GiB여야 합니다. 확인된 크기: {size}",
         fr=f"lvdata doit faire au moins 3.5 GiB, trouvé {size}",
         ko=f"lvdata 크기는 최소 3.5 GiB여야 합니다. 확인된 크기: {size}",
     )
@@ -124,7 +124,7 @@ def test_03_lvdata_extended_to_3_5g(srv1):
     df = srv1.run("df -BG --output=size /data | tail -1")
     df_size = int(df.stdout.strip().rstrip("G"))
     assert df_size >= 3, message(
-        en=f"XFS on /data must reflect the extension: {df_size}G",
+        en=f"/data의 XFS 파일 시스템에 확장이 반영되어야 합니다: {df_size}G",
         fr=f"XFS sur /data doit refléter l'extension : {df_size}G",
         ko=f"/data의 XFS 파일 시스템에 확장이 반영되어야 합니다: {df_size}G",
     )
@@ -135,12 +135,12 @@ def test_04_swapfile_active_persistent(srv1):
     """Tâche 4 : /swapfile 512 MiB activé et persistant via fstab."""
     f = srv1.file("/swapfile")
     assert f.exists, message(
-        en="/swapfile missing",
+        en="/swapfile이 없습니다.",
         fr="/swapfile manquant",
         ko="/swapfile이 없습니다.",
     )
     assert f.size >= 500 * 1024 * 1024, message(
-        en=f"Size too small: {f.size} bytes",
+        en=f"파일 크기가 너무 작습니다: {f.size} 바이트",
         fr=f"Taille trop petite : {f.size} bytes",
         ko=f"파일 크기가 너무 작습니다: {f.size} 바이트",
     )
@@ -150,14 +150,14 @@ def test_04_swapfile_active_persistent(srv1):
     # « /swapfile2 » resté d'un autre essai.
     actifs = [x.strip() for x in swap.stdout.splitlines() if x.strip()]
     assert "/swapfile" in actifs, message(
-        en=f"/swapfile not activated through swapon. Active swaps: {actifs or 'none'}",
+        en=f"/swapfile이 swapon으로 활성화되지 않았습니다. 활성 스왑: {actifs or 'none'}",
         fr=f"/swapfile pas activé via swapon. Swaps actifs : {actifs or 'aucun'}",
         ko=f"/swapfile이 swapon으로 활성화되지 않았습니다. 활성 스왑: {actifs or 'none'}",
     )
     # Persistant
     fstab = srv1.file("/etc/fstab").content_string
     assert re.search(r"^/swapfile\s+\S+\s+swap", fstab, re.MULTILINE), message(
-        en="/swapfile absent from /etc/fstab",
+        en="/etc/fstab에 /swapfile 항목이 없습니다.",
         fr="/swapfile absent de /etc/fstab",
         ko="/etc/fstab에 /swapfile 항목이 없습니다.",
     )
@@ -179,12 +179,12 @@ def test_05_rapport_groupe_script(srv1):
     """
     script = srv1.file("/usr/local/bin/rapport-groupe.sh")
     assert script.exists, message(
-        en="/usr/local/bin/rapport-groupe.sh is missing",
+        en="/usr/local/bin/rapport-groupe.sh 파일이 없습니다.",
         fr="/usr/local/bin/rapport-groupe.sh est absent",
         ko="/usr/local/bin/rapport-groupe.sh 파일이 없습니다.",
     )
     assert script.mode & 0o111, message(
-        en=f"The script is not executable (mode {oct(script.mode)})",
+        en=f"스크립트에 실행 권한이 없습니다 (권한 모드: {oct(script.mode)}).",
         fr=f"Le script n'est pas exécutable (mode {oct(script.mode)})",
         ko=f"스크립트에 실행 권한이 없습니다 (권한 모드: {oct(script.mode)}).",
     )
@@ -192,12 +192,12 @@ def test_05_rapport_groupe_script(srv1):
     # Sans argument : code 2, rien sur stdout.
     vide = srv1.run("/usr/local/bin/rapport-groupe.sh")
     assert vide.rc == 2, message(
-        en=f"With no argument, exit code 2 expected, got {vide.rc}",
+        en=f"인자가 없을 때 종료 코드는 2여야 합니다. 확인된 값: {vide.rc}",
         fr=f"Sans argument, code de retour attendu 2, obtenu {vide.rc}",
         ko=f"인자가 없을 때 종료 코드는 2여야 합니다. 확인된 값: {vide.rc}",
     )
     assert vide.stdout.strip() == "", message(
-        en=f"With no argument, standard output must stay empty: {vide.stdout!r}",
+        en=f"인자가 없을 때 표준 출력은 비어 있어야 합니다: {vide.stdout!r}",
         fr=f"Sans argument, la sortie standard doit rester vide : {vide.stdout!r}",
         ko=f"인자가 없을 때 표준 출력은 비어 있어야 합니다: {vide.stdout!r}",
     )
@@ -205,12 +205,12 @@ def test_05_rapport_groupe_script(srv1):
     # Groupe inconnu : code 3, rien sur stdout.
     inconnu = srv1.run("/usr/local/bin/rapport-groupe.sh groupe-qui-nexiste-pas")
     assert inconnu.rc == 3, message(
-        en=f"Unknown group, exit code 3 expected, got {inconnu.rc}",
+        en=f"존재하지 않는 그룹일 때 종료 코드는 3이어야 합니다. 확인된 값: {inconnu.rc}",
         fr=f"Groupe inconnu, code de retour attendu 3, obtenu {inconnu.rc}",
         ko=f"존재하지 않는 그룹일 때 종료 코드는 3이어야 합니다. 확인된 값: {inconnu.rc}",
     )
     assert inconnu.stdout.strip() == "", message(
-        en=f"Unknown group, standard output must stay empty: {inconnu.stdout!r}",
+        en=f"존재하지 않는 그룹일 때 표준 출력은 비어 있어야 합니다: {inconnu.stdout!r}",
         fr=f"Groupe inconnu, la sortie standard doit rester vide : {inconnu.stdout!r}",
         ko=f"존재하지 않는 그룹일 때 표준 출력은 비어 있어야 합니다: {inconnu.stdout!r}",
     )
@@ -218,16 +218,16 @@ def test_05_rapport_groupe_script(srv1):
     # Groupe existant : une ligne par membre, verdict conforme au disque.
     res = srv1.run("/usr/local/bin/rapport-groupe.sh evaluation")
     assert res.rc == 0, message(
-        en=f"On an existing group, exit code 0 expected, got {res.rc}",
+        en=f"존재하는 그룹일 때 종료 코드는 0이어야 합니다. 확인된 값: {res.rc}",
         fr=f"Sur un groupe existant, code de retour attendu 0, obtenu {res.rc}",
         ko=f"존재하는 그룹일 때 종료 코드는 0이어야 합니다. 확인된 값: {res.rc}",
     )
     lignes = {ligne.strip() for ligne in res.stdout.splitlines() if ligne.strip()}
     attendu = {"eva-jean:OK", "eva-marie:OK", "eva-paul:ABSENT"}
     assert lignes == attendu, message(
-        en="The report does not match the state of the home directories.\n"
-        f"  expected: {sorted(attendu)}\n"
-        f"  got     : {sorted(lignes)}",
+        en="보고서 출력이 홈 디렉터리 상태와 일치하지 않습니다.\n"
+        f"  기대값: {sorted(attendu)}\n"
+        f"  실제값: {sorted(lignes)}",
         fr="Le rapport ne correspond pas à l'état des répertoires personnels.\n"
         f"  attendu : {sorted(attendu)}\n"
         f"  obtenu  : {sorted(lignes)}",
@@ -244,29 +244,29 @@ def test_06_appuser_uid_password_aging(srv1):
     """Tâche 6 : appuser UID 1500, max 60j, warn 7j."""
     u = srv1.user("appuser")
     assert u.exists, message(
-        en="appuser missing",
+        en="appuser 계정이 없습니다.",
         fr="appuser absent",
         ko="appuser 계정이 없습니다.",
     )
     assert u.uid == 1500, message(
-        en=f"UID 1500 expected, found {u.uid}",
+        en=f"UID는 1500이어야 합니다. 확인된 값: {u.uid}",
         fr=f"UID attendu 1500, trouvé {u.uid}",
         ko=f"UID는 1500이어야 합니다. 확인된 값: {u.uid}",
     )
     assert u.shell == "/bin/bash", message(
-        en=f"appuser's shell must be /bin/bash (seen: {u.shell})",
+        en=f"appuser의 셸은 /bin/bash여야 합니다 (확인된 값: {u.shell}).",
         fr=f"Le shell d'appuser doit être /bin/bash (vu : {u.shell})",
         ko=f"appuser의 셸은 /bin/bash여야 합니다 (확인된 값: {u.shell}).",
     )
     chage = srv1.run("chage -l appuser")
     assert "Maximum number of days between password change\t: 60" in chage.stdout or \
            re.search(r"Maximum.*:\s*60", chage.stdout), message(
-        en="Max age != 60",
+        en="비밀번호 최대 사용 기간이 60일이 아닙니다.",
         fr="Max age != 60",
         ko="비밀번호 최대 사용 기간이 60일이 아닙니다.",
     )
     assert re.search(r"warning.*:\s*7", chage.stdout, re.IGNORECASE), message(
-        en="Warn != 7",
+        en="비밀번호 만료 경고 기간이 7일이 아닙니다.",
         fr="Warn != 7",
         ko="비밀번호 만료 경고 기간이 7일이 아닙니다.",
     )
@@ -277,35 +277,35 @@ def test_07_developers_group_and_shared_dir(srv1):
     """Tâche 7 : groupe developers GID 2000 + /srv/shared setgid."""
     g = srv1.group("developers")
     assert g.exists, message(
-        en="group developers missing",
+        en="developers 그룹이 없습니다.",
         fr="groupe developers absent",
         ko="developers 그룹이 없습니다.",
     )
     assert g.gid == 2000, message(
-        en=f"GID 2000 expected, found {g.gid}",
+        en=f"GID는 2000이어야 합니다. 확인된 값: {g.gid}",
         fr=f"GID attendu 2000, trouvé {g.gid}",
         ko=f"GID는 2000이어야 합니다. 확인된 값: {g.gid}",
     )
     assert "appuser" in g.members and "devuser" in g.members, message(
-        en="appuser and devuser must be in developers",
+        en="appuser와 devuser가 모두 developers 그룹에 속해야 합니다.",
         fr="appuser et devuser doivent être dans developers",
         ko="appuser와 devuser가 모두 developers 그룹에 속해야 합니다.",
     )
     d = srv1.file("/srv/shared")
     assert d.is_directory, message(
-        en="/srv/shared missing",
+        en="/srv/shared 디렉터리가 없습니다.",
         fr="/srv/shared absent",
         ko="/srv/shared 디렉터리가 없습니다.",
     )
     assert d.group == "developers", message(
-        en=f"group developers expected, found {d.group}",
+        en=f"소유 그룹은 developers여야 합니다. 확인된 값: {d.group}",
         fr=f"group attendu developers, trouvé {d.group}",
         ko=f"소유 그룹은 developers여야 합니다. 확인된 값: {d.group}",
     )
     # Setgid + 775
     mode = int(srv1.run("stat -c %a /srv/shared").stdout.strip(), 8)
     assert mode == 0o2775, message(
-        en=f"Mode 2775 expected (setgid+775), found {oct(mode)}",
+        en=f"권한 모드는 2775(setgid+775)여야 합니다. 확인된 값: {oct(mode)}",
         fr=f"Mode attendu 2775 (setgid+775), trouvé {oct(mode)}",
         ko=f"권한 모드는 2775(setgid+775)여야 합니다. 확인된 값: {oct(mode)}",
     )
@@ -315,13 +315,13 @@ def test_07_developers_group_and_shared_dir(srv1):
 def test_08_acl_appuser_on_myapp_log(srv1):
     """Tâche 8 : ACL user:appuser:rwx sur /var/log/myapp.log."""
     assert srv1.file("/var/log/myapp.log").exists, message(
-        en="/var/log/myapp.log missing",
+        en="/var/log/myapp.log 파일이 없습니다.",
         fr="/var/log/myapp.log manquant",
         ko="/var/log/myapp.log 파일이 없습니다.",
     )
     acl = srv1.run("getfacl --absolute-names /var/log/myapp.log")
     assert "user:appuser:rwx" in acl.stdout, message(
-        en=f"ACL user:appuser:rwx missing:\n{acl.stdout}",
+        en=f"user:appuser:rwx ACL이 설정되어 있지 않습니다:\n{acl.stdout}",
         fr=f"ACL user:appuser:rwx absente :\n{acl.stdout}",
         ko=f"user:appuser:rwx ACL이 설정되어 있지 않습니다:\n{acl.stdout}",
     )
@@ -358,15 +358,15 @@ def _assert_static_pinned(host, fqdn: str) -> None:
     """
     con = _mgmt_connection(host)
     assert con, message(
-        en="No NetworkManager connection carries the default route.",
+        en="기본 경로를 담당하는 NetworkManager 연결이 없습니다.",
         fr="Aucune connexion NetworkManager ne porte la route par défaut.",
         ko="기본 경로를 담당하는 NetworkManager 연결이 없습니다.",
     )
 
     methode = host.check_output("nmcli -g ipv4.method con show %s", con)
     assert methode == "manual", message(
-        en="The management connection is still on DHCP: it must be pinned to "
-        f"static (ipv4.method manual). Seen: {methode!r}.",
+        en="관리 연결이 아직 DHCP로 설정되어 있습니다. 정적 구성"
+        f"(ipv4.method manual)으로 고정해야 합니다. 확인된 값: {methode!r}.",
         fr="La connexion de gestion est encore en DHCP : elle doit être figée en "
         f"statique (ipv4.method manual). Vu : {methode!r}.",
         ko="관리 연결이 아직 DHCP로 설정되어 있습니다. 정적 구성"
@@ -376,8 +376,8 @@ def _assert_static_pinned(host, fqdn: str) -> None:
     attendu = lab_host_ip(fqdn)
     adresses = host.check_output("nmcli -g ipv4.addresses con show %s", con)
     assert attendu in adresses, message(
-        en=f"The connection must declare address {attendu}/24, the machine's "
-        f"own, to be kept. Seen: {adresses!r}.",
+        en=f"머신이 현재 사용 중인 주소({attendu}/24)를 그대로 유지하도록 "
+        f"연결에 선언해야 합니다. 확인된 값: {adresses!r}.",
         fr=f"La connexion doit déclarer l'adresse {attendu}/24 — celle de la "
         f"machine, à conserver. Vu : {adresses!r}.",
         ko=f"머신이 현재 사용 중인 주소({attendu}/24)를 그대로 유지하도록 "
@@ -386,16 +386,16 @@ def _assert_static_pinned(host, fqdn: str) -> None:
 
     passerelle = host.check_output("nmcli -g ipv4.gateway con show %s", con)
     assert passerelle == "10.10.30.1", message(
-        en=f"The gateway must be declared (10.10.30.1). Seen: {passerelle!r}.",
+        en=f"게이트웨이(10.10.30.1)가 선언되어 있어야 합니다. 확인된 값: {passerelle!r}.",
         fr=f"La passerelle doit être déclarée (10.10.30.1). Vu : {passerelle!r}.",
         ko=f"게이트웨이(10.10.30.1)가 선언되어 있어야 합니다. 확인된 값: {passerelle!r}.",
     )
 
     dns = host.check_output("nmcli -g ipv4.dns con show %s", con)
     assert "10.10.30.1" in dns, message(
-        en="The network's DNS (10.10.30.1) must be declared: it is what "
-        "resolves the .lab names. Declaring a public resolver instead breaks "
-        f"the NFS mount by name of task 18. Seen: {dns!r}.",
+        en="네트워크 DNS(10.10.30.1)가 선언되어 있어야 합니다. .lab 도메인 "
+        "이름 해석을 담당하므로, 대신 공용 리졸버를 지정하면 과제 18의 호스트명 "
+        f"기반 NFS 마운트가 실패합니다. 확인된 값: {dns!r}.",
         fr="Le DNS du réseau (10.10.30.1) doit être déclaré : c'est lui qui "
         "résout les noms .lab. Déclarer un résolveur public à sa place casse "
         f"le montage NFS par nom de la tâche 18. Vu : {dns!r}.",
@@ -408,8 +408,8 @@ def _assert_static_pinned(host, fqdn: str) -> None:
     # appliqué ne compte pas.
     live = host.check_output("ip -4 addr show")
     assert attendu in live, message(
-        en=f"Address {attendu} is not active: the profile was modified but "
-        "not applied (nmcli con up).",
+        en=f"활성 인터페이스에 주소 {attendu} 항목이 없습니다. 프로필을 수정한 뒤 "
+        "적용(nmcli con up)하지 않았습니다.",
         fr=f"L'adresse {attendu} n'est pas active : le profil a été modifié mais "
         "pas appliqué (nmcli con up).",
         ko=f"활성 인터페이스에 주소 {attendu} 항목이 없습니다. 프로필을 수정한 뒤 "
@@ -423,7 +423,7 @@ def test_09_srv1_static_ip_hostname_firewall_8080(srv1):
     _assert_static_pinned(srv1, SRV1)
     hn = srv1.run("hostnamectl --static")
     assert hn.stdout.strip() == "srv-rhcsa-1.lab", message(
-        en=f"Static hostname: {hn.stdout}",
+        en=f"정적 호스트명이 올바르지 않습니다: {hn.stdout}",
         fr=f"Hostname static : {hn.stdout}",
         ko=f"정적 호스트명이 올바르지 않습니다: {hn.stdout}",
     )
@@ -433,7 +433,7 @@ def test_09_srv1_static_ip_hostname_firewall_8080(srv1):
     # marquerait les 6 points sans avoir ouvert le bon port (red team du
     # 2026-09-15, même défaut relevé sur les deux capstones).
     assert "8080/tcp" in fw.stdout.split(), message(
-        en=f"Port 8080/tcp not permanently open. Ports read: {fw.stdout.strip() or 'none'}",
+        en=f"8080/tcp 포트가 영구적으로 열려 있지 않습니다. 확인된 포트: {fw.stdout.strip() or 'none'}",
         fr=f"Port 8080/tcp pas ouvert permanent. Ports lus : {fw.stdout.strip() or 'aucun'}",
         ko=f"8080/tcp 포트가 영구적으로 열려 있지 않습니다. 확인된 포트: {fw.stdout.strip() or 'none'}",
     )
@@ -445,7 +445,7 @@ def test_17_srv2_static_ip_hostname(srv2):
     _assert_static_pinned(srv2, SRV2)
     hn = srv2.run("hostnamectl --static")
     assert hn.stdout.strip() == "srv-rhcsa-2.lab", message(
-        en=f"Static hostname: {hn.stdout}",
+        en=f"정적 호스트명이 올바르지 않습니다: {hn.stdout}",
         fr=f"Hostname static : {hn.stdout}",
         ko=f"정적 호스트명이 올바르지 않습니다: {hn.stdout}",
     )
@@ -458,28 +458,28 @@ def test_10_myapp_service_running(srv1):
     """Tâche 10 : myapp.service actif, activé au boot, Restart=on-failure."""
     svc = srv1.service("myapp")
     assert svc.is_running, message(
-        en="myapp.service not active",
+        en="myapp.service가 활성화(실행 중)되어 있지 않습니다.",
         fr="myapp.service pas actif",
         ko="myapp.service가 활성화(실행 중)되어 있지 않습니다.",
     )
     assert svc.is_enabled, message(
-        en="myapp.service not enabled at boot",
+        en="myapp.service가 부팅 시 자동 실행되도록 활성화(enabled)되어 있지 않습니다.",
         fr="myapp.service pas activé au boot",
         ko="myapp.service가 부팅 시 자동 실행되도록 활성화(enabled)되어 있지 않습니다.",
     )
     unit = srv1.file("/etc/systemd/system/myapp.service").content_string
     assert "Restart=on-failure" in unit, message(
-        en="Restart=on-failure missing",
+        en="Restart=on-failure 설정이 없습니다.",
         fr="Restart=on-failure manquant",
         ko="Restart=on-failure 설정이 없습니다.",
     )
     assert "ExecStart=/usr/local/bin/myapp.sh" in unit, message(
-        en="ExecStart incorrect",
+        en="ExecStart 설정이 올바르지 않습니다.",
         fr="ExecStart incorrect",
         ko="ExecStart 설정이 올바르지 않습니다.",
     )
     assert "User=appuser" in unit, message(
-        en="User=appuser missing",
+        en="User=appuser 설정이 없습니다.",
         fr="User=appuser manquant",
         ko="User=appuser 설정이 없습니다.",
     )
@@ -490,19 +490,19 @@ def test_11_weekly_backup_timer(srv1):
     """Tâche 11 : weekly-backup.timer dimanche 03:00, actif et activé."""
     timer = srv1.run("systemctl is-active weekly-backup.timer")
     assert timer.stdout.strip() == "active", message(
-        en="Timer not active",
+        en="타이머가 활성 상태가 아닙니다.",
         fr="Timer pas actif",
         ko="타이머가 활성 상태가 아닙니다.",
     )
     enabled = srv1.run("systemctl is-enabled weekly-backup.timer")
     assert enabled.stdout.strip() == "enabled", message(
-        en="Timer not enabled at boot",
+        en="타이머가 부팅 시 자동 실행되도록 활성화(enabled)되어 있지 않습니다.",
         fr="Timer pas activé au boot",
         ko="타이머가 부팅 시 자동 실행되도록 활성화(enabled)되어 있지 않습니다.",
     )
     show = srv1.run("systemctl cat weekly-backup.timer")
     assert re.search(r"OnCalendar=.*Sun.*03:00", show.stdout), message(
-        en="OnCalendar must target Sunday 03:00",
+        en="OnCalendar는 매주 일요일 03:00을 대상으로 설정되어야 합니다.",
         fr="OnCalendar doit cibler dimanche 03:00",
         ko="OnCalendar는 매주 일요일 03:00을 대상으로 설정되어야 합니다.",
     )
@@ -524,8 +524,8 @@ def test_12_srv2_time_client_uses_srv1(srv2):
         re.MULTILINE,
     )
     assert source, message(
-        en="No time source pointing at srv-1 in /etc/chrony.conf "
-        f"(expected 'server alma-rhcsa-1.lab' or 'server {srv1_ip}')",
+        en="/etc/chrony.conf에 srv-1을 가리키는 시간 소스가 없습니다 "
+        f"('server alma-rhcsa-1.lab' 또는 'server {srv1_ip}' 필요).",
         fr="Aucune source de temps pointant srv-1 dans /etc/chrony.conf "
         f"(attendu 'server alma-rhcsa-1.lab' ou 'server {srv1_ip}')",
         ko="/etc/chrony.conf에 srv-1을 가리키는 시간 소스가 없습니다 "
@@ -534,12 +534,12 @@ def test_12_srv2_time_client_uses_srv1(srv2):
 
     svc = srv2.service("chronyd")
     assert svc.is_running, message(
-        en="chronyd is not active on srv-2",
+        en="srv-2에서 chronyd가 실행 중이 아닙니다.",
         fr="chronyd n'est pas actif sur srv-2",
         ko="srv-2에서 chronyd가 실행 중이 아닙니다.",
     )
     assert svc.is_enabled, message(
-        en="chronyd is not enabled at boot on srv-2",
+        en="srv-2에서 chronyd가 부팅 시 활성화(enabled)되어 있지 않습니다.",
         fr="chronyd n'est pas activé au boot sur srv-2",
         ko="srv-2에서 chronyd가 부팅 시 활성화(enabled)되어 있지 않습니다.",
     )
@@ -548,13 +548,13 @@ def test_12_srv2_time_client_uses_srv1(srv2):
     # interroge le démon vivant, un fichier jamais relu ne passe pas.
     sources = srv2.run("chronyc -n sources")
     assert sources.rc == 0, message(
-        en=f"chronyc sources failed:\n{sources.stderr}",
+        en=f"chronyc sources 실행에 실패했습니다:\n{sources.stderr}",
         fr=f"chronyc sources a échoué :\n{sources.stderr}",
         ko=f"chronyc sources 실행에 실패했습니다:\n{sources.stderr}",
     )
     assert srv1_ip in sources.stdout, message(
-        en=f"srv-1 ({srv1_ip}) does not appear in chronyc sources. "
-        "Was the daemon reloaded after the file was modified?\n"
+        en=f"chronyc sources 출력에 srv-1({srv1_ip}) 항목이 보이지 않습니다. "
+        "설정 파일을 수정한 뒤 데몬을 다시 불러왔는지 확인하세요.\n"
         f"{sources.stdout}",
         fr=f"srv-1 ({srv1_ip}) n'apparaît pas dans chronyc sources. "
         "Le démon a-t-il été rechargé après modification du fichier ?\n"
@@ -572,7 +572,7 @@ def test_13_restorecon_index_html(srv1):
     """Tâche 13 : /var/www/html/index.html a le contexte httpd_sys_content_t."""
     out = srv1.run("ls -Z /var/www/html/index.html")
     assert "httpd_sys_content_t" in out.stdout, message(
-        en=f"SELinux context not restored:\n{out.stdout}",
+        en=f"SELinux 컨텍스트가 복원되지 않았습니다:\n{out.stdout}",
         fr=f"Contexte SELinux pas restauré :\n{out.stdout}",
         ko=f"SELinux 컨텍스트가 복원되지 않았습니다:\n{out.stdout}",
     )
@@ -583,7 +583,7 @@ def test_14_selinux_boolean_httpd_can_network_connect(srv1):
     """Tâche 14 : boolean httpd_can_network_connect=on permanent."""
     out = srv1.run("getsebool httpd_can_network_connect")
     assert "--> on" in out.stdout, message(
-        en=f"Boolean not enabled: {out.stdout}",
+        en=f"불리언이 활성화되지 않았습니다: {out.stdout}",
         fr=f"Boolean pas activé : {out.stdout}",
         ko=f"불리언이 활성화되지 않았습니다: {out.stdout}",
     )
@@ -591,7 +591,7 @@ def test_14_selinux_boolean_httpd_can_network_connect(srv1):
     perm = srv1.run("semanage boolean -l | grep httpd_can_network_connect")
     # Format : "name (on , on) Description" → 2e champ = persistant
     assert re.search(r"\bon\s*,\s*on\b", perm.stdout), message(
-        en=f"Boolean not persistent: {perm.stdout}",
+        en=f"불리언 설정이 영구적이지 않습니다: {perm.stdout}",
         fr=f"Boolean pas persistant : {perm.stdout}",
         ko=f"불리언 설정이 영구적이지 않습니다: {perm.stdout}",
     )
@@ -603,13 +603,13 @@ def test_15_selinux_port_label_8888_http(srv1):
     out = srv1.run("semanage port -l")
     found = re.search(r"http_port_t\s+tcp\s+([\d, ]+)", out.stdout)
     assert found, message(
-        en="http_port_t absent from semanage port",
+        en="semanage port 목록에 http_port_t가 없습니다.",
         fr="http_port_t absent de semanage port",
         ko="semanage port 목록에 http_port_t가 없습니다.",
     )
     ports = [p.strip() for p in found.group(1).split(",")]
     assert "8888" in ports, message(
-        en=f"Port 8888 not listed under http_port_t: {ports}",
+        en=f"http_port_t 목록에 8888 포트가 포함되어 있지 않습니다: {ports}",
         fr=f"Port 8888 pas listé sous http_port_t : {ports}",
         ko=f"http_port_t 목록에 8888 포트가 포함되어 있지 않습니다: {ports}",
     )
@@ -622,12 +622,12 @@ def test_18_srv2_nfs_mount(srv2):
     """Tâche 18 : srv-2 monte alma-rhcsa-1.lab:/srv/nfs-public sur /mnt/share."""
     mp = srv2.mount_point("/mnt/share")
     assert mp.exists, message(
-        en="/mnt/share is not a mount point",
+        en="/mnt/share가 마운트 지점이 아닙니다.",
         fr="/mnt/share n'est pas un point de montage",
         ko="/mnt/share가 마운트 지점이 아닙니다.",
     )
     assert mp.filesystem in ("nfs", "nfs4"), message(
-        en=f"Filesystem nfs expected, found {mp.filesystem}",
+        en=f"파일 시스템은 nfs여야 합니다. 확인된 값: {mp.filesystem}",
         fr=f"FS attendu nfs, trouvé {mp.filesystem}",
         ko=f"파일 시스템은 nfs여야 합니다. 확인된 값: {mp.filesystem}",
     )
@@ -636,12 +636,12 @@ def test_18_srv2_nfs_mount(srv2):
         r"alma-rhcsa-1\.lab:/srv/nfs-public\s+/mnt/share\s+nfs",
         fstab,
     ), message(
-        en="NFS mount absent from /etc/fstab",
+        en="/etc/fstab에 NFS 마운트 항목이 없습니다.",
         fr="Mount NFS absent de /etc/fstab",
         ko="/etc/fstab에 NFS 마운트 항목이 없습니다.",
     )
     assert "_netdev" in fstab, message(
-        en="Option _netdev missing",
+        en="_netdev 옵션이 누락되었습니다.",
         fr="Option _netdev manquante",
         ko="_netdev 옵션이 누락되었습니다.",
     )
@@ -660,19 +660,19 @@ def test_19_ssh_key_auth_srv2_to_srv1(srv2):
         srv1_ip,
     )
     assert out.rc == 0, message(
-        en=f"SSH key authentication fails: {out.stderr}",
+        en=f"SSH 키 인증에 실패했습니다: {out.stderr}",
         fr=f"SSH key auth échoue : {out.stderr}",
         ko=f"SSH 키 인증에 실패했습니다: {out.stderr}",
     )
     assert "srv-rhcsa-1" in out.stdout, message(
-        en=f"Unexpected hostname: {out.stdout}",
+        en=f"예상과 다른 호스트명이 반환되었습니다: {out.stdout}",
         fr=f"Hostname inattendu : {out.stdout}",
         ko=f"예상과 다른 호스트명이 반환되었습니다: {out.stdout}",
     )
     # PasswordAuthentication désactivé sur srv-2
     sshd = srv2.run("sshd -T 2>/dev/null | grep -i passwordauthentication")
     assert "passwordauthentication no" in sshd.stdout.lower(), message(
-        en=f"PasswordAuthentication must be disabled: {sshd.stdout}",
+        en=f"PasswordAuthentication이 비활성화되어야 합니다: {sshd.stdout}",
         fr=f"PasswordAuthentication doit être désactivé : {sshd.stdout}",
         ko=f"PasswordAuthentication이 비활성화되어야 합니다: {sshd.stdout}",
     )
@@ -693,7 +693,7 @@ def test_20_root_password_reset_srv2(srv2):
     """
     champ = srv2.check_output("getent shadow root | cut -d: -f2")
     assert champ and not champ.startswith(("!", "*")), message(
-        en=f"The root account is locked or has no password: {champ!r}",
+        en=f"root 계정이 잠겨 있거나 비밀번호가 설정되어 있지 않습니다: {champ!r}",
         fr=f"Le compte root est verrouillé ou sans mot de passe : {champ!r}",
         ko=f"root 계정이 잠겨 있거나 비밀번호가 설정되어 있지 않습니다: {champ!r}",
     )
@@ -703,8 +703,8 @@ def test_20_root_password_reset_srv2(srv2):
         "print(crypt.crypt(\"SecureP@ss2026!\", h) == h)'"
     )
     assert verdict.strip() == "True", message(
-        en="The root password of srv-2 is not SecureP@ss2026! "
-        f"(hash {champ[:12]}…).",
+        en="srv-2의 root 비밀번호가 SecureP@ss2026!이 아닙니다 "
+        f"(해시: {champ[:12]}…).",
         fr="Le mot de passe root de srv-2 n'est pas SecureP@ss2026! "
         f"(hash {champ[:12]}…).",
         ko="srv-2의 root 비밀번호가 SecureP@ss2026!이 아닙니다 "
@@ -720,21 +720,21 @@ def test_16_dnf_tree_and_flatpak_calculator(srv1):
     # tree installé
     tree = srv1.package("tree")
     assert tree.is_installed, message(
-        en="Package tree not installed",
+        en="tree 패키지가 설치되어 있지 않습니다.",
         fr="Paquet tree non installé",
         ko="tree 패키지가 설치되어 있지 않습니다.",
     )
     # Flathub configuré
     remotes = srv1.run("flatpak remotes --system")
     assert "flathub" in remotes.stdout, message(
-        en="Remote flathub missing (system)",
+        en="flathub 원격 리포지토리(system)가 등록되어 있지 않습니다.",
         fr="Remote flathub absent (system)",
         ko="flathub 원격 리포지토리(system)가 등록되어 있지 않습니다.",
     )
     # Calculator installé system-wide
     apps = srv1.run("flatpak list --system --app")
     assert "org.gnome.Calculator" in apps.stdout, message(
-        en="org.gnome.Calculator not installed system-wide",
+        en="org.gnome.Calculator가 시스템 전역(system-wide)으로 설치되어 있지 않습니다.",
         fr="org.gnome.Calculator pas installé system-wide",
         ko="org.gnome.Calculator가 시스템 전역(system-wide)으로 설치되어 있지 않습니다.",
     )

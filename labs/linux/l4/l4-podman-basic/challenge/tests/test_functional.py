@@ -26,8 +26,8 @@ def test_container_running(host):
         "podman inspect -f '{{.State.Running}}' web"
     ).strip()
     assert state == "true", message(
-        en=f"The web container must be running (State.Running seen: {state!r}). "
-        "podman run -d --name web … sleep infinity",
+        en=f"web 컨테이너가 실행 중이어야 합니다 (State.Running 현재 값: {state!r}). "
+        "podman run -d --name web ... sleep infinity",
         fr=f"Le conteneur web doit tourner (State.Running vu : {state!r}). "
         "podman run -d --name web ... sleep infinity",
         ko=f"web 컨테이너가 실행 중이어야 합니다 (State.Running 현재 값: {state!r}). "
@@ -41,7 +41,7 @@ def test_container_image(host):
         "podman inspect -f '{{.ImageName}}' web"
     ).strip()
     assert "ubi9/ubi-micro" in image, message(
-        en=f"The web container must use ubi9/ubi-micro (seen: {image!r}).",
+        en=f"web 컨테이너는 ubi9/ubi-micro 이미지를 사용해야 합니다 (현재 값: {image!r}).",
         fr=f"Le conteneur web doit utiliser ubi9/ubi-micro (vu : {image!r}).",
         ko=f"web 컨테이너는 ubi9/ubi-micro 이미지를 사용해야 합니다 (현재 값: {image!r}).",
     )

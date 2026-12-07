@@ -1,39 +1,30 @@
-# The first terminal window
+# 첫 번째 터미널 창
 
-## The situation
+## 상황
 
-A terminal opens and shows almost nothing: a prompt line and a blinking cursor.
-That line already tells you who you are, on which machine and where you stand,
-and the shell behind it knows a number of other things about your session,
-provided you know how to ask.
+터미널을 열면 프롬프트 한 줄과 깜빡이는 커서 외에는 거의 아무것도 보이지 않습니다. 하지만 그 한 줄만으로도 현재 접속한 사용자, 작업 중인 머신, 현재 위치를 알 수 있습니다. 그 뒤에서 동작하는 셸은 물어보는 방법만 알면 세션에 관한 여러 정보를 더 알려 줍니다.
 
-This lab has you record four of those values on your own machine: who you are,
-what the machine is called, where your home directory is, and what time it is for
-the system. Do not invent, do not guess: validation compares your answers to the
-real state of the session.
+이 랩에서는 사용 중인 머신에서 그중 네 가지 값을 직접 확인해 기록합니다. 현재 사용자, 머신 이름, 홈 디렉터리 경로, 시스템의 현재 시각입니다. 임의로 지어내거나 추측하지 마세요. 검증 과정에서는 입력한 답안을 실제 세션 상태와 대조합니다.
 
-Method in the companion guide:
+연계 가이드(영문)에서 자세한 방법을 확인할 수 있습니다:
 https://www.stephane-robert.info/en/docs/linux/fundamentals/discover-linux/terminal-prompt/
 
-## First steps in the terminal
+## 터미널 첫걸음
 
-### Mission
+### 미션
 
-The file `challenge/work/premiers-pas.txt` **already exists**: it holds the four
-keys and their placeholders. **Edit it** (with `nano`, `vim` or your editor) to
-fill in the four real values from your machine. Do not recreate it with a `>`
-redirection, you would wipe the keys the validation looks for.
+`challenge/work/premiers-pas.txt` 파일은 **이미 생성되어 있습니다**. 이 파일에는 네 개의 키와 각각의 플레이스홀더가 들어 있습니다. `nano`, `vim` 등 편한 편집기로 이 파일을 **직접 편집해** 머신의 실제 값 네 가지를 채워 넣으세요. `>` 리다이렉션으로 파일을 새로 만들지 마세요. 검증에 필요한 키가 모두 지워집니다.
 
-Do not invent or guess — run the commands and put the actual output.
+임의로 지어내거나 추측하지 말고, 명령어를 실행해 나온 실제 출력값을 그대로 적으세요.
 
-### Constraints
+### 제약 조건
 
-- **All four fields must be filled**: `USER`, `MACHINE`, `HOME`, `DATE`.
-- **No placeholder left**: every `<value>` must be replaced.
-- `DATE` must be the output of the `date` command (any reasonable format).
-- `HOME` must be a path starting with `/`.
+- **네 개 필드를 모두 채워야 합니다**: `USER`, `MACHINE`, `HOME`, `DATE`.
+- **플레이스홀더가 남아 있으면 안 됩니다**: 모든 `<value>`를 실제 값으로 교체하세요.
+- `DATE`에는 `date` 명령어의 출력값을 입력해야 합니다(일반적인 형식이라면 어떤 것이든 허용됩니다).
+- `HOME`은 `/`로 시작하는 경로여야 합니다.
 
-### Expected file structure
+### 기대하는 파일 구조
 
 ```
 USER: <value>
@@ -42,14 +33,14 @@ HOME: <value>
 DATE: <value>
 ```
 
-### Useful commands
+### 유용한 명령어
 
-- `whoami` → current username
-- `hostname` → machine name
-- `echo $HOME` → home directory
-- `date` → current date and time
+- `whoami` → 현재 사용자 이름
+- `hostname` → 머신 이름
+- `echo $HOME` → 홈 디렉터리
+- `date` → 현재 날짜와 시각
 
-### Validation
+### 검증
 
 ```bash
 dsoxlab check l1-first-terminal

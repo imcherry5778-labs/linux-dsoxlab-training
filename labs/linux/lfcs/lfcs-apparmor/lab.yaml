@@ -1,16 +1,16 @@
 id: lfcs-apparmor
-title: "Manage an AppArmor profile: switch it to complain mode"
-description: "Put a loaded AppArmor profile into complain (learning) mode with aa-complain and prove it with aa-status — the Debian mandatory-access-control counterpart to SELinux."
+title: "AppArmor 프로필 관리: complain 모드 전환"
+description: "로드된 AppArmor 프로필을 aa-complain으로 complain 모드(경고 기록)로 전환하고 aa-status로 확인합니다. SELinux에 대응하는 Debian 계열의 강제 접근 제어(MAC)를 실습합니다."
 section: lfcs
 lab_type: lab
 level: l4
 track:
-  - securiser
+- securiser
 skills:
-  - apparmor
-  - aa-status
-  - aa-complain
-  - mac
+- apparmor
+- aa-status
+- aa-complain
+- mac
 difficulty: intermediate
 estimated_time: 20m
 runtime:
@@ -21,17 +21,17 @@ runtime:
   default: ubuntu
   snapshot_required: false
   targets:
-    - name: ubuntu
-      host: ubuntu-lfcs-1.lab
-      label_en: "Ubuntu 24.04 (AppArmor)"
-      label_fr: "Ubuntu 24.04 (AppArmor)"
+  - name: ubuntu
+    host: ubuntu-lfcs-1.lab
+    label_en: "Ubuntu 24.04 (AppArmor)"
+    label_fr: "Ubuntu 24.04 (AppArmor)"
 distros:
-  - ubuntu24.04
-  - debian12
+- ubuntu24.04
+- debian12
 doc_url: https://www.stephane-robert.info/docs/securiser/durcissement/apparmor/
 validation:
   functional: true
   security: true
   persistence_after_reboot: false
 certification_tags:
-  - lfcs
+- lfcs

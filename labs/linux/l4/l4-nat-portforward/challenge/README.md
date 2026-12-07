@@ -1,43 +1,33 @@
-# Turn this host into a NAT gateway
+# 이 호스트를 NAT 게이트웨이로 구성하기
 
-## The situation
+## 상황
 
-This host must forward traffic: incoming connections on **`tcp/8080`** should be
-sent to a backend server at **`192.0.2.20:80`**, with the source address
-masqueraded so replies come back. And it must hold across a reboot — a NAT rule
-that vanishes on restart is worse than none.
+이 호스트가 트래픽을 전달해야 합니다. `tcp/8080`으로 들어오는 연결을 백엔드 서버 `192.0.2.20:80`으로 전달하고, 응답 패킷이 되돌아올 수 있도록 출발지 주소에 마스커레이드(masquerade)를 적용하세요. 또한 재부팅 후에도 이 설정이 유지되어야 합니다. 재시작 시 사라지는 NAT 규칙은 없는 것보다 못합니다.
 
-The point: forwarding traffic on someone else's behalf is not the kernel's
-default behaviour, it has to be allowed. Redirecting a port and masquerading the
-source address are then two distinct treatments, at two different points of a
-packet's journey. And an nftables rule added live dies at reboot: persistence is
-configured elsewhere.
+핵심 원리는 다음과 같습니다. 다른 호스트의 트래픽을 대신 전달하는 동작은 커널의 기본 설정이 아니므로 먼저 이를 허용해야 합니다. 그다음 포트 리다이렉션과 출발지 주소 마스커레이드는 패킷 이동 경로의 서로 다른 시점에서 수행되는 두 가지 별도 처리입니다. 마지막으로 런타임에 직접 추가한 nftables 규칙은 재부팅 시 사라지므로 영구 설정은 별도 파일로 구성해야 합니다.
 
-Method in the companion guide:
+연계 가이드(영문)에서 자세한 방법을 확인할 수 있습니다:
 https://www.stephane-robert.info/en/docs/linux/secure/nat-port-forwarding/
 
-## What is asked
+## 과제 내용
 
-### Mission
+### 미션
 
-Make this host a NAT gateway: forward `tcp/8080` to `192.0.2.20:80` with
-masquerade, persistently.
+이 호스트를 NAT 게이트웨이로 구성해 `tcp/8080` 트래픽을 `192.0.2.20:80`으로 마스커레이드와 함께 영구 전달하세요.
 
-### Goal (expected state)
+### 목표 (기대 상태)
 
-1. `net.ipv4.ip_forward` = `1` (live) and declared in `/etc/sysctl.d/`.
-2. nftables ruleset has `tcp dport 8080 dnat to 192.0.2.20:80` (prerouting) and
-   `192.0.2.20 masquerade` (postrouting).
-3. It survives reboot: `nftables.service` enabled + the rules `include`d in
-   `/etc/sysconfig/nftables.conf`.
+1. `net.ipv4.ip_forward` = `1` 상태(현재 적용)이며 `/etc/sysctl.d/`에도 선언되어 있습니다.
+2. nftables 규칙 집합에 `tcp dport 8080 dnat to 192.0.2.20:80` (prerouting)과 `192.0.2.20 masquerade` (postrouting) 규칙이 있습니다.
+3. 재부팅 후에도 유지됩니다: `nftables.service`가 활성화(enabled)되어 있으며 규칙 파일이 `/etc/sysconfig/nftables.conf`에 `include`되어 있습니다.
 
-### Constraints
+### 제약 조건
 
-- `ip_forward` is the prerequisite — a NAT rule without it does nothing.
-- A live `nft add` alone is lost on reboot: persist through the RHEL config.
-- Validation reads sysctl, the nft ruleset and the persistence files.
+- `ip_forward`는 필수 전제 조건입니다. 이 값이 꺼져 있으면 NAT 규칙이 동작하지 않습니다.
+- 런타임 `nft add`만 실행하면 재부팅 시 규칙이 사라지므로 RHEL 설정을 통해 영구 적용해야 합니다.
+- 검증 과정에서는 sysctl, nft 규칙 집합, 영구 설정 파일을 확인합니다.
 
-### Validation
+### 검증
 
 ```bash
 dsoxlab check l4-nat-portforward

@@ -1,15 +1,15 @@
 id: l2-package-management
-title: "Install, remove and query packages with dnf"
-description: "Bring the machine to a target software state: install a needed package, remove an unwanted one, and confirm with dnf/rpm queries."
+title: "dnf로 패키지 설치, 제거 및 조회"
+description: "필요한 패키지를 설치하고 불필요한 패키지를 제거해 시스템을 목표 소프트웨어 상태로 맞춘 뒤, dnf 및 rpm 조회 명령으로 검증합니다."
 section: l2
 lab_type: lab
 level: l2
 track:
-  - administration
+- administration
 skills:
-  - dnf
-  - rpm
-  - packages
+- dnf
+- rpm
+- packages
 difficulty: intermediate
 estimated_time: 20m
 runtime:
@@ -20,17 +20,17 @@ runtime:
   default: rhel
   snapshot_required: false
   targets:
-    - name: rhel
-      host: alma-rhcsa-1.lab
-      label_en: "AlmaLinux 10 (dnf install/remove, rpm -q)"
-      label_fr: "AlmaLinux 10 (dnf install/remove, rpm -q)"
+  - name: rhel
+    host: alma-rhcsa-1.lab
+    label_en: "AlmaLinux 10 (dnf install/remove, rpm -q)"
+    label_fr: "AlmaLinux 10 (dnf install/remove, rpm -q)"
 distros:
-  - rhel10
-  - almalinux10
+- rhel10
+- almalinux10
 doc_url: https://www.stephane-robert.info/docs/admin-serveurs/linux/maintenir/paquets/dnf/
 validation:
   functional: true
   security: false
   persistence_after_reboot: false
 certification_tags:
-  - rhcsa
+- rhcsa

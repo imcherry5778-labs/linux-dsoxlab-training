@@ -24,13 +24,13 @@ def test_secret_is_private_600() -> None:
     """secret.txt = 0600 : lisible/écrivable par le seul propriétaire."""
     f = WORK / "secret.txt"
     assert f.exists(), message(
-        en="secret.txt cannot be found. Run: dsoxlab run l1-permissions-ugo",
+        en="secret.txt 파일을 찾을 수 없습니다. 다음 명령을 실행하세요: dsoxlab run l1-permissions-ugo",
         fr="secret.txt introuvable — lance : dsoxlab run l1-permissions-ugo",
         ko="secret.txt 파일을 찾을 수 없습니다. 다음 명령을 실행하세요: dsoxlab run l1-permissions-ugo",
     )
     assert _mode(f) == 0o600, message(
-        en=f"secret.txt must be 0600 (rw-------), found {oct(_mode(f))}. "
-        "Use: chmod 600 secret.txt",
+        en=f"secret.txt 권한은 0600 (rw-------)이어야 하지만 현재 {oct(_mode(f))} 상태입니다. "
+        "다음 명령을 사용하세요: chmod 600 secret.txt",
         fr=f"secret.txt doit être en 0600 (rw-------), trouvé {oct(_mode(f))}. "
         "Utilise : chmod 600 secret.txt",
         ko=f"secret.txt 권한은 0600 (rw-------)이어야 하지만 현재 {oct(_mode(f))} 상태입니다. "
@@ -42,13 +42,13 @@ def test_script_is_executable_750() -> None:
     """deploy.sh = 0750 : exécutable par le propriétaire et le groupe, rien pour les autres."""
     f = WORK / "deploy.sh"
     assert f.exists(), message(
-        en="deploy.sh cannot be found. Run: dsoxlab run l1-permissions-ugo",
+        en="deploy.sh 파일을 찾을 수 없습니다. 다음 명령을 실행하세요: dsoxlab run l1-permissions-ugo",
         fr="deploy.sh introuvable — lance : dsoxlab run l1-permissions-ugo",
         ko="deploy.sh 파일을 찾을 수 없습니다. 다음 명령을 실행하세요: dsoxlab run l1-permissions-ugo",
     )
     assert _mode(f) == 0o750, message(
-        en=f"deploy.sh must be 0750 (rwxr-x---), found {oct(_mode(f))}. "
-        "Use: chmod 750 deploy.sh",
+        en=f"deploy.sh 권한은 0750 (rwxr-x---)이어야 하지만 현재 {oct(_mode(f))} 상태입니다. "
+        "다음 명령을 사용하세요: chmod 750 deploy.sh",
         fr=f"deploy.sh doit être en 0750 (rwxr-x---), trouvé {oct(_mode(f))}. "
         "Utilise : chmod 750 deploy.sh",
         ko=f"deploy.sh 권한은 0750 (rwxr-x---)이어야 하지만 현재 {oct(_mode(f))} 상태입니다. "
@@ -60,13 +60,13 @@ def test_notes_group_readable_640() -> None:
     """notes.txt = 0640 : le groupe lit, les autres non."""
     f = WORK / "notes.txt"
     assert f.exists(), message(
-        en="notes.txt cannot be found. Run: dsoxlab run l1-permissions-ugo",
+        en="notes.txt 파일을 찾을 수 없습니다. 다음 명령을 실행하세요: dsoxlab run l1-permissions-ugo",
         fr="notes.txt introuvable — lance : dsoxlab run l1-permissions-ugo",
         ko="notes.txt 파일을 찾을 수 없습니다. 다음 명령을 실행하세요: dsoxlab run l1-permissions-ugo",
     )
     assert _mode(f) == 0o640, message(
-        en=f"notes.txt must be 0640 (rw-r-----), found {oct(_mode(f))}. "
-        "Use: chmod 640 notes.txt",
+        en=f"notes.txt 권한은 0640 (rw-r-----)이어야 하지만 현재 {oct(_mode(f))} 상태입니다. "
+        "다음 명령을 사용하세요: chmod 640 notes.txt",
         fr=f"notes.txt doit être en 0640 (rw-r-----), trouvé {oct(_mode(f))}. "
         "Utilise : chmod 640 notes.txt",
         ko=f"notes.txt 권한은 0640 (rw-r-----)이어야 하지만 현재 {oct(_mode(f))} 상태입니다. "
@@ -78,13 +78,13 @@ def test_private_dir_700() -> None:
     """prive/ = répertoire en 0700 : traversable et listable par le seul propriétaire."""
     d = WORK / "prive"
     assert d.exists() and d.is_dir(), message(
-        en="The prive/ directory is missing. Create it: mkdir prive",
+        en="prive/ 디렉터리가 없습니다. 다음 명령으로 생성하세요: mkdir prive",
         fr="Le répertoire prive/ manque. Crée-le : mkdir prive",
         ko="prive/ 디렉터리가 없습니다. 다음 명령으로 생성하세요: mkdir prive",
     )
     assert _mode(d) == 0o700, message(
-        en=f"prive/ must be 0700 (rwx------), found {oct(_mode(d))}. "
-        "Use: chmod 700 prive",
+        en=f"prive/ 권한은 0700 (rwx------)이어야 하지만 현재 {oct(_mode(d))} 상태입니다. "
+        "다음 명령을 사용하세요: chmod 700 prive",
         fr=f"prive/ doit être en 0700 (rwx------), trouvé {oct(_mode(d))}. "
         "Utilise : chmod 700 prive",
         ko=f"prive/ 권한은 0700 (rwx------)이어야 하지만 현재 {oct(_mode(d))} 상태입니다. "

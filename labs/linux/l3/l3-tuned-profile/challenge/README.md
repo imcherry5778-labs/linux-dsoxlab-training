@@ -1,38 +1,31 @@
-# Tune the box for throughput
+# 처리량(Throughput) 최적화를 위한 tuned 프로파일 적용
 
-## The situation
+## 상황
 
-This machine runs data-heavy batch work but sits on the default **`balanced`**
-tuned profile. Switch it to a profile built for **throughput**, so the kernel
-knobs (CPU governor, I/O, VM) are set for sustained load — and make it survive a
-reboot.
+이 머신은 데이터 집약적인 배치 작업을 수행하지만 기본 **`balanced`** tuned 프로파일로 설정되어 있습니다. 지속적인 부하에 맞춰 커널 설정(CPU 거버너, I/O, 가상 메모리)이 최적화되도록 **처리량(throughput)** 중심 프로파일로 전환하고, 재부팅 후에도 유지되도록 구성해야 합니다.
 
-The point: `tuned` bundles dozens of kernel and sysfs settings into named
-profiles, one per broad kind of workload. The chosen profile is recorded on disk,
-and that is what makes it hold across reboots. What's left is picking the right
-one and switching to it.
+핵심은 `tuned`가 수십 개의 커널 및 sysfs 설정을 주요 워크로드 유형별 프로파일로 묶어 관리한다는 점입니다. 선택한 프로파일은 디스크에 기록되므로 재부팅 후에도 그대로 유지됩니다. 이제 적절한 프로파일을 선택해 전환하기만 하면 됩니다.
 
-Method in the companion guide:
+자세한 방법은 연계 가이드(영문)를 참고하세요.
 https://www.stephane-robert.info/en/docs/linux/operate/tuned/
 
-## What is asked
+## 과제 내용
 
-### Mission
+### 미션
 
-Switch the active tuned profile to `throughput-performance`, persistently.
+활성 tuned 프로파일을 `throughput-performance`로 영구 전환하세요.
 
-### Goal (expected state)
+### 목표 (기대 상태)
 
-1. The `tuned` service is running.
+1. `tuned` 서비스가 실행 중입니다.
 2. `tuned-adm active` → **`throughput-performance`**.
-3. `/etc/tuned/active_profile` contains `throughput-performance` (persistence).
+3. `/etc/tuned/active_profile` 파일에 `throughput-performance`가 기록되어 있습니다(영속성).
 
-### Constraints
+### 제약 조건
 
-- `tuned-adm profile throughput-performance`. Validation reads the **actually
-  active profile**, not the command.
+- `tuned-adm profile throughput-performance` 명령으로 전환하세요. 검증 과정에서는 입력한 명령이 아니라 **실제로 활성화된 프로파일**을 확인합니다.
 
-### Validation
+### 검증
 
 ```bash
 dsoxlab check l3-tuned-profile

@@ -1,17 +1,17 @@
 id: l4-podman-systemd-persist
-title: "Run a container as a systemd service with Quadlet (boot-persistent)"
-description: "Define a Quadlet .container unit so a container starts at boot under systemd — proven by the active service, the running container and the on-disk unit."
+title: "Quadlet으로 컨테이너 systemd 서비스 영구 실행"
+description: "systemd 환경에서 부팅 시 컨테이너가 자동 시작되도록 Quadlet .container 유닛을 정의합니다. 활성화된 서비스, 실행 중인 컨테이너, 디스크에 저장된 유닛 파일로 영속성을 검증합니다."
 section: l4
 lab_type: lab
 level: l4
 track:
-  - conteneurs
+- conteneurs
 skills:
-  - podman
-  - quadlet
-  - systemd
-  - containers
-  - persistence
+- podman
+- quadlet
+- systemd
+- containers
+- persistence
 difficulty: advanced
 estimated_time: 30m
 runtime:
@@ -22,17 +22,17 @@ runtime:
   default: rhel
   snapshot_required: false
   targets:
-    - name: rhel
-      host: alma-rhcsa-1.lab
-      label_en: "AlmaLinux 10 (podman, Quadlet, systemd)"
-      label_fr: "AlmaLinux 10 (podman, Quadlet, systemd)"
+  - name: rhel
+    host: alma-rhcsa-1.lab
+    label_en: "AlmaLinux 10 (podman, Quadlet, systemd)"
+    label_fr: "AlmaLinux 10 (podman, Quadlet, systemd)"
 distros:
-  - rhel10
-  - almalinux10
+- rhel10
+- almalinux10
 doc_url: https://www.stephane-robert.info/docs/conteneurs/moteurs-conteneurs/podman/quadlet/
 validation:
   functional: true
   security: false
   persistence_after_reboot: true
 certification_tags:
-  - rhcsa
+- rhcsa

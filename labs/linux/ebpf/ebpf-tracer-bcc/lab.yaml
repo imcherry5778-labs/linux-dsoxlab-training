@@ -1,18 +1,18 @@
 id: ebpf-tracer-bcc
-title: "Unmask a mystery process with eBPF tracing tools"
-description: "A hidden process writes to a hidden file every few seconds. Install the BCC (or bpftrace) tracing tools, observe the kernel's openat and execve calls, then name the program and the file, proven by comparing your answer with the host's ground truth."
+title: "eBPF 추적 도구로 숨은 프로세스 규명"
+description: "숨은 프로세스가 수 초마다 숨겨진 파일에 데이터를 기록하고 있습니다. BCC(또는 bpftrace) 추적 도구를 설치해 커널의 openat 및 execve 호출을 관찰하고, 해당 프로그램과 파일 경로를 식별해 호스트의 실제 상태와 대조 검증합니다."
 section: ebpf
 lab_type: lab
 level: l4
 track:
-  - depanner
+- depanner
 skills:
-  - ebpf
-  - bcc
-  - bpftrace
-  - opensnoop
-  - execsnoop
-  - tracing
+- ebpf
+- bcc
+- bpftrace
+- opensnoop
+- execsnoop
+- tracing
 difficulty: intermediate
 estimated_time: 25m
 runtime:
@@ -23,18 +23,18 @@ runtime:
   default: rhel
   snapshot_required: false
   targets:
-    - name: rhel
-      host: alma-rhcsa-1.lab
-      label_en: "AlmaLinux 10 (bcc-tools, kernel 6.12)"
-      label_fr: "AlmaLinux 10 (bcc-tools, noyau 6.12)"
-    - name: ubuntu
-      host: ubuntu-lfcs-1.lab
-      label_en: "Ubuntu 24.04 (bpfcc-tools, kernel 6.8)"
-      label_fr: "Ubuntu 24.04 (bpfcc-tools, noyau 6.8)"
+  - name: rhel
+    host: alma-rhcsa-1.lab
+    label_en: "AlmaLinux 10 (bcc-tools, kernel 6.12)"
+    label_fr: "AlmaLinux 10 (bcc-tools, noyau 6.12)"
+  - name: ubuntu
+    host: ubuntu-lfcs-1.lab
+    label_en: "Ubuntu 24.04 (bpfcc-tools, kernel 6.8)"
+    label_fr: "Ubuntu 24.04 (bpfcc-tools, noyau 6.8)"
 distros:
-  - almalinux10
-  - rhel10
-  - ubuntu24.04
+- almalinux10
+- rhel10
+- ubuntu24.04
 doc_url: https://www.stephane-robert.info/docs/admin-serveurs/linux/ebpf/tracer/bpftrace/
 validation:
   functional: true

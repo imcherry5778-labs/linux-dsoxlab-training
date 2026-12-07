@@ -1,16 +1,16 @@
 id: l3-grub-kernel-args
-title: "Add a persistent kernel boot parameter"
-description: "Add a kernel command-line parameter to the current kernel with grubby and to /etc/default/grub for future kernels, so it survives reboots and updates — proven by grubby and the grub config."
+title: "영구적인 부팅 커널 매개변수 추가"
+description: "재부팅과 커널 업데이트 이후에도 유지되도록 grubby로 현재 커널에 커널 매개변수를 추가하고, 향후 설치될 커널을 위해 /etc/default/grub에도 반영합니다."
 section: l3
 lab_type: lab
 level: l3
 track:
-  - exploiter
+- exploiter
 skills:
-  - grub
-  - grubby
-  - kernel-parameters
-  - bootloader
+- grub
+- grubby
+- kernel-parameters
+- bootloader
 difficulty: intermediate
 estimated_time: 20m
 runtime:
@@ -21,17 +21,17 @@ runtime:
   default: rhel
   snapshot_required: false
   targets:
-    - name: rhel
-      host: alma-rhcsa-1.lab
-      label_en: "AlmaLinux 10 (grubby, /etc/default/grub)"
-      label_fr: "AlmaLinux 10 (grubby, /etc/default/grub)"
+  - name: rhel
+    host: alma-rhcsa-1.lab
+    label_en: "AlmaLinux 10 (grubby, /etc/default/grub)"
+    label_fr: "AlmaLinux 10 (grubby, /etc/default/grub)"
 distros:
-  - rhel10
-  - almalinux10
+- rhel10
+- almalinux10
 doc_url: https://www.stephane-robert.info/docs/securiser/durcissement/grub/
 validation:
   functional: true
   security: false
   persistence_after_reboot: true
 certification_tags:
-  - rhcsa
+- rhcsa

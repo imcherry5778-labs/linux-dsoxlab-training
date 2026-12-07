@@ -1,47 +1,46 @@
-# Mounting an SMB share without leaking the password
+# 비밀번호를 노출하지 않고 SMB 공유 마운트하기
 
-## The situation
+## 상황
 
-SMB/CIFS is how Linux talks to Windows file servers — and to any Samba server.
-Mounting a share is easy; mounting it **persistently and safely** is where people
-slip. Two traps wait for you:
+SMB/CIFS는 Linux가 Windows 파일 서버나 Samba 서버와 통신하는 방식입니다. 공유를
+단순히 마운트하는 것은 어렵지 않지만, **영구적이고 안전하게** 마운트할 때 실수가
+자주 발생합니다. 다음 두 가지 함정에 주의해야 합니다.
 
-- at boot, a network filesystem is not mounted at the same moment as a local
-  disk, and ignoring that is enough to make the mount fail at startup;
-- **`/etc/fstab` is world-readable** (`0644`). Put the SMB account's password in
-  it and every user on the box can read it.
+- 부팅 시 네트워크 파일 시스템은 로컬 디스크와 같은 시점에 마운트되지 않으므로,
+  이를 고려하지 않으면 시작 단계에서 마운트가 실패합니다.
+- `/etc/fstab` 파일은 **모든 사용자가 읽을 수 있습니다** (`0644`). 여기에 SMB 계정의
+  비밀번호를 그대로 적으면 머신의 모든 사용자가 비밀번호를 볼 수 있게 됩니다.
 
-A second host serves the share **`//<server>/labshare`**. Its address and
-credentials are in **`/root/smb-server.env`** on your client.
+다른 호스트가 `//<server>/labshare` 공유를 제공하고 있습니다. 서버 주소와 인증 정보는
+클라이언트의 `/root/smb-server.env` 파일에 들어 있습니다.
 
-The point: a mount that works today but breaks at reboot is not done, and a
-mount that works but leaks a password is worse than no mount at all.
+핵심은 오늘 당장 동작하더라도 재부팅 시 깨지는 마운트는 완성된 것이 아니며, 동작은
+하더라도 비밀번호를 노출하는 마운트는 마운트하지 않은 것만 못하다는 점입니다.
 
-Method in the companion guide:
+연계 가이드의 방법 안내(영문):
 https://www.stephane-robert.info/en/docs/linux/storage/smb/
 
-## What is asked
+## 과제 내용
 
-### Mission
+### 미션
 
-Mount the SMB share served by the second host, persistently, without leaking the
-password.
+다른 호스트가 제공하는 SMB 공유를 비밀번호가 노출되지 않도록 영구적으로 마운트하세요.
 
-### Goal (expected state)
+### 목표 (기대 상태)
 
-1. `//<server>/labshare` is mounted on `/mnt/labshare`, type `cifs`.
-2. The served file `README.txt` is readable through the mount.
-3. `/etc/fstab` makes it persistent, with `_netdev`.
-4. The password is **not** in `/etc/fstab`; it lives in a `0600` credentials
-   file referenced by `credentials=`.
+1. `//<server>/labshare` 공유가 `/mnt/labshare`에 `cifs` 유형으로 마운트되어 있습니다.
+2. 공유로 제공되는 `README.txt` 파일을 마운트 지점을 통해 읽을 수 있습니다.
+3. `/etc/fstab`에 `_netdev` 옵션과 함께 영구적으로 등록되어 있습니다.
+4. 비밀번호는 `/etc/fstab`에 **포함되지 않으며**, `credentials=` 옵션이 참조하는 `0600`
+   권한의 인증 정보 파일에 저장되어 있습니다.
 
-### Constraints
+### 제약 조건
 
-- Server address and credentials: `/root/smb-server.env`.
-- Validation reads `findmnt`, the served file, `/etc/fstab` and the mode of the
-  credentials file.
+- 서버 주소 및 인증 정보 위치: `/root/smb-server.env`
+- 검증 과정에서는 `findmnt` 출력, 공유 파일 읽기 가능 여부, `/etc/fstab` 내용 및 인증
+  정보 파일의 권한 모드를 확인합니다.
 
-### Validation
+### 검증
 
 ```bash
 dsoxlab check lfcs-mount-cifs

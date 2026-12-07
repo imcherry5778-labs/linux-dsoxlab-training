@@ -1,16 +1,16 @@
 id: l1-env-profiles
-title: "Environment variables: export, PATH and a sourced env file"
-description: "Write env.sh that, when sourced, exports variables, reuses one in another, and prepends a bin directory to PATH — proven by sourcing it in a subshell."
+title: "환경 변수: export, PATH와 source 환경 파일"
+description: "source로 불러왔을 때 변수를 내보내고(export), 기존 변수를 다른 변수에 재사용하며, bin 디렉터리를 PATH 앞에 추가하는 env.sh 파일을 작성합니다."
 section: l1
 lab_type: lab
 level: l1
 track:
-  - fondamentaux
+- fondamentaux
 skills:
-  - environment
-  - export
-  - PATH
-  - source
+- environment
+- export
+- PATH
+- source
 difficulty: beginner
 estimated_time: 25m
 runtime:
@@ -18,14 +18,14 @@ runtime:
   workdir: challenge/work
   fixtures: []
 distros:
-  - debian12
-  - ubuntu24.04
-  - rhel10
-  - almalinux10
+- debian12
+- ubuntu24.04
+- rhel10
+- almalinux10
 doc_url: https://www.stephane-robert.info/docs/admin-serveurs/linux/fondamentaux/efficace-shell/variables-environnement/
 validation:
   functional: true
   security: false
   persistence_after_reboot: false
 certification_tags:
-  - lfcs
+- lfcs

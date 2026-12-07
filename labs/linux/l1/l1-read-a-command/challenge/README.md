@@ -1,52 +1,43 @@
-# Read a command line, then write one
+# 명령어 구조 읽고 직접 작성하기
 
-## The situation
+## 상황
 
-Every Linux command follows the same shape: the program, what changes its
-behaviour, what it acts upon. Being able to read that shape means being able to
-decode any line you meet in a manual, a ticket or a script, without ever having
-seen it before.
+모든 Linux 명령어는 같은 구조를 따릅니다. 실행할 프로그램, 동작 방식을 바꾸는 옵션, 명령이 작용하는 대상(인자)입니다. 이 구조를 읽을 줄 알면 매뉴얼, 장애 티켓, 스크립트에서 처음 보는 명령어를 만나더라도 정확히 해독할 수 있습니다.
 
-But reading is not enough. This lab asks you for three concrete results from one
-small file: a copy, a compressed archive, and a numbered version. Composing the
-lines that produce them is up to you. Validation looks at the files you produced,
-not at what you typed: a result crafted by hand will not match.
+하지만 읽기만 해서는 부족합니다. 이 랩에서는 작은 파일 하나를 가지고 복사본, 압축 아카이브, 줄 번호가 붙은 파일이라는 세 가지 구체적인 결과물을 만들어야 합니다. 각 결과물을 만들어 내는 명령어를 직접 조합해 실행하세요. 검증 과정에서는 입력한 명령어가 아니라 실제로 생성된 파일을 확인하므로, 수동으로 편집해 만든 결과물은 통과하지 못합니다.
 
-Method in the companion guide:
+연계 가이드(영문)에서 자세한 방법을 확인할 수 있습니다:
 https://www.stephane-robert.info/en/docs/linux/fundamentals/discover-linux/command-anatomy/
 
-## Read a command, then use it
+## 명령어를 읽고 직접 사용하기
 
-Work in **`challenge/work/`** — the `source.txt` file (5 lines) was created there
-by `dsoxlab run`.
+**`challenge/work/`** 디렉터리에서 작업하세요. `dsoxlab run` 실행 시 이 위치에 `source.txt` 파일(5줄)이 생성되었습니다.
 
 ---
 
-### Mission
+### 미션
 
-Reading a command is not enough: you have to be able to **choose and use it**.
-From `source.txt`, produce three files with the right command:
+명령어를 읽는 것만으로는 충분하지 않습니다. 알맞은 명령어를 **선택해 직접 사용할 줄** 알아야 합니다. `source.txt`를 바탕으로 알맞은 명령어를 실행해 다음 세 파일을 생성하세요:
 
-1. `copie.txt` — an **exact copy** of `source.txt` (`cp` command).
-2. `archive.tar.gz` — a **gzip archive** containing `source.txt` (`tar` command).
-3. `numerote.txt` — `source.txt` with a **number in front of each line** (`cat` command).
+1. `copie.txt` — `source.txt`의 **정확한 복사본**(`cp` 명령어)
+2. `archive.tar.gz` — `source.txt`가 담긴 **gzip 아카이브**(`tar` 명령어)
+3. `numerote.txt` — **각 줄 앞에 줄 번호**가 붙은 `source.txt`(`cat` 명령어)
 
-### Constraints
+### 제약 조건
 
-- Validation checks the **files actually produced**, not a description.
-  Edit the result by hand and it won't match: use the commands.
-- Do not modify `source.txt`.
+- 검증 과정에서는 명령어 설명이 아니라 **실제로 생성된 파일**을 확인합니다. 수동으로 편집해 만들면 일치하지 않으므로 반드시 명령어를 사용하세요.
+- `source.txt`는 수정하지 마세요.
 
-### Useful commands
+### 유용한 명령어
 
 ```bash
-cat source.txt              # read what you are working with first
-cp --help | head            # copy options
-tar --help | grep -A1 -- -c # create an archive
-cat --help | grep -- -n     # number the lines
+cat source.txt              # 먼저 다룰 파일의 내용을 확인합니다
+cp --help | head            # 복사 옵션 확인
+tar --help | grep -A1 -- -c # 아카이브 생성 옵션 확인
+cat --help | grep -- -n     # 줄 번호 표시 옵션 확인
 ```
 
-### Validation
+### 검증
 
 ```bash
 dsoxlab check l1-read-a-command

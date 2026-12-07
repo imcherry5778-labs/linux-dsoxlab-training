@@ -1,16 +1,16 @@
 id: l2-disk-space-troubleshoot
-title: "Diagnose a full filesystem and reclaim space"
-description: "A filesystem is full. Find the culprit with df/du, remove the junk without deleting the legitimate data, and bring usage back down."
+title: "가득 찬 파일 시스템 진단 및 공간 확보"
+description: "가득 찬 파일 시스템의 원인을 df와 du로 진단하고, 정상 데이터를 보존한 채 불필요한 파일을 삭제하여 디스크 사용률을 낮춥니다."
 section: l2
 lab_type: lab
 level: l2
 track:
-  - stockage
+- stockage
 skills:
-  - df
-  - du
-  - disk-space
-  - troubleshooting
+- df
+- du
+- disk-space
+- troubleshooting
 difficulty: intermediate
 estimated_time: 25m
 runtime:
@@ -21,19 +21,19 @@ runtime:
   default: rhel
   snapshot_required: false
   targets:
-    - name: rhel
-      host: alma-rhcsa-1.lab
-      label_en: "AlmaLinux 10 (df, du, reclaim space)"
-      label_fr: "AlmaLinux 10 (df, du, récupérer de l'espace)"
+  - name: rhel
+    host: alma-rhcsa-1.lab
+    label_en: "AlmaLinux 10 (df, du, reclaim space)"
+    label_fr: "AlmaLinux 10 (df, du, récupérer de l'espace)"
 distros:
-  - rhel10
-  - almalinux10
-  - ubuntu24.04
+- rhel10
+- almalinux10
+- ubuntu24.04
 doc_url: https://www.stephane-robert.info/docs/admin-serveurs/linux/stockage/espace-disque/
 validation:
   functional: true
   security: false
   persistence_after_reboot: false
 certification_tags:
-  - rhcsa
-  - lfcs
+- rhcsa
+- lfcs

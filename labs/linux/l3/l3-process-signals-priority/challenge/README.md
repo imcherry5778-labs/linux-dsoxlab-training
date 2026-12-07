@@ -1,38 +1,31 @@
-# Make the batch job get out of the way
+# 배치 작업의 CPU 우선순위 낮추기
 
-## The situation
+## 상황
 
-A background worker (`labworker.service`) runs flat out at normal priority and
-makes the box feel sluggish for everyone else. Give it a **nice value of 10** so
-the scheduler lets interactive work go first — and make that stick across
-restarts.
+백그라운드 워커(`labworker.service`)가 기본 우선순위로 최대 부하를 발생시키면서 다른 모든 사용자의 작업이 느려지고 있습니다. 스케줄러가 대화형 작업을 먼저 처리할 수 있도록 이 서비스의 **nice 값을 10으로** 설정하고, 서비스가 재시작되어도 이 설정이 유지되도록 구성해야 합니다.
 
-The point: a process's priority is set when it starts, and can be corrected on
-the fly on a process already running. But a systemd-managed service starts over
-from its definition on every restart: an on-the-fly correction does not survive
-it.
+핵심은 이렇습니다. 프로세스의 우선순위는 시작 시점에 결정되며, 이미 실행 중인 프로세스에 대해서는 실시간으로 조정할 수도 있습니다. 그러나 systemd가 관리하는 서비스는 재시작할 때마다 유닛 정의를 바탕으로 새로 시작되므로, 실행 중에 임시로 바꾼 값은 재시작 후 유지되지 않습니다.
 
-Method in the companion guide:
+연계 가이드(영문)에서 자세한 방법을 확인할 수 있습니다:
 https://www.stephane-robert.info/en/docs/linux/operate/processes/
 
-## What is asked
+## 과제 내용
 
-### Mission
+### 미션
 
-Lower the priority of the `labworker` service to nice 10, persistently.
+`labworker` 서비스의 우선순위를 nice 10으로 영구적으로 낮추세요.
 
-### Goal (expected state)
+### 목표 (기대 상태)
 
-1. The `labworker` service is running.
-2. Its process runs at **nice 10** (`ps -o ni= -p <MainPID>`).
-3. `Nice=10` is set in the unit or a drop-in (persistence).
+1. `labworker` 서비스가 실행 중입니다.
+2. 해당 서비스의 프로세스가 **nice 10** 상태로 실행되고 있습니다(`ps -o ni= -p <MainPID>`).
+3. 재부팅 및 재시작 후에도 유지되도록 유닛 파일 또는 드롭인(drop-in)에 `Nice=10`이 설정되어 있습니다.
 
-### Constraints
+### 제약 조건
 
-- Ideally `systemctl edit labworker` (drop-in), then `daemon-reload` + restart.
-  Validation reads the process's **live priority**, not the command.
+- `systemctl edit labworker` 명령으로 드롭인(drop-in)을 생성한 뒤 `daemon-reload`와 서비스 재시작을 수행하는 것이 가장 깔끔합니다. 검증은 입력한 명령어가 아니라 프로세스의 **실제 실행 우선순위**를 확인합니다.
 
-### Validation
+### 검증
 
 ```bash
 dsoxlab check l3-process-signals-priority

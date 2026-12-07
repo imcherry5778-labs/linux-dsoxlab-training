@@ -38,7 +38,7 @@ def _fstab_line(host) -> str | None:
 def test_mounted(host):
     """/srv/data doit rester monté."""
     assert host.mount_point(MOUNT).exists, message(
-        en=f"{MOUNT} is not mounted. After editing fstab: mount -o remount {MOUNT}",
+        en=f"경로 {MOUNT}에 마운트되어 있지 않습니다. fstab을 수정한 뒤 다음 명령을 실행하세요: mount -o remount {MOUNT}",
         fr=f"{MOUNT} n'est pas monté. Après avoir édité fstab : mount -o remount {MOUNT}",
         ko=f"경로 {MOUNT}에 마운트되어 있지 않습니다. fstab을 수정한 뒤 다음 명령을 실행하세요: mount -o remount {MOUNT}",
     )
@@ -48,8 +48,8 @@ def test_noatime_active(host):
     """Le montage réel de /srv/data doit inclure l'option noatime."""
     opts = host.check_output("findmnt -no OPTIONS %s", MOUNT)
     assert "noatime" in opts.split(","), message(
-        en=f"noatime is not active on {MOUNT} (options: {opts}). "
-        f"Add it then: mount -o remount {MOUNT}",
+        en=f"{MOUNT} 마운트에 noatime 옵션이 활성화되어 있지 않습니다 (현재 옵션: {opts}). "
+        f"옵션을 추가한 뒤 실행하세요: mount -o remount {MOUNT}",
         fr=f"noatime n'est pas actif sur {MOUNT} (options : {opts}). "
         f"Ajoute-le puis : mount -o remount {MOUNT}",
         ko=f"{MOUNT} 마운트에 noatime 옵션이 활성화되어 있지 않습니다 (현재 옵션: {opts}). "
@@ -61,14 +61,14 @@ def test_noatime_persistent_in_fstab(host):
     """L'option noatime doit figurer dans /etc/fstab (persistance après reboot)."""
     line = _fstab_line(host)
     assert line is not None, message(
-        en=f"No uncommented fstab entry for {MOUNT}.",
+        en=f"/etc/fstab에 주석 처리되지 않은 {MOUNT} 항목이 없습니다.",
         fr=f"Aucune entrée fstab non commentée pour {MOUNT}.",
         ko=f"/etc/fstab에 주석 처리되지 않은 {MOUNT} 항목이 없습니다.",
     )
     options = line.split()[3] if len(line.split()) >= 4 else ""
     assert "noatime" in options.split(","), message(
-        en=f"The fstab entry for {MOUNT} must include noatime in its options "
-        f"(seen: {options!r}), otherwise the setting does not survive a reboot.",
+        en=f"/etc/fstab의 {MOUNT} 항목 옵션에 noatime이 포함되어 있어야 합니다 "
+        f"(확인된 값: {options!r}). 그렇지 않으면 재부팅 후 설정이 유지되지 않습니다.",
         fr=f"L'entrée fstab de {MOUNT} doit inclure noatime dans ses options "
         f"(vu : {options!r}), sinon le réglage ne survit pas au reboot.",
         ko=f"/etc/fstab의 {MOUNT} 항목 옵션에 noatime이 포함되어 있어야 합니다 "

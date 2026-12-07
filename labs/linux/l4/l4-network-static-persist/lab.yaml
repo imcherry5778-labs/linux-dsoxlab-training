@@ -1,16 +1,16 @@
 id: l4-network-static-persist
-title: "Configure a persistent static IPv4 with NetworkManager"
-description: "Create a NetworkManager connection with a static IPv4 (manual method) that survives reboot — proven by the on-disk profile and the live address."
+title: "NetworkManager 영구 정적 IPv4 구성"
+description: "재부팅 후에도 유지되는 정적 IPv4(manual 방식) NetworkManager 연결을 생성하고, 디스크에 저장된 프로필과 활성 IP 주소로 검증합니다."
 section: l4
 lab_type: lab
 level: l4
 track:
-  - reseau
+- reseau
 skills:
-  - nmcli
-  - networkmanager
-  - static-ip
-  - persistence
+- nmcli
+- networkmanager
+- static-ip
+- persistence
 difficulty: intermediate
 estimated_time: 25m
 runtime:
@@ -21,17 +21,17 @@ runtime:
   default: rhel
   snapshot_required: false
   targets:
-    - name: rhel
-      host: alma-rhcsa-1.lab
-      label_en: "AlmaLinux 10 (nmcli, NetworkManager)"
-      label_fr: "AlmaLinux 10 (nmcli, NetworkManager)"
+  - name: rhel
+    host: alma-rhcsa-1.lab
+    label_en: "AlmaLinux 10 (nmcli, NetworkManager)"
+    label_fr: "AlmaLinux 10 (nmcli, NetworkManager)"
 distros:
-  - rhel10
-  - almalinux10
+- rhel10
+- almalinux10
 doc_url: https://www.stephane-robert.info/docs/admin-serveurs/linux/reseau/networkmanager/
 validation:
   functional: true
   security: false
   persistence_after_reboot: true
 certification_tags:
-  - rhcsa
+- rhcsa

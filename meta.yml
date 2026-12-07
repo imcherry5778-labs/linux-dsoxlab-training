@@ -1,4 +1,3 @@
----
 # Contrat déclaratif consommé par la CLI dsoxlab.
 # https://github.com/stephrobert/dsoxlab — schéma documenté dans le CLAUDE.md
 # du dépôt dsoxlab.
@@ -6,7 +5,7 @@
 repo:
   id: linux-dsoxlab-training
   category: linux
-  title: "Linux DevSecOps Training: RHCSA + LFCS 2026"
+  title: "Linux DevSecOps 실습: RHCSA + LFCS 2026"
   blog_url: "https://www.stephane-robert.info/docs/admin-serveurs/linux/"
   # Où `dsoxlab support --issue` dépose le rapport d'un apprenant.
   #
@@ -16,10 +15,7 @@ repo:
   # la supposition.
   issues_url: "https://github.com/stephrobert/linux-dsoxlab-training/issues"
   description: >-
-    A platform of teaching labs for the blog's Linux course. It covers the
-    RHCSA EX200v10 (RHEL 10) and LFCS 2026 (multi-distribution)
-    certifications. Every lab is graded on the state of the system, read
-    with pytest-testinfra, and never on the commands typed.
+    Stéphane Robert 블로그의 Linux 강좌용 실습 랩 플랫폼입니다. RHCSA EX200v10(RHEL 10) 및 LFCS 2026(멀티 배포판) 자격증 범위를 다룹니다. 모든 랩은 입력한 명령어가 아니라 pytest-testinfra로 확인한 실제 시스템 상태로 채점합니다.
 
 # Topologie d'infrastructure. Le provider courant est sélectionné via
 # `infra.provider` ci-dessous, ou surchargé par DSOXLAB_PROVIDER=<name>.
@@ -34,9 +30,9 @@ infra:
   #   DSOXLAB_PROVIDER=outscale dsoxlab provision   (one-shot)
   # Rétro-compat : valeur string pour single provider toujours acceptée.
   provider:
-    - kvm
-    - incus
-    - outscale
+  - kvm
+  - incus
+  - outscale
   network: lab-linux
   cidr: 10.10.30.0/24
 
@@ -47,32 +43,32 @@ infra:
   # (« ips[0].dhcp.hosts: element N has vanished »). Tout nouvel hôte s'ajoute
   # EN FIN DE LISTE.
   hosts:
-    - name: alma-rhcsa-1.lab
-      distro: alma10
-      role: rhcsa-primary
-      ram_mb: 2048
-      vcpu: 2
-      disk_gb: 20
+  - name: alma-rhcsa-1.lab
+    distro: alma10
+    role: rhcsa-primary
+    ram_mb: 2048
+    vcpu: 2
+    disk_gb: 20
       # Disque additionnel pour le capstone RHCSA (tâches 1-3 :
       # partitionnement GPT + LVM + mount /data). Apparaît dans la
       # VM comme /dev/vdb (kvm/incus) ou /dev/xvdb (outscale).
-      extra_disk_gb: 10
-    - name: alma-rhcsa-2.lab
-      distro: alma10
-      role: rhcsa-secondary
-      ram_mb: 1536
-      vcpu: 1
-      disk_gb: 15
-    - name: ubuntu-lfcs-1.lab
-      distro: ubuntu24
-      role: lfcs-debian
-      ram_mb: 1536
-      vcpu: 1
-      disk_gb: 15
+    extra_disk_gb: 10
+  - name: alma-rhcsa-2.lab
+    distro: alma10
+    role: rhcsa-secondary
+    ram_mb: 1536
+    vcpu: 1
+    disk_gb: 15
+  - name: ubuntu-lfcs-1.lab
+    distro: ubuntu24
+    role: lfcs-debian
+    ram_mb: 1536
+    vcpu: 1
+    disk_gb: 15
       # Disque additionnel pour lfcs-storage-quotas (formatage + montage
       # avec usrquota/grpquota + quotas utilisateur). Apparaît comme
       # /dev/vdb (kvm/incus). Les quotas exigent un vrai noyau → KVM.
-      extra_disk_gb: 5
+    extra_disk_gb: 5
   providers:
     kvm:
       libvirt_uri: "qemu:///system"
@@ -109,156 +105,149 @@ infra:
 # Sections pédagogiques. L'ordre des labs sous chaque section pilote
 # `dsoxlab list-labs` et `dsoxlab next`.
 sections:
-  - id: l1
-    title: "Fundamentals (l1)"
-    description: "Discover Linux, the shell and files. Runtime: shell."
-    labs:
+- id: l1
+  title: "기초 (l1)"
+  description: "Linux, 셸, 파일 시스템의 기본을 익힙니다. 런타임: shell."
+  labs:
       # l1-first-terminal ouvre la formation : c'est le seul lab qui enseigne
       # l'invite, le shell et l'édition d'un fichier. Les trois labs suivants
       # demandent tous de compléter un fichier de réponses, et le challenge de
       # l1-first-terminal interdit même la redirection. Le placer en quatrième
       # position obligeait donc le débutant à sortir de la formation pour
       # apprendre nano ou vi.
-      - linux/l1/l1-first-terminal
-      - linux/l1/l1-discover-linux-map
-      - linux/l1/l1-choose-distro
-      - linux/l1/l1-prepare-vm
-      - linux/l1/l1-read-a-command
-      - linux/l1/l1-get-help
-      - linux/l1/l1-linux-filesystem
-      - linux/l1/l1-navigate-filesystem
-      - linux/l1/l1-paths-absolute-relative
-      - linux/l1/l1-redirections-pipes
-      - linux/l1/l1-grep-regex
-      - linux/l1/l1-text-processing
-      - linux/l1/l1-find-files
-      - linux/l1/l1-tar-archives
-      - linux/l1/l1-permissions-ugo
-      - linux/l1/l1-links-hard-sym
-      - linux/l1/l1-bash-script
-      - linux/l1/l1-git-basics
-      - linux/l1/l1-env-profiles
-      - linux/l1/l1-ssl-certificates
+  - linux/l1/l1-first-terminal
+  - linux/l1/l1-discover-linux-map
+  - linux/l1/l1-choose-distro
+  - linux/l1/l1-prepare-vm
+  - linux/l1/l1-read-a-command
+  - linux/l1/l1-get-help
+  - linux/l1/l1-linux-filesystem
+  - linux/l1/l1-navigate-filesystem
+  - linux/l1/l1-paths-absolute-relative
+  - linux/l1/l1-redirections-pipes
+  - linux/l1/l1-grep-regex
+  - linux/l1/l1-text-processing
+  - linux/l1/l1-find-files
+  - linux/l1/l1-tar-archives
+  - linux/l1/l1-permissions-ugo
+  - linux/l1/l1-links-hard-sym
+  - linux/l1/l1-bash-script
+  - linux/l1/l1-git-basics
+  - linux/l1/l1-env-profiles
+  - linux/l1/l1-ssl-certificates
 
-  - id: l2
-    title: "Operate and maintain (l2)"
-    description: >-
-      Scripts, services, packages, networking, baseline security. Runtime: vm.
-    labs:
-      - linux/l2/l2-swap-management
-      - linux/l2/l2-fstab-persist-uuid
-      - linux/l2/l2-partition-gpt
-      - linux/l2/l2-filesystem-create-xfs
-      - linux/l2/l2-disk-space-troubleshoot
-      - linux/l2/l2-storage-performance
-      - linux/l2/l2-lvm-extend-persist
-      - linux/l2/l2-nfs-mount-persist
-      - linux/l2/l2-autofs-ondemand
-      - linux/l2/l2-raid-mdadm
-      - linux/l2/l2-luks-encryption
-      - linux/l2/l2-user-lifecycle
-      - linux/l2/l2-password-policy
-      - linux/l2/l2-sudo-delegation
-      - linux/l2/l2-acl-posix
-      - linux/l2/l2-collaborative-setgid
-      - linux/l2/l2-package-management
-      - linux/l2/l2-repo-configure
+- id: l2
+  title: "운영 및 유지보수 (l2)"
+  description: >-
+    스토리지, LVM, 계정·권한, 패키지, 기본 보안을 다룹니다. 런타임: vm.
+  labs:
+  - linux/l2/l2-swap-management
+  - linux/l2/l2-fstab-persist-uuid
+  - linux/l2/l2-partition-gpt
+  - linux/l2/l2-filesystem-create-xfs
+  - linux/l2/l2-disk-space-troubleshoot
+  - linux/l2/l2-storage-performance
+  - linux/l2/l2-lvm-extend-persist
+  - linux/l2/l2-nfs-mount-persist
+  - linux/l2/l2-autofs-ondemand
+  - linux/l2/l2-raid-mdadm
+  - linux/l2/l2-luks-encryption
+  - linux/l2/l2-user-lifecycle
+  - linux/l2/l2-password-policy
+  - linux/l2/l2-sudo-delegation
+  - linux/l2/l2-acl-posix
+  - linux/l2/l2-collaborative-setgid
+  - linux/l2/l2-package-management
+  - linux/l2/l2-repo-configure
 
-  - id: l3
-    title: "Services and troubleshooting (l3)"
-    description: >-
-      systemd, scheduling, logs, the kernel, recovery. Runtime: vm.
-    labs:
-      - linux/l3/l3-boot-target
-      - linux/l3/l3-grub-kernel-args
-      - linux/l3/l3-service-create-unit
-      - linux/l3/l3-service-diagnose
-      - linux/l3/l3-journald-persist
-      - linux/l3/l3-scheduling-cron
-      - linux/l3/l3-scheduling-at
-      - linux/l3/l3-scheduling-timers
-      - linux/l3/l3-app-constraints
-      - linux/l3/l3-sysctl-persist
-      - linux/l3/l3-process-signals-priority
-      - linux/l3/l3-tuned-profile
-      - linux/l3/l3-fs-readonly-recover
-      - linux/l3/l3-ssh-access-recovery
+- id: l3
+  title: "서비스 및 트러블슈팅 (l3)"
+  description: >-
+    systemd, 작업 스케줄링, 로그, 커널, 장애 복구를 다룹니다. 런타임: vm.
+  labs:
+  - linux/l3/l3-boot-target
+  - linux/l3/l3-grub-kernel-args
+  - linux/l3/l3-service-create-unit
+  - linux/l3/l3-service-diagnose
+  - linux/l3/l3-journald-persist
+  - linux/l3/l3-scheduling-cron
+  - linux/l3/l3-scheduling-at
+  - linux/l3/l3-scheduling-timers
+  - linux/l3/l3-app-constraints
+  - linux/l3/l3-sysctl-persist
+  - linux/l3/l3-process-signals-priority
+  - linux/l3/l3-tuned-profile
+  - linux/l3/l3-fs-readonly-recover
+  - linux/l3/l3-ssh-access-recovery
 
-  - id: l4
-    title: "Networking, security and containers (l4)"
-    description: >-
-      chrony, NetworkManager, firewalld, SSH, SELinux, podman. Runtime: vm.
-    labs:
-      - linux/l4/l4-ntp-sync
-      - linux/l4/l4-network-static-persist
-      - linux/l4/l4-network-troubleshoot
-      - linux/l4/l4-firewall-persist
-      - linux/l4/l4-ssh-key-auth-harden
-      - linux/l4/l4-podman-basic
-      - linux/l4/l4-podman-systemd-persist
-      - linux/l4/l4-podman-images
-      - linux/l4/l4-selinux-boolean-port
-      - linux/l4/l4-selinux-context-fix
-      - linux/l4/l4-selinux-diagnose-avc
-      - linux/l4/l4-nat-portforward
-      - linux/l4/l4-ldap-integration
-      - linux/l4/l4-reverse-proxy-lb
-      - linux/l4/l4-bridge-bonding
+- id: l4
+  title: "네트워크, 보안 및 컨테이너 (l4)"
+  description: >-
+    chrony, NetworkManager, firewalld, SSH, SELinux, Podman을 다룹니다. 런타임: vm.
+  labs:
+  - linux/l4/l4-ntp-sync
+  - linux/l4/l4-network-static-persist
+  - linux/l4/l4-network-troubleshoot
+  - linux/l4/l4-firewall-persist
+  - linux/l4/l4-ssh-key-auth-harden
+  - linux/l4/l4-podman-basic
+  - linux/l4/l4-podman-systemd-persist
+  - linux/l4/l4-podman-images
+  - linux/l4/l4-selinux-boolean-port
+  - linux/l4/l4-selinux-context-fix
+  - linux/l4/l4-selinux-diagnose-avc
+  - linux/l4/l4-nat-portforward
+  - linux/l4/l4-ldap-integration
+  - linux/l4/l4-reverse-proxy-lb
+  - linux/l4/l4-bridge-bonding
 
-  - id: ebpf
-    title: "eBPF: trace and harden (going further)"
-    description: >-
-      Observe the kernel with eBPF (BCC, bpftrace), then use it to harden. A
-      deeper dive beyond the Linux course, played on AlmaLinux 10 and Ubuntu
-      24.04 (6.x kernels with BTF). Runtime: vm.
-    labs:
-      - linux/ebpf/ebpf-tracer-bcc
-      - linux/ebpf/ebpf-durcir-sysctl
-      - linux/ebpf/ebpf-inventaire-bpftool
+- id: ebpf
+  title: "eBPF: 추적 및 보안 강화 (심화)"
+  description: >-
+    eBPF(BCC, bpftrace)로 커널을 관찰하고 보안 강화에 활용합니다. AlmaLinux 10과 Ubuntu 24.04(BTF 지원 6.x 커널)에서 진행합니다. 런타임: vm.
+  labs:
+  - linux/ebpf/ebpf-tracer-bcc
+  - linux/ebpf/ebpf-durcir-sysctl
+  - linux/ebpf/ebpf-inventaire-bpftool
 
-  - id: lfcs
-    title: "Debian and Ubuntu variants"
-    description: >-
-      The Debian delta of the LFCS: the objectives the RHEL curriculum of
-      l1-l4 does not cover (apt, ufw, AppArmor, netplan and so on). The
-      complete LFCS view goes through `certification_tags`, not through this
-      section.
-    labs:
-      - linux/lfcs/lfcs-package-apt
-      - linux/lfcs/lfcs-firewall-ufw
-      - linux/lfcs/lfcs-apparmor
-      - linux/lfcs/lfcs-netplan-static
-      - linux/lfcs/lfcs-storage-quotas
-      - linux/lfcs/lfcs-mount-cifs
+- id: lfcs
+  title: "Debian 및 Ubuntu 변형 (lfcs)"
+  description: >-
+    LFCS의 Debian 계열 추가 범위로, l1-l4의 RHEL 커리큘럼에서 다루지 않는 주제(apt, ufw, AppArmor, netplan 등)를 실습합니다. 전체 LFCS 보기는 `certification_tags`를 통해 확인합니다.
+  labs:
+  - linux/lfcs/lfcs-package-apt
+  - linux/lfcs/lfcs-firewall-ufw
+  - linux/lfcs/lfcs-apparmor
+  - linux/lfcs/lfcs-netplan-static
+  - linux/lfcs/lfcs-storage-quotas
+  - linux/lfcs/lfcs-mount-cifs
 
-  - id: drills
-    title: "Drills: exam conditions"
-    description: >-
-      Short exercises under exam conditions: several tasks, no hints, timed.
-      Shared between RHCSA and LFCS through `certification_tags`, and played
-      on the distribution of your choice (`dsoxlab check --target`).
-    labs:
-      - linux/drills/drill-essential-commands
-      - linux/drills/drill-users-groups
-      - linux/drills/drill-systemd
-      - linux/drills/drill-storage
-      - linux/drills/drill-packages
-      - linux/drills/drill-firewall
-      - linux/drills/drill-selinux
-      - linux/drills/drill-apparmor
-      - linux/drills/drill-network
+- id: drills
+  title: "드릴: 실전 시험 조건"
+  description: >-
+    시험 조건으로 진행하는 단기 실전 훈련입니다. 여러 과제를 힌트 없이 제한 시간 내에 수행하며, `certification_tags`로 RHCSA·LFCS에 공유되고 원하는 배포판 (`dsoxlab check --target`)으로 검증할 수 있습니다.
+  labs:
+  - linux/drills/drill-essential-commands
+  - linux/drills/drill-users-groups
+  - linux/drills/drill-systemd
+  - linux/drills/drill-storage
+  - linux/drills/drill-packages
+  - linux/drills/drill-firewall
+  - linux/drills/drill-selinux
+  - linux/drills/drill-apparmor
+  - linux/drills/drill-network
 
-  - id: capstones
-    title: "Capstones"
-    description: "Cross-cutting syntheses: end-of-block projects."
-    labs:
+- id: capstones
+  title: "캡스톤 (종합 프로젝트)"
+  description: "여러 영역을 아우르는 종합 실습과 모의시험입니다."
+  labs:
       # Les deux synthèses d'abord : elles partent d'une situation et d'un
       # cahier des charges, sans chronomètre. Les examens blancs ensuite, qui
       # ajoutent la contrainte de temps à une compétence déjà acquise.
-      - linux/capstones/capstone-mise-en-production
-      - linux/capstones/capstone-serveur-casse
-      - linux/capstones/rhcsa-mock-exam
-      - linux/capstones/lfcs-mock-exam
+  - linux/capstones/capstone-mise-en-production
+  - linux/capstones/capstone-serveur-casse
+  - linux/capstones/rhcsa-mock-exam
+  - linux/capstones/lfcs-mock-exam
 
 # Envoi des preuves vers le compte facultatif du site, par `dsoxlab login` puis
 # `dsoxlab push`. Rien ne part sans ces deux gestes de l'apprenant. Toutes ces

@@ -45,8 +45,8 @@ def _report_line(cron_lines: list[str]) -> str | None:
 def test_schedule_exists(cron_lines):
     """Une entrée cron doit lancer /usr/local/bin/report.sh."""
     assert _report_line(cron_lines) is not None, message(
-        en="No cron entry runs report.sh. Add a schedule "
-        "(e.g. /etc/cron.d/report).",
+        en="report.sh를 실행하는 cron 항목이 없습니다. 일정을 추가하세요"
+        "(예: /etc/cron.d/report).",
         fr="Aucune entrée cron ne lance report.sh. Ajoute une planification "
         "(ex. /etc/cron.d/report).",
         ko="report.sh를 실행하는 cron 항목이 없습니다. 일정을 추가하세요"
@@ -58,27 +58,27 @@ def test_schedule_is_daily_0230(cron_lines):
     """La planification doit être 02:30 chaque jour (minute 30, heure 2)."""
     line = _report_line(cron_lines)
     assert line is not None, message(
-        en="cron entry for report.sh missing.",
+        en="report.sh에 대한 cron 항목이 없습니다.",
         fr="Entrée cron pour report.sh absente.",
         ko="report.sh에 대한 cron 항목이 없습니다.",
     )
     fields = line.split()
     assert len(fields) >= 5, message(
-        en=f"Malformed cron line: {line!r}",
+        en=f"cron 항목 형식이 올바르지 않습니다: {line!r}",
         fr=f"Ligne cron mal formée : {line!r}",
         ko=f"cron 항목 형식이 올바르지 않습니다: {line!r}",
     )
     minute, hour, dom, mon, dow = fields[:5]
     assert minute == "30" and hour == "2", message(
-        en=f"The job must run at 02:30 (minute 30, hour 2), seen minute={minute} "
-        f"hour={hour}. Format: 30 2 * * *",
+        en=f"작업은 02:30(분 30, 시 2)에 실행되어야 합니다(현재: minute={minute}, "
+        f"hour={hour}). 형식: 30 2 * * *",
         fr=f"La tâche doit tourner à 02:30 (minute 30, heure 2), vu minute={minute} "
         f"heure={hour}. Format : 30 2 * * *",
         ko=f"작업은 02:30(분 30, 시 2)에 실행되어야 합니다(현재: minute={minute}, "
         f"hour={hour}). 형식: 30 2 * * *",
     )
     assert dom == "*" and mon == "*" and dow == "*", message(
-        en=f"\"Every day\" means day/month/day-of-week set to * (seen: {dom} {mon} {dow}).",
+        en=f'"매일" 실행되려면 일/월/요일 필드가 모두 *이어야 합니다(현재: {dom} {mon} {dow}).',
         fr=f"« Chaque jour » = jour/mois/jour-semaine à * (vu : {dom} {mon} {dow}).",
         ko=f'"매일" 실행되려면 일/월/요일 필드가 모두 *이어야 합니다(현재: {dom} {mon} {dow}).',
     )

@@ -1,16 +1,16 @@
 id: l3-app-constraints
-title: "Set per-user resource limits (open files) with limits.d"
-description: "Give the appuser account a higher open-files limit via /etc/security/limits.d — proven by the effective ulimit in a real login session."
+title: "limits.d로 사용자별 열린 파일 수 제한 설정"
+description: "/etc/security/limits.d를 통해 appuser 계정의 열린 파일 수 제한을 높이고, 실제 로그인 세션에서 유효한 ulimit 값으로 적용 여부를 확인합니다."
 section: l3
 lab_type: lab
 level: l3
 track:
-  - exploiter
+- exploiter
 skills:
-  - ulimit
-  - limits.conf
-  - pam_limits
-  - nofile
+- ulimit
+- limits.conf
+- pam_limits
+- nofile
 difficulty: intermediate
 estimated_time: 25m
 runtime:
@@ -21,18 +21,18 @@ runtime:
   default: rhel
   snapshot_required: false
   targets:
-    - name: rhel
-      host: alma-rhcsa-1.lab
-      label_en: "AlmaLinux 10 (limits.d, ulimit -n)"
-      label_fr: "AlmaLinux 10 (limits.d, ulimit -n)"
+  - name: rhel
+    host: alma-rhcsa-1.lab
+    label_en: "AlmaLinux 10 (limits.d, ulimit -n)"
+    label_fr: "AlmaLinux 10 (limits.d, ulimit -n)"
 distros:
-  - rhel10
-  - almalinux10
-  - ubuntu24.04
+- rhel10
+- almalinux10
+- ubuntu24.04
 doc_url: https://www.stephane-robert.info/docs/admin-serveurs/linux/exploiter/processus/limites-ressources/
 validation:
   functional: true
   security: true
   persistence_after_reboot: true
 certification_tags:
-  - lfcs
+- lfcs

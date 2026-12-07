@@ -1,39 +1,32 @@
-# Stop wasting I/O on access times
+# 접근 시간 기록으로 인한 불필요한 I/O 줄이기
 
-## The situation
+## 상황
 
-`/srv/data` serves a read-heavy workload. By default Linux updates each file's
-**access time** (atime) on reads, which turns reads into writes and hurts
-performance. The standard fix is the **`noatime`** mount option. Your job is to
-apply it — now and permanently.
+`/srv/data`는 읽기 작업 비중이 매우 높은 워크로드를 처리합니다. 기본적으로 Linux는 파일을 읽을 때마다 **접근 시간**(atime)을 갱신하기 때문에 읽기 작업이 쓰기 I/O로 이어져 성능이 저하됩니다. 이를 해결하는 표준 방법은 **`noatime` 마운트 옵션**을 적용하는 것입니다. 이 옵션을 즉시 적용하고 재부팅 후에도 영구적으로 유지되도록 설정해야 합니다.
 
-The point: mount options tune a filesystem's behaviour; `noatime` skips atime
-updates. What remains is working out how to make it effective right away **and**
-persistent across a reboot: those are two distinct moves.
+핵심은 마운트 옵션으로 파일 시스템의 동작 방식을 조정할 수 있으며, `noatime`은 atime 갱신을 생략한다는 점입니다. 이제 이 옵션을 지금 바로 활성화하고 **동시에** 재부팅 후에도 유지되도록 구성해야 하며, 이 둘은 서로 다른 두 단계의 작업입니다.
 
-Method in the companion guide:
+연계 가이드(영문)에서 절차를 확인할 수 있습니다:
 https://www.stephane-robert.info/en/docs/linux/storage/disk-performance/
 
-## What is asked
+## 과제 내용
 
-### Mission
+### 미션
 
-`/srv/data` is mounted with the default options (atime enabled). Optimize it
-for a read-heavy workload with `noatime`, durably.
+`/srv/data`는 현재 기본 옵션(atime 활성화)으로 마운트되어 있습니다. 읽기 중심 워크로드에 맞게 `noatime` 옵션을 적용해 성능을 최적화하고 영구적으로 유지되도록 구성하세요.
 
-### Goal (expected state)
+### 목표 (기대 상태)
 
-1. `/srv/data` is **mounted**.
-2. The real mount includes the **`noatime`** option (`findmnt /srv/data`).
-3. `/etc/fstab` declares **`noatime`** for `/srv/data` (reboot persistence).
+1. `/srv/data`가 **마운트**되어 있습니다.
+2. 실제 마운트 상태에 **`noatime` 옵션**이 포함되어 있습니다(`findmnt /srv/data`).
+3. `/etc/fstab`의 `/srv/data` 항목에 **`noatime` 옵션**이 등록되어 있습니다(재부팅 후 유지).
 
-### Constraints
+### 제약 조건
 
-- Edit the fstab options (4th field), then `mount -o remount /srv/data` to
-  apply without a reboot. Do not unmount / do not reformat.
-- Validation reads the **real state** (mount options + fstab content).
+- `/etc/fstab`의 마운트 옵션(4번째 필드)을 수정한 뒤, 재부팅 없이 즉시 반영하려면 `mount -o remount /srv/data`를 실행하세요. 마운트 해제하거나 다시 포맷하지 마세요.
+- 검증은 **실제 상태**(활성 마운트 옵션 및 fstab 내용)를 확인합니다.
 
-### Validation
+### 검증
 
 ```bash
 dsoxlab check l2-storage-performance

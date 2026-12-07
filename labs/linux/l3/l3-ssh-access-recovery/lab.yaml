@@ -1,16 +1,16 @@
 id: l3-ssh-access-recovery
-title: "Repair a broken sshd config before it locks you out"
-description: "A drop-in left an invalid directive: sshd -t fails, so the next reload or reboot would kill remote access. Fix the config, keep root login disabled, and reload cleanly."
+title: "손상된 sshd 설정 복구 및 접속 차단 방지"
+description: "드롭인(drop-in) 파일의 잘못된 지시문으로 sshd -t 검증이 실패해 다음 재로드나 재부팅 시 원격 접속이 끊길 위험이 있습니다. 설정을 수정하고 root 로그인 차단을 유지한 채 안전하게 재로드합니다."
 section: l3
 lab_type: lab
 level: l3
 track:
-  - depanner
+- depanner
 skills:
-  - sshd
-  - sshd_config
-  - sshd -t
-  - troubleshooting
+- sshd
+- sshd_config
+- sshd -t
+- troubleshooting
 difficulty: intermediate
 estimated_time: 25m
 runtime:
@@ -21,19 +21,19 @@ runtime:
   default: rhel
   snapshot_required: false
   targets:
-    - name: rhel
-      host: alma-rhcsa-1.lab
-      label_en: "AlmaLinux 10 (sshd_config.d, sshd -t)"
-      label_fr: "AlmaLinux 10 (sshd_config.d, sshd -t)"
+  - name: rhel
+    host: alma-rhcsa-1.lab
+    label_en: "AlmaLinux 10 (sshd_config.d, sshd -t)"
+    label_fr: "AlmaLinux 10 (sshd_config.d, sshd -t)"
 distros:
-  - rhel10
-  - almalinux10
-  - ubuntu24.04
+- rhel10
+- almalinux10
+- ubuntu24.04
 doc_url: https://www.stephane-robert.info/docs/admin-serveurs/linux/depanner/perte-acces-ssh/
 validation:
   functional: true
   security: true
   persistence_after_reboot: true
 certification_tags:
-  - rhcsa
-  - lfcs
+- rhcsa
+- lfcs

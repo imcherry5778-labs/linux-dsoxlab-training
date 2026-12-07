@@ -1,41 +1,34 @@
-# The interface is configured but dead
+# 설정은 되어 있지만 동작하지 않는 인터페이스
 
-## The situation
+## 상황
 
-A connection called `lab-net` exists on interface `lab1` with a correct static
-address, yet the interface carries no IP and it won't come back after a reboot.
-Something's off with its state — find it and bring the link back to life.
+인터페이스 `lab1`에 올바른 정적 주소가 설정된 `lab-net` 연결이 존재하지만, 현재 인터페이스에는 IP 주소가 할당되어 있지 않고 재부팅 후에도 복구되지 않습니다. 연결 상태에 문제가 있으므로 원인을 찾아 링크를 정상화하세요.
 
-You work on `lab1`. **Never touch the management interface** — the one carrying
-your default route: it is your link to the box.
+`lab1`에서 작업합니다. **관리 인터페이스는 절대 건드리지 마세요.** 기본 라우트를 담당하는 인터페이스는 현재 머신에 접속하는 연결 통로입니다.
 
-The point: a connection can be fully configured and still carry nothing, and one
-that comes up today will not necessarily come up at the next boot. Those are two
-distinct states, both readable in what NetworkManager reports: to be read, not
-guessed.
+핵심 원리는 다음과 같습니다. 연결 프로필이 완벽하게 구성되어 있더라도 실제로는 아무 주소도 활성화되지 않은 상태일 수 있으며, 오늘 수동으로 올린 연결이 다음 부팅 때도 자동으로 올라온다는 보장은 없습니다. 이는 서로 다른 두 가지 상태이며, 둘 다 추측할 필요 없이 NetworkManager가 보고하는 정보에서 직접 확인할 수 있습니다.
 
-Method in the companion guide:
+연계 가이드(영문)에서 자세한 방법을 확인할 수 있습니다:
 https://www.stephane-robert.info/en/docs/linux/networking/diagnostics/
 
-## What is asked
+## 과제 내용
 
-### Mission
+### 미션
 
-`lab-net` on `lab1` is configured but dead and won't survive a reboot. Diagnose
-and restore it.
+`lab1`의 `lab-net` 연결은 설정되어 있지만 비활성 상태이며 재부팅 후에도 유지되지 않습니다. 원인을 진단하고 복구하세요.
 
-### Goal (expected state)
+### 목표 (기대 상태)
 
-1. Connection `lab-net` is `activated` (`nmcli -g GENERAL.STATE con show lab-net`).
-2. `connection.autoconnect` = `yes` (reboot persistence).
-3. `lab1` carries `198.51.100.10` live.
+1. `lab-net` 연결이 `activated` 상태입니다 (`nmcli -g GENERAL.STATE con show lab-net`).
+2. `connection.autoconnect` = `yes`입니다 (재부팅 후 유지).
+3. `lab1`에 `198.51.100.10` 주소가 실제로 활성화되어 있습니다.
 
-### Constraints
+### 제약 조건
 
-- **Never touch the management interface** (management link). Work only on `lab1`.
-- Validation reads NetworkManager state and the live interface, not history.
+- **관리 인터페이스는 절대 건드리지 마세요** (관리 접속 링크). 반드시 `lab1`에서만 작업하세요.
+- 검증 과정에서는 명령 이력이 아니라 NetworkManager 상태와 활성 인터페이스를 직접 확인합니다.
 
-### Validation
+### 검증
 
 ```bash
 dsoxlab check l4-network-troubleshoot

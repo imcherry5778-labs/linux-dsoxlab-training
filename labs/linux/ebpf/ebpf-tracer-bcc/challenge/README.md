@@ -1,63 +1,62 @@
-# The process nobody recognises
+# 아무도 정체를 모르는 프로세스
 
-## The situation
+## 상황
 
-A server in the house keeps writing to a file nobody can locate. The service in
-charge is called `lab-mystere`, but the program running behind it carries a name
-that neither the documentation nor the team recognises, and the file it feeds is
-hidden somewhere on the disk. The usual tools do not show it: the file is only
-open for an instant, then closed right away.
+사내 서버 한 대가 아무도 위치를 모르는 파일에 주기적으로 데이터를 기록하고 있습니다.
+이를 담당하는 서비스 이름은 `lab-mystere`이지만, 그 뒤에서 실제로 실행되는 프로그램의
+이름은 문서에도 없고 팀원 중 누구도 알지 못하며, 기록 대상 파일 역시 디스크 어딘가에
+숨겨져 있습니다. 파일이 아주 짧은 순간만 열렸다가 곧바로 닫히기 때문에 일반적인
+도구로는 포착할 수 없습니다.
 
-The kernel, however, saw everything. With eBPF you ask it to tell the story:
-which programs are launched, which files are opened, and by whom. The point is
-to find out the identity of the process and the target of its writes **without
-stopping or changing it**: it is a production service, so you observe and you
-do not touch.
+하지만 커널은 모든 동작을 지켜보고 있습니다. eBPF를 활용하면 어떤 프로그램이 실행되고,
+어떤 파일이 열리며, 누가 그 작업을 수행하는지 커널로부터 직접 확인할 수 있습니다.
+핵심은 서비스를 **중지하거나 수정하지 않은 채** 프로세스의 정체와 기록 대상 파일을
+밝혀내는 것입니다. 운영 중인 서비스이므로 건드리지 말고 관찰만 해야 합니다.
 
-What gets checked is the state of the machine: tracing tools that really work,
-an answer that matches what is true on the machine, and a service left intact.
-Not the commands you typed.
+검증 대상은 입력한 명령어가 아니라 머신의 실제 상태입니다. 추적 도구가 실제로 정상
+동작하는지, 작성한 답안이 머신의 실제 상태와 일치하는지, 그리고 서비스가 손상 없이
+그대로 유지되고 있는지를 확인합니다.
 
-Method in the companion guide:
+연계 가이드의 방법 안내(영문):
 https://www.stephane-robert.info/en/docs/linux/going-deeper/ebpf/trace/bpftrace/
 
-## What is asked
+## 과제 내용
 
-### Mission
+### 미션
 
-A `lab-mystere` service runs a program whose name you do not know, and that
-program writes every few seconds to a hidden file. Find both, with the eBPF
-tracing tools, without stopping or changing the service.
+`lab-mystere` 서비스가 정체불명의 프로그램을 실행하고 있으며, 이 프로그램은 몇 초마다
+숨겨진 파일에 데이터를 기록합니다. 서비스를 중지하거나 수정하지 않은 채 eBPF 추적
+도구로 프로그램과 파일 경로를 모두 찾아내세요.
 
-### Goal (expected state)
+### 목표 (기대 상태)
 
-1. A family of tracing tools is **installed and working** on the machine: the BCC
-   tools (`bcc-tools` on AlmaLinux, `bpfcc-tools` on Ubuntu) or `bpftrace`.
-2. The file `/var/tmp/reponse-ebpf.txt` contains a `binaire=` line giving the
-   **name of the program** that writes. The bare name is enough; a full path
-   ending with that name is accepted.
-3. The same file contains a `fichier=` line giving the **full path** of the
-   hidden file it writes to.
-4. The `lab-mystere` service is still running, neither restarted nor modified.
+1. 머신에 추적 도구 군이 **설치되어 정상 동작**합니다. BCC 도구(AlmaLinux의
+   `bcc-tools`, Ubuntu의 `bpfcc-tools`) 또는 `bpftrace` 중 하나여야 합니다.
+2. `/var/tmp/reponse-ebpf.txt` 파일에 기록을 수행하는 **프로그램 이름**을 적은
+   `binaire=` 줄이 있습니다. 이름만 적어도 되며 해당 이름으로 끝나는 전체 경로도
+   허용됩니다.
+3. 같은 파일에 프로그램이 기록하는 숨겨진 파일의 **전체 경로**를 적은 `fichier=` 줄이
+   있습니다.
+4. `lab-mystere` 서비스가 재시작되거나 수정되지 않고 그대로 실행 중입니다.
 
-Expected format of `/var/tmp/reponse-ebpf.txt`: two `key=value` lines, with no
-space around the equal sign.
+`/var/tmp/reponse-ebpf.txt` 기대 형식: 등호(`=`) 양옆에 공백이 없는 `key=value`
+형식의 두 줄로 작성하세요.
 
-### Constraints
+### 제약 조건
 
-- The program and the file change at every `dsoxlab run`: an answer from a
-  previous session is worthless.
-- The file is only open for an instant: the kernel trace is the way to see it,
-  reading the disk is not.
-- Do not restart, kill or modify the service: treat it as a production service.
-  Criterion 4 only counts once one of the tasks has succeeded.
-- Loading an eBPF program needs root rights (`sudo`).
-- Validation reads the state of the machine, not your command history.
+- 프로그램과 파일은 `dsoxlab run`을 실행할 때마다 바뀌므로 이전 세션의 답안은 사용할
+  수 없습니다.
+- 파일은 아주 짧은 순간만 열리므로 디스크를 직접 뒤지는 방식이 아니라 커널 추적으로
+  확인해야 합니다.
+- 서비스를 재시작하거나 종료하거나 수정하지 마세요. 운영 서비스로 간주합니다. 목표
+  4번은 다른 과제 중 하나 이상을 완료한 이후부터 반영됩니다.
+- eBPF 프로그램을 적재하려면 root 권한(`sudo`)이 필요합니다.
+- 검증은 명령어 이력이 아니라 머신의 현재 상태를 기준으로 수행합니다.
 
-### Validation
+### 검증
 
 ```bash
-dsoxlab check ebpf-tracer-bcc                  # AlmaLinux 10 (default target)
+dsoxlab check ebpf-tracer-bcc                  # AlmaLinux 10 (기본 타깃)
 dsoxlab check ebpf-tracer-bcc --target ubuntu  # Ubuntu 24.04
-dsoxlab hint  ebpf-tracer-bcc                  # a hint, at the cost of points
+dsoxlab hint  ebpf-tracer-bcc                  # 점수 차감 후 힌트 확인
 ```

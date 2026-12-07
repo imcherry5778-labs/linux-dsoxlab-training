@@ -1,17 +1,17 @@
 id: l4-network-troubleshoot
-title: "Diagnose and restore a down network connection"
-description: "A NetworkManager connection is configured but stays down and won't auto-start. Diagnose it, bring it up, and make it auto-connect — proven by the live state and autoconnect flag."
+title: "중단된 네트워크 연결 진단 및 복구"
+description: "구성은 되어 있지만 비활성 상태이고 자동 시작되지 않는 NetworkManager 연결을 진단해 활성화하고 자동 연결되도록 복구한 뒤, 활성 상태와 autoconnect 설정으로 검증합니다."
 section: l4
 lab_type: lab
 level: l4
 track:
-  - reseau
-  - depanner
+- reseau
+- depanner
 skills:
-  - nmcli
-  - ip
-  - network-troubleshooting
-  - autoconnect
+- nmcli
+- ip
+- network-troubleshooting
+- autoconnect
 difficulty: intermediate
 estimated_time: 25m
 runtime:
@@ -22,17 +22,17 @@ runtime:
   default: rhel
   snapshot_required: false
   targets:
-    - name: rhel
-      host: alma-rhcsa-1.lab
-      label_en: "AlmaLinux 10 (nmcli, ip)"
-      label_fr: "AlmaLinux 10 (nmcli, ip)"
+  - name: rhel
+    host: alma-rhcsa-1.lab
+    label_en: "AlmaLinux 10 (nmcli, ip)"
+    label_fr: "AlmaLinux 10 (nmcli, ip)"
 distros:
-  - rhel10
-  - almalinux10
+- rhel10
+- almalinux10
 doc_url: https://www.stephane-robert.info/docs/admin-serveurs/linux/reseau/diagnostic/
 validation:
   functional: true
   security: false
   persistence_after_reboot: true
 certification_tags:
-  - rhcsa
+- rhcsa

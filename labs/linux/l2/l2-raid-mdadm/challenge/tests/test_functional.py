@@ -35,20 +35,20 @@ def test_array_is_raid1_active(host):
     """/dev/md0 doit être un RAID 1 actif avec 2 disques."""
     out = host.run("mdadm --detail /dev/md0 2>/dev/null")
     assert out.rc == 0, message(
-        en="/dev/md0 cannot be found: create the RAID with mdadm --create.",
+        en="/dev/md0을 찾을 수 없습니다. mdadm --create로 RAID를 생성하세요.",
         fr="/dev/md0 introuvable : créez le RAID avec mdadm --create.",
         ko="/dev/md0을 찾을 수 없습니다. mdadm --create로 RAID를 생성하세요.",
     )
 
     champs = _champs(out.stdout)
     assert champs.get("Raid Level") == "raid1", message(
-        en=f"The level must be raid1, read: {champs.get('Raid Level')!r}.",
+        en=f"RAID 레벨은 raid1이어야 합니다 (확인된 값: {champs.get('Raid Level')!r}).",
         fr=f"Le niveau doit être raid1, lu : {champs.get('Raid Level')!r}.",
         ko=f"RAID 레벨은 raid1이어야 합니다 (확인된 값: {champs.get('Raid Level')!r}).",
     )
     assert champs.get("Active Devices") == "2", message(
-        en=f"The RAID must count 2 active disks, read: "
-        f"{champs.get('Active Devices')!r}.",
+        en=f"RAID의 활성 디스크 수는 2개여야 합니다 (확인된 값: "
+        f"{champs.get('Active Devices')!r}).",
         fr=f"Le RAID doit compter 2 disques actifs, lu : "
         f"{champs.get('Active Devices')!r}.",
         ko=f"RAID의 활성 디스크 수는 2개여야 합니다 (확인된 값: "
@@ -61,15 +61,14 @@ def test_array_is_raid1_active(host):
     # pas échouer : une grappe dégradée passait (red team du 2026-09-15).
     etat = champs.get("State", "")
     assert etat, message(
-        en="The array's state cannot be read from `mdadm --detail`.",
+        en="`mdadm --detail` 출력에서 어레이 상태를 읽을 수 없습니다.",
         fr="État de la grappe illisible dans `mdadm --detail`.",
         ko="`mdadm --detail` 출력에서 어레이 상태를 읽을 수 없습니다.",
     )
     fautifs = [m for m in ("degraded", "failed", "inactive") if m in etat.lower()]
     assert not fautifs, message(
-        en=f"The array is not healthy, its state is \"{etat}\". A RAID 1 with "
-        "a missing disk still works: that is precisely why the state must be "
-        "looked at, not only whether the mount answers.",
+        en=f'어레이가 정상 상태가 아닙니다 (현재 상태: "{etat}"). 디스크 하나가 빠진 RAID 1도 '
+        "계속 동작하므로, 마운트 응답 여부뿐만 아니라 어레이 상태까지 반드시 확인해야 합니다.",
         fr=f"La grappe n'est pas saine, son état est « {etat} ». Un RAID 1 avec "
         "un disque manquant fonctionne encore : c'est précisément pour cela "
         "qu'il faut regarder l'état, pas seulement si le montage répond.",
@@ -82,7 +81,7 @@ def test_array_mounted(host):
     """Le RAID doit être monté sur /mnt/raid."""
     out = host.run("findmnt -n /mnt/raid")
     assert "/dev/md0" in out.stdout, message(
-        en="Mount /dev/md0 on /mnt/raid (mkfs.xfs then mount).",
+        en="/dev/md0을 /mnt/raid에 마운트하세요 (mkfs.xfs 후 mount 실행).",
         fr="Montez /dev/md0 sur /mnt/raid (mkfs.xfs puis mount).",
         ko="/dev/md0을 /mnt/raid에 마운트하세요 (mkfs.xfs 후 mount 실행).",
     )
@@ -96,13 +95,13 @@ def test_array_persistent(host):
     # sans mdadm.conf. On accepte les trois : ce qui compte est qu'une ligne
     # ARRAY déclare la grappe, pas la forme exacte de son nom.
     assert conf.exists, message(
-        en="Add the array to /etc/mdadm.conf: mdadm --detail --scan >> /etc/mdadm.conf",
+        en="/etc/mdadm.conf에 어레이를 등록하세요: mdadm --detail --scan >> /etc/mdadm.conf",
         fr="Ajoutez l'array à /etc/mdadm.conf : mdadm --detail --scan >> /etc/mdadm.conf",
         ko="/etc/mdadm.conf에 어레이를 등록하세요: mdadm --detail --scan >> /etc/mdadm.conf",
     )
     assert re.search(r"^ARRAY\s+/dev/md/?\d+", conf.content_string, re.MULTILINE), message(
-        en="No ARRAY line in /etc/mdadm.conf. "
-        "Add it: mdadm --detail --scan >> /etc/mdadm.conf",
+        en="/etc/mdadm.conf에 ARRAY 행이 없습니다. "
+        "다음 명령으로 추가하세요: mdadm --detail --scan >> /etc/mdadm.conf",
         fr="Aucune ligne ARRAY dans /etc/mdadm.conf. "
         "Ajoutez-la : mdadm --detail --scan >> /etc/mdadm.conf",
         ko="/etc/mdadm.conf에 ARRAY 행이 없습니다. "

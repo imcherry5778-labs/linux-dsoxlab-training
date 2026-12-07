@@ -1,37 +1,31 @@
-# Put teeth on password policy
+# 비밀번호 보안 정책 강화하기
 
-## The situation
+## 상황
 
-Passwords that never expire and can be one character long are an audit finding
-waiting to happen. Harden the policy at three levels: the existing account, the
-system default for new accounts, and the complexity rule.
+만료되지 않고 한 글자로도 설정할 수 있는 비밀번호는 보안 감사에서 반드시 지적되는 취약점입니다. 기존 계정, 신규 계정에 적용되는 시스템 기본값, 그리고 비밀번호 복잡성 규칙이라는 세 가지 수준에서 정책을 강화해야 합니다.
 
-The point: those three levels are not set in the same place. Aging on an account
-that already exists, the values inherited by accounts created later, and the
-complexity demanded at the prompt are three distinct mechanisms, and you need to
-identify them before touching the first one.
+핵심은 이 세 가지 수준이 서로 다른 곳에서 관리된다는 점입니다. 이미 존재하는 계정의 비밀번호 만료 기간, 앞으로 생성될 계정이 상속받는 기본값, 그리고 비밀번호 입력 시 요구되는 복잡성 규칙은 각각 별도의 메커니즘으로 동작합니다. 설정을 변경하기 전에 각 메커니즘의 위치를 먼저 파악해야 합니다.
 
-Method in the companion guide:
+연계 가이드(영문)에서 절차를 확인할 수 있습니다:
 https://www.stephane-robert.info/en/docs/linux/secure/users-groups/
 
-## What is asked
+## 과제 내용
 
-### Mission
+### 미션
 
-Harden the password policy on the VM (`bob` account + system defaults).
+VM의 비밀번호 정책을 강화하세요(`bob` 계정 및 시스템 기본값).
 
-### Goal (expected state)
+### 목표 (기대 상태)
 
-1. `bob` : **max 60** age, **min 7**, **warning 7** (`chage -l bob`).
-2. `PASS_MAX_DAYS 60` in `/etc/login.defs`.
-3. `minlen = 12` (≥ 12) in `/etc/security/pwquality.conf`.
+1. `bob` 계정: **최대 사용 기간 60일**, **최소 사용 기간 7일**, **만료 경고 7일** (`chage -l bob`).
+2. `/etc/login.defs`에 `PASS_MAX_DAYS 60` 설정.
+3. `/etc/security/pwquality.conf`에 `minlen = 12` (12 이상) 설정.
 
-### Constraints
+### 제약 조건
 
-- `chage` for the account, editing `/etc/login.defs` and `pwquality.conf` for
-  the defaults. Validation reads the **real state** (`chage -l`, file contents).
+- 계정별 만료 정책은 `chage`로 설정하고, 시스템 기본값은 `/etc/login.defs`와 `pwquality.conf`를 편집하세요. 검증은 **실제 상태**(`chage -l` 출력과 파일 내용)를 확인합니다.
 
-### Validation
+### 검증
 
 ```bash
 dsoxlab check l2-password-policy

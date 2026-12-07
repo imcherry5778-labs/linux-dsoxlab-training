@@ -1,47 +1,35 @@
-# Sort a noisy log with the shell alone
+# 셸만으로 복잡한 로그 정리하기
 
-## The situation
+## 상황
 
-You have `journal.log`, a small application log. Without any editor, using only
-redirections and pipes, you must extract a few facts into separate files: how
-many lines it has, which lines are errors, what a failing command prints on
-stderr, and what a command's full output (stdout + stderr) looks like when
-merged.
+작은 애플리케이션 로그 파일 `journal.log`가 주어져 있습니다. 편집기는 전혀 쓰지 않고 리다이렉션과 파이프만 사용해 전체 줄 수, 오류 로그 줄, 실패한 명령어가 표준 오류(stderr)에 출력하는 내용, 그리고 표준 출력(stdout)과 표준 오류(stderr)를 하나로 병합한 전체 출력을 각각 별도의 파일로 추출해야 합니다.
 
-The trap: an ordinary redirection only captures stdout. An error travels on
-another channel and slips past it. Aiming at that second channel and merging it
-into the first are two distinct moves.
+주의할 함정이 있습니다. 일반적인 리다이렉션은 표준 출력(stdout)만 캡처합니다. 오류 메시지는 다른 채널로 흘러가기 때문에 일반 리다이렉션으로는 잡히지 않습니다. 두 번째 채널을 지정해 리다이렉션하는 방법과 이를 첫 번째 채널에 병합하는 방법은 서로 다른 작업입니다.
 
-Method in the companion guide:
+연계 가이드(영문)에서 자세한 방법을 확인할 수 있습니다:
 https://www.stephane-robert.info/en/docs/linux/fundamentals/files-and-text/redirections-pipes/
 
-## What is asked
+## 과제 내용
 
-### Mission
+### 미션
 
-From `journal.log` (in `challenge/work/`), produce four files with the right
-redirection operators.
+`challenge/work/`에 있는 `journal.log`를 바탕으로 알맞은 리다이렉션 연산자를 사용해 네 개의 파일을 생성하세요.
 
-### Goal (files to produce)
+### 목표 (생성할 파일)
 
-1. `total.txt` — the **line count** of `journal.log`.
-2. `erreurs.txt` — only the lines containing **`ERROR`**.
-3. `stderr.txt` — the **error message** of a failing command. Make it read the
-   missing file **`inexistant.txt`**.
-4. `tout.txt` — the standard output **and** the error of a single command,
-   **merged**. List `journal.log`, which exists, and `inexistant.txt`, which
-   does not: `tout.txt` must then contain both names.
+1. `total.txt` — `journal.log`의 **전체 줄 수**
+2. `erreurs.txt` — **`ERROR`** 문자열이 포함된 줄만 추출한 결과
+3. `stderr.txt` — 실패하는 명령어의 **오류 메시지**. 존재하지 않는 **`inexistant.txt`** 파일을 읽도록 명령을 실행하세요.
+4. `tout.txt` — 한 명령어의 표준 출력 **및** 오류 출력을 **병합한 결과**. 실제로 존재하는 `journal.log`와 존재하지 않는 `inexistant.txt`를 함께 나열해 `tout.txt`에 두 파일 이름이 모두 들어가도록 하세요.
 
-The name `inexistant.txt` matters: validation looks for it inside the error
-message, because the system's own message changes with the machine's language.
-The commands themselves remain your choice.
+`inexistant.txt`라는 파일 이름은 중요합니다. 시스템의 오류 메시지 문구는 머신의 언어 설정에 따라 달라지므로 검증 과정에서 오류 메시지 안에 이 파일 이름이 들어 있는지 확인하기 때문입니다. 어떤 명령어를 사용할지는 자유롭게 선택하세요.
 
-### Constraints
+### 제약 조건
 
-- No editor: only redirections (`>`, `2>`, `2>&1`) and pipes (`|`).
-- Validation reads the **actual content** of the files, not the command you typed.
+- 편집기를 사용하지 말고 리다이렉션(`>`, `2>`, `2>&1`)과 파이프(`|`)만 사용하세요.
+- 검증 과정에서는 입력한 명령어가 아니라 파일의 **실제 내용**을 검사합니다.
 
-### Validation
+### 검증
 
 ```bash
 dsoxlab check l1-redirections-pipes

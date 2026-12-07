@@ -1,32 +1,32 @@
 id: lfcs-mock-exam
-title: "LFCS mock exam — 17 tasks on Ubuntu 24.04"
-description: "Performance-based LFCS mock exam mapped task by task onto the published objectives of the 5 official domains: Essential Commands (20%: Git, service troubleshooting, disk space, SSL), Operations Deployment (25%), Users and Groups (10%: accounts and ACLs), Networking (25%), Storage (20%: LVM, automount, swap). 17 tasks scored on 100 points on a single Ubuntu VM. 70/100 to pass. No hints."
+title: "LFCS 모의시험 — Ubuntu 24.04, 17개 과제"
+description: "LFCS 공식 5개 영역의 출제 목표에 과제별로 대응하는 실기 기반 LFCS 모의시험입니다. 필수 명령(Essential Commands, 20%: Git, 서비스 트러블슈팅, 디스크 공간, SSL), 운영 배포(Operations Deployment, 25%), 사용자 및 그룹(Users and Groups, 10%: 계정 및 ACL), 네트워킹(Networking, 25%), 스토리지(Storage, 20%: LVM, 자동 마운트, 스왑)를 다룹니다. 단일 Ubuntu VM에서 17개 과제(100점 만점)를 수행하며, 합격 기준은 70/100점이고 힌트는 제공되지 않습니다."
 section: capstones
 lab_type: capstone
 level: l2
 track:
-  - capstones
+- capstones
 skills:
-  - git
-  - service-troubleshooting
-  - diskspace-troubleshooting
-  - ssl-certificates
-  - apt
-  - systemd-units
-  - systemd-timers
-  - cron
-  - users-groups
-  - acl-posix
-  - netplan
-  - static-ip
-  - routing
-  - ufw
-  - name-resolution
-  - lvm
-  - filesystems-xfs
-  - fstab
-  - autofs
-  - swap
+- git
+- service-troubleshooting
+- diskspace-troubleshooting
+- ssl-certificates
+- apt
+- systemd-units
+- systemd-timers
+- cron
+- users-groups
+- acl-posix
+- netplan
+- static-ip
+- routing
+- ufw
+- name-resolution
+- lvm
+- filesystems-xfs
+- fstab
+- autofs
+- swap
 difficulty: advanced
 estimated_time: 120m
 
@@ -42,21 +42,21 @@ runtime:
   default: ubuntu
   snapshot_required: false
   targets:
-    - name: ubuntu
-      host: ubuntu-lfcs-1.lab
-      label_en: "Ubuntu 24.04 — 17 tasks across the 5 LFCS domains"
-      label_fr: "Ubuntu 24.04 — 17 tâches sur les 5 domaines LFCS"
+  - name: ubuntu
+    host: ubuntu-lfcs-1.lab
+    label_en: "Ubuntu 24.04 — 17 tasks across the 5 LFCS domains"
+    label_fr: "Ubuntu 24.04 — 17 tâches sur les 5 domaines LFCS"
 
 distros:
-  - ubuntu24.04
-  - debian12
+- ubuntu24.04
+- debian12
 doc_url: https://www.stephane-robert.info/docs/admin-serveurs/linux/certifications/lfcs/
 validation:
   functional: true
   security: true
   persistence_after_reboot: true
 certification_tags:
-  - lfcs
+- lfcs
 
 # Capstone = pas de hints (mode examen). Le seuil officiel de la Linux
 # Foundation est de 67 % (instructions d'examen relevées le 2026-09-15) ; on

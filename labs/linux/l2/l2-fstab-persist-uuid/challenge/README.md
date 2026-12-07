@@ -1,54 +1,37 @@
-# Make a disk mount survive a reboot
+# 재부팅 후에도 유지되는 디스크 마운트 구성
 
-## The situation
+## 상황
 
-The machine has a spare disk, already formatted as ext4, but it is not mounted
-and nothing declares it. Your job is to mount it at `/srv/data` and make that
-mount **permanent** — the kind of task that fails RHCSA candidates when they
-mount by hand and declare nothing, or when they reference the disk by a device
-name that can change on the next boot.
+서버에 이미 ext4로 포맷된 추가 디스크가 연결되어 있지만, 현재 마운트되어 있지 않고 어디에도 등록되어 있지 않습니다. 이 디스크를 `/srv/data`에 마운트하고 **영구적**으로 유지되도록 설정해야 합니다. 수동으로만 마운트하고 설정 파일에 등록하지 않거나, 다음 부팅 시 바뀔 수 있는 장치 이름으로 디스크를 지정했다가 RHCSA 응시자들이 자주 실수하는 유형의 과제입니다.
 
-The point: device names (`/dev/vdb`) are not stable across reboots; a UUID is.
-What remains is finding where a permanent mount is declared, and how to name the
-disk there by something other than its device name.
+핵심은 장치 이름(`/dev/vdb`)은 재부팅할 때마다 달라질 수 있지만, UUID는 항상 고정된다는 점입니다. 이제 영구 마운트를 어디에 선언해야 하는지, 그리고 장치 이름 대신 어떤 방식으로 디스크를 지정해야 하는지 확인해야 합니다.
 
-And above all, a question most people skip: once the line is written, how do you
-know it is correct **before** rebooting? A server that fails to come back up is
-discovered at the worst possible moment, and the one tool everybody quotes does
-not see everything.
+무엇보다 많은 사람이 놓치는 질문이 있습니다. 항목을 작성한 뒤, 실제로 재부팅하기 **전에** 설정이 올바른지 어떻게 확인할 수 있을까요? 부팅에 실패하는 서버는 가장 치명적인 순간에 발견되기 마련이며, 흔히 알려진 검증 도구 하나만으로는 모든 오류를 잡아내지 못합니다.
 
-Method in the companion guide:
+연계 가이드(영문)에서 절차를 확인할 수 있습니다:
 https://www.stephane-robert.info/en/docs/linux/storage/mount-persistence/
 
-## What is asked
+## 과제 내용
 
-### Mission
+### 미션
 
-An additional disk is already formatted as **ext4** on the VM, but it is neither
-mounted nor declared. Mount it on `/srv/data` **persistently**.
+VM에 이미 **ext4**로 포맷된 추가 디스크가 있지만 마운트나 등록이 되어 있지 않습니다. `/srv/data`에 **영구적으로** 마운트하세요.
 
-### Goal (expected state)
+### 목표 (기대 상태)
 
-1. `/srv/data` is an **active** mount point.
-2. The mounted filesystem is **ext4**.
-3. `/etc/fstab` has an entry for `/srv/data` referenced **by UUID** (not
-   `/dev/vdX`), whose **type** field is `ext4` (or `auto`).
-4. The fstab UUID matches the actually mounted disk.
-5. `sudo findmnt --verify` reports **no `parse error` and no `error`** on your
-   line: that is what proves the mount will happen again at boot.
+1. `/srv/data`가 **활성** 마운트 지점입니다.
+2. 마운트된 파일 시스템이 **ext4**입니다.
+3. `/etc/fstab`에 `/srv/data` 항목이 `/dev/vdX`가 아닌 **UUID 기준**으로 등록되어 있으며, **유형(type)** 필드가 `ext4`(또는 `auto`)입니다.
+4. fstab에 기록된 UUID가 실제로 마운트된 디스크의 UUID와 일치합니다.
+5. `sudo findmnt --verify` 실행 시 작성한 항목에 `parse error`와 `error`가 **하나도 보고되지 않습니다**. 이것이 부팅 시 마운트가 다시 정상 수행된다는 증거입니다.
 
-### Constraints
+### 제약 조건
 
-- Get the UUID with `blkid` or `lsblk -f`. Do not write the device name.
-- `sudo mount -a` is **not enough** to validate an `fstab`: it exits 0 on a
-  faulty line that is already mounted, or whose source cannot be found but is
-  covered by `nofail`. Always check with both commands:
-  `sudo systemctl daemon-reload`, then `sudo findmnt --verify`, then
-  `sudo mount -a`.
-- Validation queries the **real state** of the VM (mount, type, fstab content,
-  `findmnt --verify` verdict).
+- `blkid` 또는 `lsblk -f`로 UUID를 확인하세요. 장치 이름은 사용하지 마세요.
+- `fstab` 검증에는 `sudo mount -a`만으로는 **충분하지 않습니다**. 이미 마운트된 잘못된 항목이나, 원본 장치를 찾을 수 없더라도 `nofail` 옵션이 붙은 항목에 대해 종료 코드 0을 반환하기 때문입니다. 항상 `sudo systemctl daemon-reload`, `sudo findmnt --verify`, `sudo mount -a` 순서로 함께 점검하세요.
+- 검증은 VM의 **실제 시스템 상태**(마운트 여부, 유형, fstab 내용, `findmnt --verify` 결과)를 확인합니다.
 
-### Validation
+### 검증
 
 ```bash
 dsoxlab check l2-fstab-persist-uuid

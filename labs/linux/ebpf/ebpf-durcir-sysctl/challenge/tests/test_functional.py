@@ -63,7 +63,7 @@ def _lire(host, cle: str) -> str:
     répond « permission denied » à un utilisateur ordinaire."""
     resultat = host.run(f"sudo -n sysctl -n {cle}")
     assert resultat.rc == 0, message(
-        en=f"Cannot read {cle}: {resultat.stderr.strip()}",
+        en=f"커널 설정을 읽을 수 없습니다({cle}): {resultat.stderr.strip()}",
         fr=f"Impossible de lire {cle} : {resultat.stderr.strip()}",
         ko=f"커널 설정을 읽을 수 없습니다({cle}): {resultat.stderr.strip()}",
     )
@@ -96,9 +96,9 @@ def test_ebpf_non_privilegie_desactive(host):
     """`kernel.unprivileged_bpf_disabled` vaut 2 dans le noyau, maintenant."""
     valeur = _lire(host, UNPRIV)
     assert valeur != "1", message(
-        en=f"{UNPRIV} is 1: the kernel keeps it locked until the next reboot, "
-        "so the lab cannot reset it. The expected value is 2 (same effect for "
-        "callers, but reversible). Reboot the VM, then start again.",
+        en=f"{UNPRIV} 값이 1입니다. 커널이 다음 재부팅까지 이 값을 잠가 두므로 "
+        "실습 환경을 초기화할 수 없습니다. 기대 값은 2입니다(호출자에 대한 효과는 "
+        "같지만 되돌릴 수 있습니다). VM을 재부팅한 뒤 다시 시작하세요.",
         fr=f"{UNPRIV} vaut 1 : le noyau le verrouille jusqu'au prochain "
         "redémarrage, le lab ne pourrait plus le réinitialiser. La valeur "
         "attendue est 2 (même effet pour les appelants, mais réversible). "
@@ -108,8 +108,8 @@ def test_ebpf_non_privilegie_desactive(host):
         "같지만 되돌릴 수 있습니다). VM을 재부팅한 뒤 다시 시작하세요.",
     )
     assert valeur == "2", message(
-        en=f"{UNPRIV} is {valeur}: unprivileged users can still call bpf(). "
-        "Read the kernel documentation for the meaning of 0, 1 and 2.",
+        en=f"{UNPRIV} 값이 {valeur}입니다. 비특권 사용자가 여전히 bpf()를 "
+        "호출할 수 있습니다. 0, 1, 2의 의미는 커널 문서를 참고하세요.",
         fr=f"{UNPRIV} vaut {valeur} : un utilisateur sans privilège peut "
         "encore appeler bpf(). La documentation du noyau donne le sens de 0, "
         "1 et 2.",
@@ -122,9 +122,9 @@ def test_jit_durci_pour_tous(host):
     """`net.core.bpf_jit_harden` vaut 2 dans le noyau, maintenant."""
     valeur = _lire(host, JIT)
     assert valeur == "2", message(
-        en=f"{JIT} is {valeur}. On a server, the hardening must apply to every "
-        "program, including those loaded by root: 1 only covers unprivileged "
-        "callers, who are already locked out. Read it as root (sudo).",
+        en=f"{JIT} 값이 {valeur}입니다. 서버에서는 root가 적재한 프로그램을 포함해 "
+        "모든 프로그램에 보안 강화(하드닝)를 적용해야 합니다. 1은 이미 차단된 "
+        "비특권 호출자만 대상으로 합니다. root 권한(sudo)으로 값을 확인하세요.",
         fr=f"{JIT} vaut {valeur}. Sur un serveur, le durcissement doit "
         "s'appliquer à tous les programmes, y compris ceux que charge root : "
         "1 ne couvre que les appelants sans privilège, déjà bloqués. Lis la "
@@ -141,15 +141,15 @@ def test_bpf_refuse_a_un_utilisateur_sans_privilege(host):
     resultat = host.run(f"echo {code} | base64 -d | sudo -n -u nobody python3 -")
     sortie = resultat.stdout.strip()
     assert not sortie.startswith("UNSUPPORTED"), message(
-        en=f"The probe does not support this architecture: {sortie}",
+        en=f"프로브가 이 아키텍처를 지원하지 않습니다: {sortie}",
         fr=f"La sonde ne gère pas cette architecture : {sortie}",
         ko=f"프로브가 이 아키텍처를 지원하지 않습니다: {sortie}",
     )
     assert sortie.startswith("ERRNO EPERM"), message(
-        en="The kernel still lets the unprivileged user 'nobody' create an "
-        f"eBPF map (probe says: '{sortie or resultat.stderr.strip()}'). "
-        "Expected: the call is refused with EPERM. A value written in a file "
-        "is not enough, the running kernel must refuse.",
+        en="커널이 여전히 비특권 사용자 'nobody'의 eBPF 맵 생성을 허용하고 있습니다"
+        f"(프로브 응답: '{sortie or resultat.stderr.strip()}'). "
+        "기대 동작: 호출이 EPERM으로 거부되어야 합니다. 파일에 값을 기록하는 것만으로는 "
+        "충분하지 않으며, 실행 중인 커널이 직접 거부해야 합니다.",
         fr="Le noyau laisse encore l'utilisateur sans privilège « nobody » "
         f"créer une table eBPF (la sonde répond : « {sortie or resultat.stderr.strip()} »). "
         "Attendu : l'appel est refusé avec EPERM. Une valeur écrite dans un "
@@ -164,8 +164,8 @@ def test_bpf_refuse_a_un_utilisateur_sans_privilege(host):
 def test_jit_durci_persiste(apres_rechargement):
     """Après remise à zéro et `sysctl --system`, le JIT est de nouveau à 2."""
     assert apres_rechargement["rc"] == 0, message(
-        en="`sysctl --system` failed: one of the configuration files is "
-        "invalid, so nothing is guaranteed at boot.",
+        en="`sysctl --system` 실행에 실패했습니다. 설정 파일 중 하나가 유효하지 "
+        "않으므로 부팅 시 적용을 보장할 수 없습니다.",
         fr="`sysctl --system` a échoué : un fichier de configuration est "
         "invalide, rien n'est garanti au démarrage.",
         ko="`sysctl --system` 실행에 실패했습니다. 설정 파일 중 하나가 유효하지 "
@@ -173,8 +173,8 @@ def test_jit_durci_persiste(apres_rechargement):
     )
     valeur = apres_rechargement["apres"][JIT]
     assert valeur == "2", message(
-        en=f"After a reload of the sysctl configuration, {JIT} is {valeur}: "
-        "the setting only lives in memory. It would be lost at the next boot.",
+        en=f"sysctl 설정을 다시 불러온 뒤 {JIT} 값이 {valeur}입니다. "
+        "이 설정은 메모리에만 존재하므로 다음 부팅 시 사라집니다.",
         fr=f"Après un rechargement de la configuration sysctl, {JIT} vaut "
         f"{valeur} : le réglage ne vit qu'en mémoire. Il serait perdu au "
         "prochain démarrage.",
@@ -188,8 +188,8 @@ def test_ebpf_non_privilegie_persiste_malgre_le_fichier_de_debug(apres_rechargem
     if apres_rechargement["verrou"]:
         pytest.fail(
             message(
-                en=f"{UNPRIV} is 1 (locked until reboot): the persistence "
-                "cannot be proven. Expected value: 2.",
+                en=f"{UNPRIV} 값이 1(재부팅 전까지 잠금)이므로 영속성을 검증할 수 "
+                "없습니다. 기대 값: 2.",
                 fr=f"{UNPRIV} vaut 1 (verrouillé jusqu'au redémarrage) : la "
                 "persistance ne peut pas être prouvée. Valeur attendue : 2.",
                 ko=f"{UNPRIV} 값이 1(재부팅 전까지 잠금)이므로 영속성을 검증할 수 "
@@ -198,10 +198,10 @@ def test_ebpf_non_privilegie_persiste_malgre_le_fichier_de_debug(apres_rechargem
         )
     valeur = apres_rechargement["apres"][UNPRIV]
     assert valeur == "2", message(
-        en=f"After a reload of the sysctl configuration, {UNPRIV} is {valeur}. "
-        "Either the setting was never written to a file, or a file read "
-        "later puts it back. `sysctl --system` prints every file it reads, "
-        "in the order it reads them: the last one to set a key wins.",
+        en=f"sysctl 설정을 다시 불러온 뒤 {UNPRIV} 값이 {valeur}입니다. "
+        "설정이 파일에 기록되지 않았거나, 나중에 읽히는 다른 파일이 값을 되돌리고 "
+        "있습니다. `sysctl --system`은 읽는 모든 파일을 순서대로 출력하며, "
+        "같은 키를 마지막으로 설정하는 파일이 우선합니다.",
         fr=f"Après un rechargement de la configuration sysctl, {UNPRIV} vaut "
         f"{valeur}. Soit le réglage n'a jamais été écrit dans un fichier, soit "
         "un fichier lu plus tard le remet en place. `sysctl --system` affiche "

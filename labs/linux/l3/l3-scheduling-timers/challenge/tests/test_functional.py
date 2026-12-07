@@ -26,7 +26,7 @@ def test_units_on_disk(host):
     for unit in ("labbackup.service", "labbackup.timer"):
         f = host.file(f"/etc/systemd/system/{unit}")
         assert f.exists, message(
-            en=f"/etc/systemd/system/{unit} must exist.",
+            en=f"/etc/systemd/system/{unit} 파일이 존재해야 합니다.",
             fr=f"/etc/systemd/system/{unit} doit exister.",
             ko=f"/etc/systemd/system/{unit} 파일이 존재해야 합니다.",
         )
@@ -36,7 +36,7 @@ def test_timer_has_oncalendar(host):
     """Le timer doit déclarer un planning OnCalendar."""
     timer = host.file("/etc/systemd/system/labbackup.timer").content_string
     assert "OnCalendar" in timer, message(
-        en="labbackup.timer must have an OnCalendar= in its [Timer] section.",
+        en="labbackup.timer의 [Timer] 섹션에 OnCalendar= 설정이 있어야 합니다.",
         fr="labbackup.timer doit avoir un OnCalendar= dans sa section [Timer].",
         ko="labbackup.timer의 [Timer] 섹션에 OnCalendar= 설정이 있어야 합니다.",
     )
@@ -46,7 +46,7 @@ def test_timer_enabled_and_active(host):
     """labbackup.timer doit être enabled (persistance) ET actif."""
     timer = host.service("labbackup.timer")
     assert timer.is_enabled, message(
-        en="labbackup.timer must be enabled (otherwise lost at reboot): "
+        en="labbackup.timer가 활성화(enabled) 상태여야 합니다(재부팅 후 유지): "
         "systemctl enable labbackup.timer",
         fr="labbackup.timer doit être enabled (sinon perdu au reboot) : "
         "systemctl enable labbackup.timer",
@@ -54,7 +54,8 @@ def test_timer_enabled_and_active(host):
         "systemctl enable labbackup.timer",
     )
     assert timer.is_running, message(
-        en="labbackup.timer must be active: systemctl start labbackup.timer",
+        en="labbackup.timer가 실행 중(active) 상태여야 합니다: "
+        "systemctl start labbackup.timer",
         fr="labbackup.timer doit être actif : systemctl start labbackup.timer",
         ko="labbackup.timer가 실행 중(active) 상태여야 합니다: "
         "systemctl start labbackup.timer",

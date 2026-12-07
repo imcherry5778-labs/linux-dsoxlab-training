@@ -25,12 +25,12 @@ def test_directory_group_and_setgid(host):
     """/srv/partage : répertoire, groupe devteam, mode set-GID + g+w."""
     d = host.file("/srv/partage")
     assert d.is_directory, message(
-        en="/srv/partage must be a directory.",
+        en="/srv/partage는 디렉터리여야 합니다.",
         fr="/srv/partage doit être un répertoire.",
         ko="/srv/partage는 디렉터리여야 합니다.",
     )
     assert d.group == "devteam", message(
-        en=f"/srv/partage must have the devteam group (seen: {d.group}). "
+        en=f"/srv/partage의 그룹 소유권은 devteam이어야 합니다 (확인된 값: {d.group}). "
         "chgrp devteam /srv/partage",
         fr=f"/srv/partage doit avoir le groupe devteam (vu : {d.group}). "
         "chgrp devteam /srv/partage",
@@ -38,12 +38,12 @@ def test_directory_group_and_setgid(host):
         "chgrp devteam /srv/partage",
     )
     assert d.mode & 0o2000, message(
-        en=f"The set-GID bit must be set (mode seen: {oct(d.mode)}). chmod 2775",
+        en=f"set-GID 비트가 설정되어 있어야 합니다 (확인된 모드: {oct(d.mode)}). chmod 2775",
         fr=f"Le bit set-GID doit être posé (mode vu : {oct(d.mode)}). chmod 2775",
         ko=f"set-GID 비트가 설정되어 있어야 합니다 (확인된 모드: {oct(d.mode)}). chmod 2775",
     )
     assert d.mode & 0o0020, message(
-        en="The group must have write permission (g+w), that is mode 2775.",
+        en="그룹에 쓰기 권한(g+w)이 있어야 합니다(권한 모드 2775).",
         fr="Le groupe doit avoir le droit d'écriture (g+w) — mode 2775.",
         ko="그룹에 쓰기 권한(g+w)이 있어야 합니다(권한 모드 2775).",
     )
@@ -54,14 +54,14 @@ def test_new_file_inherits_group(host):
     host.run("rm -f /srv/partage/probe")
     res = host.run("runuser -u alice -- touch /srv/partage/probe")
     assert res.rc == 0, message(
-        en=f"Creating the witness file failed: {res.stderr}",
+        en=f"테스트 파일 생성에 실패했습니다: {res.stderr}",
         fr=f"Création du témoin échouée : {res.stderr}",
         ko=f"테스트 파일 생성에 실패했습니다: {res.stderr}",
     )
     probe = host.file("/srv/partage/probe")
     assert probe.group == "devteam", message(
-        en=f"A file created in /srv/partage must inherit the devteam group "
-        f"(seen: {probe.group}), which is the effect of the set-GID bit.",
+        en="/srv/partage 내부에 생성된 파일은 set-GID 비트의 효과로 devteam 그룹을 상속받아야 합니다 "
+        f"(확인된 값: {probe.group}).",
         fr=f"Un fichier créé dans /srv/partage doit hériter du groupe devteam "
         f"(vu : {probe.group}) — c'est l'effet du bit set-GID.",
         ko="/srv/partage 내부에 생성된 파일은 set-GID 비트의 효과로 devteam 그룹을 상속받아야 합니다 "

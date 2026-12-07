@@ -22,7 +22,7 @@ PLACEHOLDER = "<value>"
 
 def _read() -> str:
     assert ANSWER_FILE.exists(), message(
-        en="vm-info.txt cannot be found. Run: dsoxlab run l1-prepare-vm",
+        en="vm-info.txt 파일을 찾을 수 없습니다. 다음 명령을 실행하세요: dsoxlab run l1-prepare-vm",
         fr="vm-info.txt introuvable — lance : dsoxlab run l1-prepare-vm",
         ko="vm-info.txt 파일을 찾을 수 없습니다. 다음 명령을 실행하세요: dsoxlab run l1-prepare-vm",
     )
@@ -50,8 +50,8 @@ def _first_int(value: str) -> int | None:
 
 def test_no_placeholder() -> None:
     assert PLACEHOLDER not in _read(), message(
-        en=f"The file still contains '{PLACEHOLDER}'. Fill in the 4 fields "
-        "with your machine's real values.",
+        en=f"파일에 '{PLACEHOLDER}' 플레이스홀더가 남아 있습니다. "
+        "4개 필드를 머신의 실제 값으로 채워 주세요.",
         fr=f"Le fichier contient encore '{PLACEHOLDER}'. Renseigne les 4 champs "
         "avec les valeurs réelles de ta machine.",
         ko=f"파일에 '{PLACEHOLDER}' 플레이스홀더가 남아 있습니다. "
@@ -66,12 +66,12 @@ def test_cpu_count_matches_real() -> None:
     value = _first_int(_field(_read(), "CPU_COUNT"))
     real = os.cpu_count()
     assert value is not None, message(
-        en="CPU_COUNT field empty or not a number. Run: nproc",
+        en="CPU_COUNT 필드가 비어 있거나 숫자가 아닙니다. 다음 명령을 실행하세요: nproc",
         fr="Champ CPU_COUNT vide ou non numérique. Lance : nproc",
         ko="CPU_COUNT 필드가 비어 있거나 숫자가 아닙니다. 다음 명령을 실행하세요: nproc",
     )
     assert value == real, message(
-        en=f"CPU_COUNT is '{value}' but your machine has {real} CPU(s). Run `nproc`.",
+        en=f"입력된 CPU_COUNT 값('{value}')이 실제 CPU 개수({real}개)와 일치하지 않습니다. `nproc` 명령을 실행해 확인하세요.",
         fr=f"CPU_COUNT vaut '{value}' mais ta machine a {real} CPU. Lance `nproc`.",
         ko=f"입력된 CPU_COUNT 값('{value}')이 실제 CPU 개수({real}개)와 일치하지 않습니다. `nproc` 명령을 실행해 확인하세요.",
     )
@@ -82,13 +82,13 @@ def test_arch_matches_real() -> None:
     value = _field(_read(), "ARCH")
     real = platform.machine()
     assert value, message(
-        en="ARCH field empty. Run: uname -m",
+        en="ARCH 필드가 비어 있습니다. 다음 명령을 실행하세요: uname -m",
         fr="Champ ARCH vide. Lance : uname -m",
         ko="ARCH 필드가 비어 있습니다. 다음 명령을 실행하세요: uname -m",
     )
     assert value == real, message(
-        en=f"ARCH is '{value}' but the real architecture is '{real}'. "
-        "Run `uname -m`.",
+        en=f"입력된 ARCH 값('{value}')이 실제 아키텍처('{real}')와 일치하지 않습니다. "
+        "`uname -m` 명령을 실행해 확인하세요.",
         fr=f"ARCH vaut '{value}' mais l'architecture réelle est '{real}'. "
         "Lance `uname -m`.",
         ko=f"입력된 ARCH 값('{value}')이 실제 아키텍처('{real}')와 일치하지 않습니다. "
@@ -101,13 +101,13 @@ def test_mem_total_matches_real() -> None:
     value = _first_int(_field(_read(), "MEM_TOTAL_KB"))
     real = _real_mem_total_kb()
     assert value is not None, message(
-        en="MEM_TOTAL_KB field empty. Run: grep MemTotal /proc/meminfo",
+        en="MEM_TOTAL_KB 필드가 비어 있습니다. 다음 명령을 실행하세요: grep MemTotal /proc/meminfo",
         fr="Champ MEM_TOTAL_KB vide. Lance : grep MemTotal /proc/meminfo",
         ko="MEM_TOTAL_KB 필드가 비어 있습니다. 다음 명령을 실행하세요: grep MemTotal /proc/meminfo",
     )
     assert value == real, message(
-        en=f"MEM_TOTAL_KB is '{value}' but the real MemTotal is '{real}' kB. "
-        "Take the value from `grep MemTotal /proc/meminfo`.",
+        en=f"입력된 MEM_TOTAL_KB 값('{value}')이 실제 MemTotal 값('{real}' kB)과 일치하지 않습니다. "
+        "`grep MemTotal /proc/meminfo` 출력값을 입력하세요.",
         fr=f"MEM_TOTAL_KB vaut '{value}' mais le vrai MemTotal est '{real}' kB. "
         "Relève la valeur de `grep MemTotal /proc/meminfo`.",
         ko=f"입력된 MEM_TOTAL_KB 값('{value}')이 실제 MemTotal 값('{real}' kB)과 일치하지 않습니다. "
@@ -119,14 +119,14 @@ def test_block_device_really_exists() -> None:
     """BLOCK_DEVICE doit nommer un périphérique bloc réel (visible dans lsblk)."""
     value = _field(_read(), "BLOCK_DEVICE")
     assert value, message(
-        en="BLOCK_DEVICE field empty. Run: lsblk -dno NAME",
+        en="BLOCK_DEVICE 필드가 비어 있습니다. 다음 명령을 실행하세요: lsblk -dno NAME",
         fr="Champ BLOCK_DEVICE vide. Lance : lsblk -dno NAME",
         ko="BLOCK_DEVICE 필드가 비어 있습니다. 다음 명령을 실행하세요: lsblk -dno NAME",
     )
     name = value.split("/")[-1]
     assert (pathlib.Path("/sys/block") / name).exists(), message(
-        en=f"'{name}' is not a block device of your machine. "
-        "Run `lsblk -dno NAME` and name a real disk (e.g. vda, sda, nvme0n1).",
+        en=f"입력된 값('{name}')은 이 머신의 블록 장치가 아닙니다. "
+        "`lsblk -dno NAME` 명령을 실행해 실제 디스크 이름(예: vda, sda, nvme0n1)을 입력하세요.",
         fr=f"'{name}' n'est pas un périphérique bloc de ta machine. "
         "Lance `lsblk -dno NAME` et cite un disque réel (ex. vda, sda, nvme0n1).",
         ko=f"입력된 값('{name}')은 이 머신의 블록 장치가 아닙니다. "

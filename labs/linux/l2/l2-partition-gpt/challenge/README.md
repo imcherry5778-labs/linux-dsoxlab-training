@@ -1,41 +1,34 @@
-# Carve a disk with GPT
+# GPT로 디스크 파티션 분할하기
 
-## The situation
+## 상황
 
-The machine has a spare, blank disk: that one, and only that one, is what you
-carve. Before it can hold a filesystem, LVM member or RAID device, it needs a
-**partition table**. Modern systems use **GPT** (no 4-partition / 2 TiB limits of
-the old MBR). Your job is to lay down GPT and cut two partitions.
+실습 머신에 비어 있는 추가 디스크가 하나 연결되어 있습니다. 이 디스크만 파티션을 분할해야 합니다. 디스크에 파일 시스템, LVM 구성원, RAID 장치를 올리려면 먼저 **파티션 테이블**이 필요합니다. 최신 시스템에서는 기존 MBR의 제약(최대 4개 파티션, 2 TiB 한계)이 없는 **GPT**를 사용합니다. 이번 과제에서는 GPT 테이블을 생성하고 두 개의 파티션을 분할해야 합니다.
 
-The point: writing a partition table is not enough to make it visible. The kernel
-keeps its view of the old one until you ask it to re-read the disk, or until the
-machine reboots.
+핵심은 파티션 테이블을 기록하는 것만으로는 시스템에 즉시 반영되지 않는다는 점입니다. 커널에 디스크를 다시 읽도록 요청하거나 머신을 재부팅하기 전까지, 커널은 이전 파티션 테이블 정보를 그대로 유지합니다.
 
-Method in the companion guide:
+연계 가이드(영문)에서 절차를 확인할 수 있습니다:
 https://www.stephane-robert.info/en/docs/linux/storage/partitions/
 
-## What is asked
+## 과제 내용
 
-### Mission
+### 미션
 
-The VM's additional disk is **blank**. Lay down a GPT table and two partitions.
+VM의 추가 디스크는 현재 **비어 있는 상태**입니다. GPT 파티션 테이블을 생성하고 두 개의 파티션을 분할하세요.
 
-### Goal (expected state)
+### 목표 (기대 상태)
 
-1. The disk has a **GPT** partition table.
-2. **Two** partitions.
-3. Partition 1 = **512 MiB**.
-4. Partition 2 = **1 GiB**.
-5. The table is re-read by the kernel (`partprobe`) — the partitions appear
-   in `lsblk`.
+1. 디스크에 **GPT** 파티션 테이블이 구성되어 있습니다.
+2. 파티션이 **2개** 생성되어 있습니다.
+3. 첫 번째 파티션 크기 = **512 MiB**.
+4. 두 번째 파티션 크기 = **1 GiB**.
+5. 커널이 파티션 테이블을 다시 읽어(`partprobe`) 파티션들이 `lsblk` 출력에 표시됩니다.
 
-### Constraints
+### 제약 조건
 
-- `parted` (or `fdisk`) for the table and the partitions ; `partprobe` to
-  inform the kernel. Locate the disk with `lsblk` (the disk without partitions).
-- Validation reads the **real state** (PTTYPE, partitions, sizes), not the command.
+- 파티션 테이블과 파티션 생성에는 `parted`(또는 `fdisk`)를 사용하고, 커널에 변경 사항을 알릴 때는 `partprobe`를 사용하세요. 대상 디스크는 `lsblk`로 확인하세요(파티션이 없는 디스크).
+- 검증은 입력한 명령어가 아니라 **실제 상태**(PTTYPE, 파티션 개수, 크기)를 확인합니다.
 
-### Validation
+### 검증
 
 ```bash
 dsoxlab check l2-partition-gpt

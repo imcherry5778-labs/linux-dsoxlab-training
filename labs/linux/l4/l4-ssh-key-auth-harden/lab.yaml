@@ -1,16 +1,16 @@
 id: l4-ssh-key-auth-harden
-title: "Set up hardened key-based SSH access for a service user"
-description: "Give the deploy user key-based SSH login with correct ownership and permissions (.ssh 700, authorized_keys 600, owned by the user) — the classic trap that silently breaks key auth."
+title: "서비스 사용자 SSH 키 인증 보안 강화"
+description: "deploy 사용자에게 올바른 소유권과 권한(.ssh 700, authorized_keys 600, 해당 사용자 소유)으로 키 기반 SSH 로그인을 구성합니다. 키 인증이 조용히 실패하는 대표적인 함정을 해결합니다."
 section: l4
 lab_type: lab
 level: l4
 track:
-  - securiser
+- securiser
 skills:
-  - ssh
-  - authorized_keys
-  - permissions
-  - key-based-auth
+- ssh
+- authorized_keys
+- permissions
+- key-based-auth
 difficulty: intermediate
 estimated_time: 20m
 runtime:
@@ -21,17 +21,17 @@ runtime:
   default: rhel
   snapshot_required: false
   targets:
-    - name: rhel
-      host: alma-rhcsa-1.lab
-      label_en: "AlmaLinux 10 (sshd, authorized_keys)"
-      label_fr: "AlmaLinux 10 (sshd, authorized_keys)"
+  - name: rhel
+    host: alma-rhcsa-1.lab
+    label_en: "AlmaLinux 10 (sshd, authorized_keys)"
+    label_fr: "AlmaLinux 10 (sshd, authorized_keys)"
 distros:
-  - rhel10
-  - almalinux10
+- rhel10
+- almalinux10
 doc_url: https://www.stephane-robert.info/docs/admin-serveurs/linux/exploiter/ssh/cle-ssh/
 validation:
   functional: true
   security: true
   persistence_after_reboot: false
 certification_tags:
-  - rhcsa
+- rhcsa

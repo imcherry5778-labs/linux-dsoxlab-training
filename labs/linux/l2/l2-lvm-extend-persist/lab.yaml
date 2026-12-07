@@ -1,16 +1,16 @@
 id: l2-lvm-extend-persist
-title: "Extend a logical volume and check the mount survives a reboot"
-description: "Extend an LVM logical volume, grow the XFS filesystem, and make the mount persistent via /etc/fstab by UUID."
+title: "논리 볼륨 확장 및 재부팅 후 마운트 유지 확인"
+description: "LVM 논리 볼륨을 확장하고 XFS 파일 시스템 크기를 늘린 뒤, /etc/fstab에 UUID로 등록하여 마운트가 재부팅 후에도 유지되도록 설정합니다."
 section: l2
 lab_type: lab
 level: l2
 track:
-  - stockage
+- stockage
 skills:
-  - lvm
-  - lvextend
-  - xfs_growfs
-  - fstab-uuid
+- lvm
+- lvextend
+- xfs_growfs
+- fstab-uuid
 difficulty: intermediate
 estimated_time: 25m
 runtime:
@@ -21,19 +21,19 @@ runtime:
   default: rhel
   snapshot_required: false
   targets:
-    - name: rhel
-      host: alma-rhcsa-1.lab
-      label_en: "AlmaLinux 10 (LVM, xfs_growfs, fstab)"
-      label_fr: "AlmaLinux 10 (LVM, xfs_growfs, fstab)"
+  - name: rhel
+    host: alma-rhcsa-1.lab
+    label_en: "AlmaLinux 10 (LVM, xfs_growfs, fstab)"
+    label_fr: "AlmaLinux 10 (LVM, xfs_growfs, fstab)"
 distros:
-  - rhel10
-  - almalinux10
-  - ubuntu24.04
+- rhel10
+- almalinux10
+- ubuntu24.04
 doc_url: https://www.stephane-robert.info/docs/admin-serveurs/linux/stockage/lvm/
 validation:
   functional: true
   security: false
   persistence_after_reboot: true
 certification_tags:
-  - rhcsa
-  - lfcs
+- rhcsa
+- lfcs

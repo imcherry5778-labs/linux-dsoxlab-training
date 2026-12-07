@@ -25,7 +25,7 @@ def test_bond_mode_active_backup(host):
     """bond0 doit être en mode active-backup."""
     proc = host.check_output("cat /proc/net/bonding/bond0")
     assert "active-backup" in proc, message(
-        en="bond0 must be in active-backup mode "
+        en="bond0은 active-backup 모드여야 합니다 "
         '(bond.options "mode=active-backup,miimon=100").' ,
         fr="bond0 doit être en mode active-backup "
         '(bond.options "mode=active-backup,miimon=100").',
@@ -38,8 +38,8 @@ def test_bond_two_slaves(host):
     """bond0 doit avoir dummy1 et dummy2 comme esclaves."""
     proc = host.check_output("cat /proc/net/bonding/bond0")
     assert "dummy1" in proc and "dummy2" in proc, message(
-        en="bond0 must aggregate dummy1 and dummy2 (nmcli con add type dummy … "
-        "master bond0).",
+        en="bond0은 dummy1과 dummy2를 집계해야 합니다 "
+        "(nmcli con add type dummy ... master bond0).",
         fr="bond0 doit agréger dummy1 et dummy2 (nmcli con add type dummy ... "
         "master bond0).",
         ko="bond0은 dummy1과 dummy2를 집계해야 합니다 "
@@ -51,7 +51,7 @@ def test_bond_connection_type(host):
     """La connexion bond0 doit être de type bond."""
     ctype = host.check_output("nmcli -g connection.type con show bond0").strip()
     assert ctype == "bond", message(
-        en=f"bond0 must be of type bond (seen: {ctype!r}).",
+        en=f"bond0의 연결 유형은 bond여야 합니다 (현재 값: {ctype!r}).",
         fr=f"bond0 doit être de type bond (vu : {ctype!r}).",
         ko=f"bond0의 연결 유형은 bond여야 합니다 (현재 값: {ctype!r}).",
     )
@@ -61,7 +61,7 @@ def test_bridge_has_bond_as_port(host):
     """br0 doit être un bridge dont bond0 est un port."""
     ports = host.check_output("ls /sys/class/net/br0/brif/ 2>/dev/null || true")
     assert "bond0" in ports, message(
-        en="bond0 must be a port of the br0 bridge "
+        en="bond0이 br0 브리지의 포트여야 합니다 "
         "(nmcli con mod bond0 master br0 slave-type bridge).",
         fr="bond0 doit être un port du bridge br0 "
         "(nmcli con mod bond0 master br0 slave-type bridge).",
@@ -77,7 +77,7 @@ def test_profiles_persist_on_disk(host):
             f"/etc/NetworkManager/system-connections/{name}.nmconnection"
         )
         assert profile.exists, message(
-            en=f"The profile {name}.nmconnection must exist (persistence across reboots).",
+            en=f"{name}.nmconnection 프로필이 존재해야 합니다 (재부팅 후 유지).",
             fr=f"Le profil {name}.nmconnection doit exister (persistance reboot).",
             ko=f"{name}.nmconnection 프로필이 존재해야 합니다 (재부팅 후 유지).",
         )

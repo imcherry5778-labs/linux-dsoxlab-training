@@ -34,7 +34,7 @@ def _counts(stdout: str) -> tuple[int, int]:
     up = re.search(r"UP=(\d+)", stdout)
     down = re.search(r"DOWN=(\d+)", stdout)
     assert up and down, message(
-        en=f"The output must contain \"UP=<n>\" and \"DOWN=<n>\". Got:\n{stdout}",
+        en=f'출력에 "UP=<n>"과 "DOWN=<n>" 형식이 포함되어야 합니다. 실제 출력:\n{stdout}',
         fr=f"La sortie doit contenir « UP=<n> » et « DOWN=<n> ». Obtenu :\n{stdout}",
         ko=f'출력에 "UP=<n>"과 "DOWN=<n>" 형식이 포함되어야 합니다. 실제 출력:\n{stdout}',
     )
@@ -43,18 +43,18 @@ def _counts(stdout: str) -> tuple[int, int]:
 
 def test_script_exists_shebang_executable() -> None:
     assert SCRIPT.exists(), message(
-        en="rapport.sh is missing. Create the script in challenge/work/.",
+        en="rapport.sh 파일이 없습니다. challenge/work/ 디렉터리에 스크립트를 작성하세요.",
         fr="rapport.sh manquant. Crée le script dans challenge/work/.",
         ko="rapport.sh 파일이 없습니다. challenge/work/ 디렉터리에 스크립트를 작성하세요.",
     )
     first = SCRIPT.read_text(encoding="utf-8").splitlines()[:1]
     assert first and first[0].startswith("#!"), message(
-        en="rapport.sh must start with a shebang, e.g. #!/usr/bin/env bash",
+        en="rapport.sh는 셔뱅(예: #!/usr/bin/env bash)으로 시작해야 합니다.",
         fr="rapport.sh doit commencer par un shebang, ex. #!/usr/bin/env bash",
         ko="rapport.sh는 셔뱅(예: #!/usr/bin/env bash)으로 시작해야 합니다.",
     )
     assert stat.S_IMODE(SCRIPT.stat().st_mode) & 0o100, message(
-        en="rapport.sh must be executable: chmod +x rapport.sh",
+        en="rapport.sh에 실행 권한이 필요합니다: chmod +x rapport.sh",
         fr="rapport.sh doit être exécutable : chmod +x rapport.sh",
         ko="rapport.sh에 실행 권한이 필요합니다: chmod +x rapport.sh",
     )
@@ -65,12 +65,12 @@ def test_counts_and_exit_on_down() -> None:
     res = _run("serveurs.txt")
     up, down = _counts(res.stdout)
     assert (up, down) == (3, 2), message(
-        en=f"UP=3 DOWN=2 expected on serveurs.txt, got UP={up} DOWN={down}.",
+        en=f"serveurs.txt 실행 결과는 UP=3 DOWN=2여야 합니다(실제 출력: UP={up} DOWN={down}).",
         fr=f"Attendu UP=3 DOWN=2 sur serveurs.txt, obtenu UP={up} DOWN={down}.",
         ko=f"serveurs.txt 실행 결과는 UP=3 DOWN=2여야 합니다(실제 출력: UP={up} DOWN={down}).",
     )
     assert res.returncode != 0, message(
-        en="The script must exit with an error (code != 0) when at least one host is down.",
+        en="중단된(down) 호스트가 하나라도 있으면 스크립트가 오류 코드(0이 아닌 값)로 종료해야 합니다.",
         fr="Le script doit sortir en erreur (code != 0) quand au moins un hôte est down.",
         ko="중단된(down) 호스트가 하나라도 있으면 스크립트가 오류 코드(0이 아닌 값)로 종료해야 합니다.",
     )
@@ -83,13 +83,13 @@ def test_exit_zero_when_all_up(tmp_path: pathlib.Path) -> None:
     res = _run(str(f))
     up, down = _counts(res.stdout)
     assert (up, down) == (3, 0), message(
-        en=f"UP=3 DOWN=0 expected on an all-up file, got UP={up} DOWN={down}.",
+        en=f"모든 호스트가 정상(up)인 파일에서는 UP=3 DOWN=0이어야 합니다(실제 출력: UP={up} DOWN={down}).",
         fr=f"Attendu UP=3 DOWN=0 sur un fichier tout-up, obtenu UP={up} DOWN={down}.",
         ko=f"모든 호스트가 정상(up)인 파일에서는 UP=3 DOWN=0이어야 합니다(실제 출력: UP={up} DOWN={down}).",
     )
     assert res.returncode == 0, message(
-        en="The script must exit with code 0 when no host is down "
-        "(the condition must depend on the real number of downs, not be hard-coded).",
+        en="중단된 호스트가 없으면 스크립트가 종료 코드 0으로 종료해야 합니다"
+        "(하드코딩하지 말고 실제 down 개수에 따라 조건이 동작해야 합니다).",
         fr="Le script doit sortir avec le code 0 quand aucun hôte n'est down "
         "(la condition doit dépendre du nombre réel de down, pas être codée en dur).",
         ko="중단된 호스트가 없으면 스크립트가 종료 코드 0으로 종료해야 합니다"

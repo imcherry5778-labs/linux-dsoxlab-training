@@ -1,63 +1,60 @@
-# The audit that finds eBPF wide open
+# 보안 감사에서 드러난 eBPF 개방 문제
 
-## The situation
+## 상황
 
-Last week a contractor profiled an application on this server. Their tool ran
-eBPF probes without being root, and to make that work someone relaxed the kernel
-settings by hand, then forgot to put them back. The ticket is closed, the
-contractor is gone, and this quarter's security audit has just landed: any
-ordinary account on the machine can load code into the kernel, and the compiler
-that turns those programs into processor instructions is not hardened.
+지난주 한 외부 협력업체가 이 서버에서 애플리케이션을 프로파일링했습니다. 사용하던
+도구가 root 권한 없이 eBPF 프로브를 실행했기 때문에, 누군가 수동으로 커널 설정을
+완화해 둔 뒤 원복하는 것을 잊어버렸습니다. 작업 티켓은 이미 종료되었고 협력업체도
+철수한 가운데, 이번 분기 보안 감사 결과가 막 도착했습니다. 현재 서버의 일반
+계정이라면 누구나 커널에 코드를 적재할 수 있으며, 해당 프로그램을 프로세서 명령어로
+변환하는 컴파일러도 보안 강화(하드닝)되지 않은 상태입니다.
 
-This is not a detail. Several kernel flaws were only exploitable by an
-unprivileged caller, and closing that door is one of the cheapest steps of Linux
-hardening. But a kernel setting fixed at runtime is only fixed until the next
-reboot, and whoever opened the door may also have left something that opens it
-again.
+이는 결코 사소한 문제가 아닙니다. 여러 커널 취약점은 비특권 호출자가 접근할 수 있을
+때만 악용 가능했으므로, 이 통로를 닫는 것은 Linux 보안 강화(하드닝)에서 가장 비용
+대비 효과가 큰 조치 중 하나입니다. 하지만 실행 중에 수정한 커널 설정은 다음 재부팅
+전까지만 유지되며, 당시 설정을 풀어 둔 사람이 재부팅 시 다시 열리도록 무언가를 남겨
+두었을 가능성도 있습니다.
 
-What gets checked is the state of the machine: what the kernel applies right now,
-what it really refuses to an unprivileged user, and what it will apply after a
-reload of the configuration. Not the commands you typed.
+검증 대상은 입력한 명령어가 아니라 머신의 실제 상태입니다. 지금 커널이 적용 중인 값,
+비특권 사용자의 요청을 실제로 거부하는지 여부, 그리고 설정을 다시 불러온 뒤 커널이
+적용할 값을 확인합니다.
 
-Method in the companion guide:
+연계 가이드의 방법 안내(영문):
 https://www.stephane-robert.info/en/docs/linux/going-deeper/ebpf/hardening/harden-ebpf/
 
-## What is asked
+## 과제 내용
 
-### Mission
+### 미션
 
-The audit is clear: eBPF is too open on this server. Close it to unprivileged
-users, harden the JIT compiler for every program, and make it stick: the
-settings must survive a reload of the sysctl configuration, hence the next boot.
+보안 감사 결과는 명확합니다. 이 서버의 eBPF가 지나치게 개방되어 있습니다. 비특권
+사용자의 eBPF 접근을 차단하고, 모든 프로그램에 대해 JIT 컴파일러의 보안 강화(하드닝)를
+활성화한 뒤, 이 설정이 영구적으로 유지되도록 구성하세요. 설정은 sysctl 구성을 다시
+불러온 뒤에도, 즉 다음 부팅 이후에도 유지되어야 합니다.
 
-### Goal (expected state)
+### 목표 (기대 상태)
 
-1. `kernel.unprivileged_bpf_disabled` is **2** in the kernel.
-2. `net.core.bpf_jit_harden` is **2** in the kernel.
-3. A `bpf()` system call (creating an eBPF map) made by the unprivileged user
-   `nobody` is **refused** by the kernel, with the `EPERM` error.
-4. If both settings are put back to `0` at runtime and the configuration is
-   then reloaded with `sysctl --system`, `net.core.bpf_jit_harden` comes back to
-   `2`.
-5. Under the same conditions, `kernel.unprivileged_bpf_disabled` comes back to
-   `2` as well.
+1. 커널의 `kernel.unprivileged_bpf_disabled` 값이 **2**입니다.
+2. 커널의 `net.core.bpf_jit_harden` 값이 **2**입니다.
+3. 비특권 사용자 `nobody`가 호출한 `bpf()` 시스템 콜(eBPF 맵 생성)을 커널이
+   `EPERM` 오류로 **거부**합니다.
+4. 실행 중에 두 설정을 모두 `0`으로 되돌린 뒤 `sysctl --system`으로 구성을 다시
+   불러오면, `net.core.bpf_jit_harden` 값이 다시 `2`로 돌아옵니다.
+5. 같은 조건에서 `kernel.unprivileged_bpf_disabled` 값 역시 다시 `2`로 돌아옵니다.
 
-### Constraints
+### 제약 조건
 
-- The expected value for `kernel.unprivileged_bpf_disabled` is **2**, not 1.
-  Both forbid eBPF to unprivileged users, but `1` cannot be changed again before
-  the machine reboots: the lab could no longer reset itself.
-- Reading `net.core.bpf_jit_harden` needs root rights (`sudo`).
-- Do not reboot the VM: the validation replays the loading of the configuration
-  by itself.
-- You do not have to change the files in `/usr/lib/sysctl.d/`, which belong to
-  the distribution.
-- Validation reads the state of the machine, not your command history.
+- `kernel.unprivileged_bpf_disabled`의 기대 값은 1이 아니라 **2**입니다. 두 값 모두
+  비특권 사용자의 eBPF 사용을 금지하지만, `1`은 머신을 재부팅하기 전까지 다시 변경할
+  수 없어 실습 환경을 초기화할 수 없게 됩니다.
+- `net.core.bpf_jit_harden` 값을 읽으려면 root 권한(`sudo`)이 필요합니다.
+- VM을 재부팅하지 마세요. 검증 과정에서 설정 재로드를 자동으로 재현합니다.
+- 배포판이 관리하는 `/usr/lib/sysctl.d/` 디렉터리의 파일은 수정할 필요가 없습니다.
+- 검증은 명령어 이력이 아니라 머신의 현재 상태를 기준으로 수행합니다.
 
-### Validation
+### 검증
 
 ```bash
-dsoxlab check ebpf-durcir-sysctl                  # AlmaLinux 10 (default target)
+dsoxlab check ebpf-durcir-sysctl                  # AlmaLinux 10 (기본 타깃)
 dsoxlab check ebpf-durcir-sysctl --target ubuntu  # Ubuntu 24.04
-dsoxlab hint  ebpf-durcir-sysctl                  # a hint, at the cost of points
+dsoxlab hint  ebpf-durcir-sysctl                  # 점수 차감 후 힌트 확인
 ```

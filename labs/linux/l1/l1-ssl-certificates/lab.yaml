@@ -1,32 +1,32 @@
 id: l1-ssl-certificates
-title: "Inspect a TLS certificate with openssl"
-description: "Read a delivered X.509 certificate: extract its subject, validity dates, SHA-256 fingerprint and public key with openssl x509."
+title: "openssl로 TLS 인증서 검사"
+description: "제공된 X.509 인증서를 읽어 openssl x509 명령으로 주체(subject), 유효 기간, SHA-256 지문, 공개 키를 추출합니다."
 section: l1
 lab_type: lab
 level: l1
 track:
-  - fondamentaux
+- fondamentaux
 skills:
-  - openssl
-  - x509
-  - tls
-  - certificate
+- openssl
+- x509
+- tls
+- certificate
 difficulty: beginner
 estimated_time: 25m
 runtime:
   type: shell
   workdir: challenge/work
   fixtures:
-    - serveur.crt
+  - serveur.crt
 distros:
-  - debian12
-  - ubuntu24.04
-  - rhel10
-  - almalinux10
+- debian12
+- ubuntu24.04
+- rhel10
+- almalinux10
 doc_url: https://www.stephane-robert.info/docs/reseaux/fondamentaux/tls-diagnostic/
 validation:
   functional: true
   security: true
   persistence_after_reboot: false
 certification_tags:
-  - lfcs
+- lfcs

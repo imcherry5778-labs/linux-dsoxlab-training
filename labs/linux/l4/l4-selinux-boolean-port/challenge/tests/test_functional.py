@@ -26,7 +26,7 @@ def test_selinux_enforcing(host):
     """SELinux doit rester enforcing (désactiver n'est pas la solution)."""
     mode = host.check_output("getenforce").strip()
     assert mode == "Enforcing", message(
-        en=f"SELinux must stay Enforcing (seen: {mode!r}).",
+        en=f"SELinux는 Enforcing 모드로 유지되어야 합니다(확인된 상태: {mode!r}).",
         fr=f"SELinux doit rester Enforcing (vu : {mode!r}).",
         ko=f"SELinux는 Enforcing 모드로 유지되어야 합니다(확인된 상태: {mode!r}).",
     )
@@ -36,8 +36,8 @@ def test_boolean_on(host):
     """Le booléen httpd_can_network_connect doit être on."""
     out = host.check_output("getsebool httpd_can_network_connect").strip()
     assert out.endswith("on"), message(
-        en=f"httpd_can_network_connect must be on (seen: {out!r}). "
-        "setsebool -P httpd_can_network_connect on",
+        en=f"httpd_can_network_connect 불리언이 on 상태여야 합니다(확인된 값: {out!r}). "
+        "setsebool -P httpd_can_network_connect on 명령을 실행하세요.",
         fr=f"httpd_can_network_connect doit être on (vu : {out!r}). "
         "setsebool -P httpd_can_network_connect on",
         ko=f"httpd_can_network_connect 불리언이 on 상태여야 합니다(확인된 값: {out!r}). "
@@ -53,7 +53,7 @@ def test_port_labeled(host):
         if line.startswith("http_port_t") and "tcp" in line
     ]
     assert http_lines and "8404" in " ".join(http_lines), message(
-        en="8404/tcp must be labelled http_port_t "
+        en="8404/tcp 포트에 http_port_t 레이블이 지정되어 있어야 합니다"
         "(semanage port -a -t http_port_t -p tcp 8404).",
         fr="8404/tcp doit être étiqueté http_port_t "
         "(semanage port -a -t http_port_t -p tcp 8404).",

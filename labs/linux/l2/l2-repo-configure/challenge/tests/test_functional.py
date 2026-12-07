@@ -29,7 +29,7 @@ def host():
 def repo_cfg(host) -> configparser.ConfigParser:
     f = host.file(REPO_FILE)
     assert f.exists, message(
-        en=f"{REPO_FILE} is missing. Create the repository definition under /etc/yum.repos.d/.",
+        en=f"파일이 없습니다: {REPO_FILE}. /etc/yum.repos.d/ 아래에 리포지토리 정의 파일을 생성하세요.",
         fr=f"{REPO_FILE} manquant. Crée la définition du dépôt sous /etc/yum.repos.d/.",
         ko=f"파일이 없습니다: {REPO_FILE}. /etc/yum.repos.d/ 아래에 리포지토리 정의 파일을 생성하세요.",
     )
@@ -40,8 +40,8 @@ def repo_cfg(host) -> configparser.ConfigParser:
 
 def test_repo_section_present(repo_cfg):
     assert REPO_ID in repo_cfg.sections(), message(
-        en=f"The file must contain a [{REPO_ID}] section. "
-        f"Sections seen: {repo_cfg.sections()}",
+        en=f"파일에 [{REPO_ID}] 섹션이 포함되어 있어야 합니다. "
+        f"확인된 섹션: {repo_cfg.sections()}",
         fr=f"Le fichier doit contenir une section [{REPO_ID}]. "
         f"Sections vues : {repo_cfg.sections()}",
         ko=f"파일에 [{REPO_ID}] 섹션이 포함되어 있어야 합니다. "
@@ -52,7 +52,7 @@ def test_repo_section_present(repo_cfg):
 def test_repo_has_baseurl(repo_cfg):
     base = repo_cfg[REPO_ID].get("baseurl", "").strip()
     assert base.startswith("http"), message(
-        en=f"[{REPO_ID}] must have a valid http(s) baseurl (seen: {base!r}).",
+        en=f"[{REPO_ID}] 섹션에 유효한 http(s) baseurl이 설정되어 있어야 합니다 (확인된 값: {base!r}).",
         fr=f"[{REPO_ID}] doit avoir une baseurl http(s) valide (vu : {base!r}).",
         ko=f"[{REPO_ID}] 섹션에 유효한 http(s) baseurl이 설정되어 있어야 합니다 (확인된 값: {base!r}).",
     )
@@ -60,7 +60,7 @@ def test_repo_has_baseurl(repo_cfg):
 
 def test_repo_enabled(repo_cfg):
     assert repo_cfg[REPO_ID].get("enabled", "").strip() == "1", message(
-        en=f"[{REPO_ID}] must be enabled=1.",
+        en=f"[{REPO_ID}] 섹션에 enabled=1이 설정되어 있어야 합니다.",
         fr=f"[{REPO_ID}] doit être enabled=1.",
         ko=f"[{REPO_ID}] 섹션에 enabled=1이 설정되어 있어야 합니다.",
     )
@@ -68,7 +68,7 @@ def test_repo_enabled(repo_cfg):
 
 def test_repo_gpgcheck(repo_cfg):
     assert repo_cfg[REPO_ID].get("gpgcheck", "").strip() == "1", message(
-        en=f"[{REPO_ID}] must have gpgcheck=1 (security: verify the signatures).",
+        en=f"[{REPO_ID}] 섹션에 gpgcheck=1이 설정되어 있어야 합니다 (보안: 서명 검증).",
         fr=f"[{REPO_ID}] doit avoir gpgcheck=1 (sécurité : vérifier les signatures).",
         ko=f"[{REPO_ID}] 섹션에 gpgcheck=1이 설정되어 있어야 합니다 (보안: 서명 검증).",
     )
@@ -78,8 +78,8 @@ def test_dnf_sees_repo(host):
     """dnf doit reconnaître l'id du dépôt dans sa liste."""
     out = host.check_output("dnf repolist --all 2>/dev/null")
     assert REPO_ID in out, message(
-        en=f"dnf does not see the '{REPO_ID}' repository (dnf repolist --all). "
-        "Check the syntax of the .repo file.",
+        en=f"dnf가 '{REPO_ID}' 리포지토리를 인식하지 못합니다 (dnf repolist --all). "
+        ".repo 파일의 구문을 확인하세요.",
         fr=f"dnf ne voit pas le dépôt '{REPO_ID}' (dnf repolist --all). "
         "Vérifie la syntaxe du fichier .repo.",
         ko=f"dnf가 '{REPO_ID}' 리포지토리를 인식하지 못합니다 (dnf repolist --all). "

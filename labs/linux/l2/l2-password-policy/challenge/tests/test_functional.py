@@ -37,7 +37,7 @@ def _field(text: str, label: str) -> str:
 def test_max_age_60(chage):
     val = _field(chage, "Maximum number of days between password change")
     assert val == "60", message(
-        en=f"bob's maximum password age must be 60 (seen: {val!r}). chage -M 60 bob",
+        en=f"bob 계정의 비밀번호 최대 사용 기간은 60일이어야 합니다 (확인된 값: {val!r}). chage -M 60 bob",
         fr=f"L'âge max du mot de passe de bob doit être 60 (vu : {val!r}). chage -M 60 bob",
         ko=f"bob 계정의 비밀번호 최대 사용 기간은 60일이어야 합니다 (확인된 값: {val!r}). chage -M 60 bob",
     )
@@ -46,7 +46,7 @@ def test_max_age_60(chage):
 def test_min_age_7(chage):
     val = _field(chage, "Minimum number of days between password change")
     assert val == "7", message(
-        en=f"The minimum age must be 7 (seen: {val!r}). chage -m 7 bob",
+        en=f"비밀번호 최소 사용 기간은 7일이어야 합니다 (확인된 값: {val!r}). chage -m 7 bob",
         fr=f"L'âge min doit être 7 (vu : {val!r}). chage -m 7 bob",
         ko=f"비밀번호 최소 사용 기간은 7일이어야 합니다 (확인된 값: {val!r}). chage -m 7 bob",
     )
@@ -55,7 +55,7 @@ def test_min_age_7(chage):
 def test_warn_7(chage):
     val = _field(chage, "Number of days of warning before password expires")
     assert val == "7", message(
-        en=f"The warning must be 7 days (seen: {val!r}). chage -W 7 bob",
+        en=f"만료 전 경고 기간은 7일이어야 합니다 (확인된 값: {val!r}). chage -W 7 bob",
         fr=f"L'avertissement doit être 7 jours (vu : {val!r}). chage -W 7 bob",
         ko=f"만료 전 경고 기간은 7일이어야 합니다 (확인된 값: {val!r}). chage -W 7 bob",
     )
@@ -66,8 +66,8 @@ def test_login_defs_max_days(host):
     content = host.file("/etc/login.defs").content_string
     m = re.search(r"^\s*PASS_MAX_DAYS\s+(\d+)", content, re.MULTILINE)
     assert m and m.group(1) == "60", message(
-        en="PASS_MAX_DAYS must be 60 in /etc/login.defs "
-        f"(seen: {m.group(1) if m else 'absent'}).",
+        en="/etc/login.defs에서 PASS_MAX_DAYS는 60이어야 합니다 "
+        f"(확인된 값: {m.group(1) if m else 'absent'}).",
         fr="PASS_MAX_DAYS doit valoir 60 dans /etc/login.defs "
         f"(vu : {m.group(1) if m else 'absent'}).",
         ko="/etc/login.defs에서 PASS_MAX_DAYS는 60이어야 합니다 "
@@ -80,8 +80,8 @@ def test_pwquality_minlen_12(host):
     content = host.file("/etc/security/pwquality.conf").content_string
     m = re.search(r"^\s*minlen\s*=\s*(\d+)", content, re.MULTILINE)
     assert m and int(m.group(1)) >= 12, message(
-        en="minlen must be >= 12 in /etc/security/pwquality.conf "
-        f"(seen: {m.group(1) if m else 'absent/commented out'}).",
+        en="/etc/security/pwquality.conf에서 minlen은 12 이상이어야 합니다 "
+        f"(확인된 값: {m.group(1) if m else 'absent/commented out'}).",
         fr="minlen doit être >= 12 dans /etc/security/pwquality.conf "
         f"(vu : {m.group(1) if m else 'absent/commenté'}).",
         ko="/etc/security/pwquality.conf에서 minlen은 12 이상이어야 합니다 "

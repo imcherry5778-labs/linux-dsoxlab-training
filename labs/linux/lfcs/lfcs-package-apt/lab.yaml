@@ -1,16 +1,16 @@
 id: lfcs-package-apt
-title: "Manage Debian packages with apt and dpkg"
-description: "Install a package with apt, pin it with a hold so updates skip it, and identify which package owns a file — the Debian package-management skills for LFCS."
+title: "apt와 dpkg로 Debian 패키지 관리"
+description: "apt로 패키지를 설치하고 업그레이드 대상에서 제외되도록 hold 상태로 고정하며, 특정 파일이 속한 패키지를 조회합니다. LFCS 대비 Debian 계열 패키지 관리 역량을 실습합니다."
 section: lfcs
 lab_type: lab
 level: l2
 track:
-  - administration
+- administration
 skills:
-  - apt
-  - dpkg
-  - apt-mark
-  - packages
+- apt
+- dpkg
+- apt-mark
+- packages
 difficulty: intermediate
 estimated_time: 20m
 runtime:
@@ -21,17 +21,17 @@ runtime:
   default: ubuntu
   snapshot_required: false
   targets:
-    - name: ubuntu
-      host: ubuntu-lfcs-1.lab
-      label_en: "Ubuntu 24.04 (apt, dpkg)"
-      label_fr: "Ubuntu 24.04 (apt, dpkg)"
+  - name: ubuntu
+    host: ubuntu-lfcs-1.lab
+    label_en: "Ubuntu 24.04 (apt, dpkg)"
+    label_fr: "Ubuntu 24.04 (apt, dpkg)"
 distros:
-  - ubuntu24.04
-  - debian12
+- ubuntu24.04
+- debian12
 doc_url: https://www.stephane-robert.info/docs/admin-serveurs/linux/maintenir/paquets/apt/
 validation:
   functional: true
   security: false
   persistence_after_reboot: false
 certification_tags:
-  - lfcs
+- lfcs

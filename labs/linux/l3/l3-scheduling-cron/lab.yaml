@@ -1,15 +1,15 @@
 id: l3-scheduling-cron
-title: "Schedule a recurring job with cron"
-description: "Run /usr/local/bin/report.sh every day at 02:30 through a cron entry — proven by the actual schedule the cron daemon will honour."
+title: "cron으로 반복 예약 작업 등록"
+description: "/usr/local/bin/report.sh 스크립트가 매일 02:30에 실행되도록 cron 항목을 등록하고, cron 데몬이 실제로 수행할 일정을 확인합니다."
 section: l3
 lab_type: lab
 level: l3
 track:
-  - exploiter
+- exploiter
 skills:
-  - cron
-  - crontab
-  - scheduling
+- cron
+- crontab
+- scheduling
 difficulty: intermediate
 estimated_time: 20m
 runtime:
@@ -20,19 +20,19 @@ runtime:
   default: rhel
   snapshot_required: false
   targets:
-    - name: rhel
-      host: alma-rhcsa-1.lab
-      label_en: "AlmaLinux 10 (cron.d / crontab)"
-      label_fr: "AlmaLinux 10 (cron.d / crontab)"
+  - name: rhel
+    host: alma-rhcsa-1.lab
+    label_en: "AlmaLinux 10 (cron.d / crontab)"
+    label_fr: "AlmaLinux 10 (cron.d / crontab)"
 distros:
-  - rhel10
-  - almalinux10
-  - ubuntu24.04
+- rhel10
+- almalinux10
+- ubuntu24.04
 doc_url: https://www.stephane-robert.info/docs/admin-serveurs/linux/exploiter/planification/cron/
 validation:
   functional: true
   security: false
   persistence_after_reboot: true
 certification_tags:
-  - rhcsa
-  - lfcs
+- rhcsa
+- lfcs

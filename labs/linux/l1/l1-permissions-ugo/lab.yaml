@@ -1,35 +1,35 @@
 id: l1-permissions-ugo
-title: "Set exact file permissions with chmod (octal and symbolic)"
-description: "Give each file the right owner/group/other bits: a private secret, an executable script, a group-readable note and a private directory."
+title: "chmod로 파일 권한 설정(8진수·기호)"
+description: "비밀 파일, 실행 스크립트, 그룹 읽기 전용 메모, 비공개 디렉터리에 소유자·그룹·기타 권한 비트를 알맞게 설정합니다."
 section: l1
 lab_type: lab
 level: l1
 track:
-  - fondamentaux
+- fondamentaux
 skills:
-  - chmod
-  - permissions
-  - octal
-  - umask
+- chmod
+- permissions
+- octal
+- umask
 difficulty: beginner
 estimated_time: 25m
 runtime:
   type: shell
   workdir: challenge/work
   fixtures:
-    - secret.txt
-    - deploy.sh
-    - notes.txt
+  - secret.txt
+  - deploy.sh
+  - notes.txt
 distros:
-  - debian12
-  - ubuntu24.04
-  - rhel10
-  - almalinux10
+- debian12
+- ubuntu24.04
+- rhel10
+- almalinux10
 doc_url: https://www.stephane-robert.info/docs/admin-serveurs/linux/fondamentaux/utilisateurs-droits-processus/modifier-droits/
 validation:
   functional: true
   security: true
   persistence_after_reboot: false
 certification_tags:
-  - rhcsa
-  - lfcs
+- rhcsa
+- lfcs

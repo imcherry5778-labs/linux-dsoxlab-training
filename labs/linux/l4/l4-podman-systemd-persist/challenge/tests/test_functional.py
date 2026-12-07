@@ -25,13 +25,13 @@ def test_quadlet_unit_on_disk(host):
     """L'unité Quadlet doit exister avec [Install] WantedBy (persistance boot)."""
     unit = host.file("/etc/containers/systemd/weblab.container")
     assert unit.exists, message(
-        en="/etc/containers/systemd/weblab.container must exist (the Quadlet source).",
+        en="/etc/containers/systemd/weblab.container 파일(Quadlet 원본 유닛)이 존재해야 합니다.",
         fr="/etc/containers/systemd/weblab.container doit exister (source Quadlet).",
         ko="/etc/containers/systemd/weblab.container 파일(Quadlet 원본 유닛)이 존재해야 합니다.",
     )
     content = unit.content_string
     assert "WantedBy" in content, message(
-        en="The unit must have an [Install] section with WantedBy= to start at boot.",
+        en="부팅 시 시작되도록 유닛에 WantedBy=가 포함된 [Install] 섹션이 있어야 합니다.",
         fr="L'unité doit avoir une section [Install] WantedBy= pour démarrer au boot.",
         ko="부팅 시 시작되도록 유닛에 WantedBy=가 포함된 [Install] 섹션이 있어야 합니다.",
     )
@@ -41,8 +41,8 @@ def test_service_active(host):
     """weblab.service (généré par Quadlet) doit être actif."""
     state = host.check_output("systemctl is-active weblab.service").strip()
     assert state == "active", message(
-        en=f"weblab.service must be active (seen: {state!r}). "
-        "systemctl daemon-reload then systemctl start weblab.service",
+        en=f"weblab.service가 활성(active) 상태여야 합니다(확인된 상태: {state!r}). "
+        "systemctl daemon-reload 후 systemctl start weblab.service를 실행하세요.",
         fr=f"weblab.service doit être actif (vu : {state!r}). "
         "systemctl daemon-reload puis systemctl start weblab.service",
         ko=f"weblab.service가 활성(active) 상태여야 합니다(확인된 상태: {state!r}). "
@@ -56,7 +56,7 @@ def test_container_running(host):
         "podman inspect -f '{{.State.Running}}' weblab"
     ).strip()
     assert state == "true", message(
-        en=f"The weblab container must be running (State.Running seen: {state!r}).",
+        en=f"weblab 컨테이너가 실행 중이어야 합니다(확인된 State.Running: {state!r}).",
         fr=f"Le conteneur weblab doit tourner (State.Running vu : {state!r}).",
         ko=f"weblab 컨테이너가 실행 중이어야 합니다(확인된 State.Running: {state!r}).",
     )

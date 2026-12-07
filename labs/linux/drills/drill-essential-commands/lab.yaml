@@ -1,19 +1,19 @@
 id: drill-essential-commands
-title: "Drill — essential commands under exam conditions"
-description: "5 tasks, 100 points, 20 minutes, no hints: find by size, build a frequency report, links, ownership and permissions, and split stdout from stderr. Playable on RHEL or Debian — the skills are identical."
+title: "드릴 — 필수 명령어 실전 (시험 조건)"
+description: "5개 과제, 100점, 20분, 힌트 없음: 크기 기준 파일 검색·아카이브, 빈도 보고서 작성, 링크 생성, 소유권 및 권한 수정, stdout과 stderr 분리를 수행합니다. RHEL과 Debian 어디서나 동일한 기술로 실습할 수 있습니다."
 section: drills
 lab_type: challenge
 level: l1
 track:
-  - fondamentaux
+- fondamentaux
 skills:
-  - find
-  - tar-archives
-  - grep-regex
-  - text-processing
-  - links
-  - permissions
-  - redirections
+- find
+- tar-archives
+- grep-regex
+- text-processing
+- links
+- permissions
+- redirections
 difficulty: intermediate
 estimated_time: 20m
 
@@ -30,28 +30,28 @@ runtime:
   default: rhel
   snapshot_required: false
   targets:
-    - name: rhel
-      host: alma-rhcsa-1.lab
-      label_en: "AlmaLinux 10 (RHCSA)"
-      label_fr: "AlmaLinux 10 (RHCSA)"
-    - name: ubuntu
-      host: ubuntu-lfcs-1.lab
-      label_en: "Ubuntu 24.04 (LFCS)"
-      label_fr: "Ubuntu 24.04 (LFCS)"
+  - name: rhel
+    host: alma-rhcsa-1.lab
+    label_en: "AlmaLinux 10 (RHCSA)"
+    label_fr: "AlmaLinux 10 (RHCSA)"
+  - name: ubuntu
+    host: ubuntu-lfcs-1.lab
+    label_en: "Ubuntu 24.04 (LFCS)"
+    label_fr: "Ubuntu 24.04 (LFCS)"
 
 distros:
-  - almalinux10
-  - rhel10
-  - ubuntu24.04
-  - debian12
+- almalinux10
+- rhel10
+- ubuntu24.04
+- debian12
 doc_url: https://www.stephane-robert.info/docs/admin-serveurs/linux/validation/
 validation:
   functional: true
   security: false
   persistence_after_reboot: false
 certification_tags:
-  - rhcsa
-  - lfcs
+- rhcsa
+- lfcs
 
 # Drill = conditions d'examen : pas de hints.yaml, score sur 100.
 exam_passing_score: 70

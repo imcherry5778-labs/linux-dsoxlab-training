@@ -1,38 +1,32 @@
-# Onboard a new user, exactly
+# 신규 사용자 계정을 정확하게 생성하기
 
-## The situation
+## 상황
 
-A new developer joins. You must create their account with precise attributes —
-the kind of task graded to the letter on RHCSA: a fixed UID, a real login shell,
-a home directory, the right **primary** group and the right **supplementary**
-group.
+신규 개발자가 합류했습니다. RHCSA 시험에서 한 글자도 틀리지 않고 정확히 채점되는 유형의 과제처럼, 고정된 UID, 실제 로그인 셸, 홈 디렉터리, 올바른 **기본(primary)** 그룹, 그리고 올바른 **보조(supplementary)** 그룹까지 정확한 속성으로 사용자 계정을 생성해야 합니다.
 
-The point: pinning an account's identity when you create it is not the same as
-adjusting it afterwards. And the classic mistake hangs on one nuance: adding a
-supplementary group without wiping the ones the user already had.
+핵심은 계정을 생성할 때 속성을 지정하는 것과 생성 이후에 수정하는 방식이 다르다는 점입니다. 특히 사용자가 이미 속해 있던 기존 그룹을 덮어쓰지 않고 보조 그룹을 추가하는 미묘한 차이에서 가장 흔한 실수가 발생합니다.
 
-Method in the companion guide:
+연계 가이드(영문)에서 절차를 확인할 수 있습니다:
 https://www.stephane-robert.info/en/docs/linux/secure/users-groups/
 
-## What is asked
+## 과제 내용
 
-### Mission
+### 미션
 
-Create the `alice` account with exact attributes (create the groups if needed).
+정확한 속성을 지정해 `alice` 계정을 생성하세요(필요한 그룹이 없으면 먼저 생성하세요).
 
-### Goal (expected state)
+### 목표 (기대 상태)
 
-1. `alice` exists, **UID 1500**, home `/home/alice`, shell `/bin/bash`.
-2. **Primary** group: `staff`.
-3. **Secondary** group: `developers`.
+1. `alice` 계정이 존재하며 **UID 1500**, 홈 디렉터리 `/home/alice`, 로그인 셸 `/bin/bash`로 설정되어 있습니다.
+2. **기본** 그룹: `staff`.
+3. **보조** 그룹: `developers`.
 
-### Constraints
+### 제약 조건
 
-- `useradd` (and `groupadd`); `usermod -aG` to add a secondary group
-  without overwriting the others (the `-a` is vital).
-- Validation reads the **actual state** (`getent`, `id`), not the typed command.
+- `useradd`(및 `groupadd`)를 사용하세요. 기존 그룹을 덮어쓰지 않고 보조 그룹을 추가할 때는 `usermod -aG`를 사용해야 합니다(`-a` 옵션이 필수입니다).
+- 검증은 입력한 명령어가 아니라 **실제 상태**(`getent`, `id`)를 확인합니다.
 
-### Validation
+### 검증
 
 ```bash
 dsoxlab check l2-user-lifecycle

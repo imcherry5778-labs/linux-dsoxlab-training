@@ -1,7 +1,6 @@
 id: l1-prepare-vm
-title: Identify your Linux machine
-description: Run commands to collect your system's hostname, distribution, kernel
-  version and IP address. Produce a machine identity card stored in vm-info.txt.
+title: Linux 머신 정보 파악
+description: 명령어를 실행해 시스템의 호스트 이름, 배포판, 커널 버전, IP 주소를 수집하고 vm-info.txt에 머신 정보 카드를 작성합니다.
 section: l1
 level: l1
 lab_type: lab

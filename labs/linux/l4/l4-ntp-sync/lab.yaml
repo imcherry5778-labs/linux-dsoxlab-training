@@ -1,17 +1,17 @@
 id: l4-ntp-sync
-title: "Synchronize the clock with chrony and set the timezone, persistently"
-description: "Enable and start chronyd, turn NTP on and set the timezone to Europe/Paris — surviving reboot, proven by the live service state and timedatectl."
+title: "chrony 시간 동기화 및 시간대 영구 설정"
+description: "chronyd를 활성화·시작하고 NTP를 켠 뒤 시간대를 Europe/Paris로 영구 설정하며, 실행 중인 서비스 상태와 timedatectl로 검증합니다."
 section: l4
 lab_type: lab
 level: l4
 track:
-  - reseau
+- reseau
 skills:
-  - chrony
-  - chronyd
-  - timedatectl
-  - ntp
-  - timezone
+- chrony
+- chronyd
+- timedatectl
+- ntp
+- timezone
 difficulty: beginner
 estimated_time: 15m
 runtime:
@@ -22,17 +22,17 @@ runtime:
   default: rhel
   snapshot_required: false
   targets:
-    - name: rhel
-      host: alma-rhcsa-1.lab
-      label_en: "AlmaLinux 10 (chrony, timedatectl)"
-      label_fr: "AlmaLinux 10 (chrony, timedatectl)"
+  - name: rhel
+    host: alma-rhcsa-1.lab
+    label_en: "AlmaLinux 10 (chrony, timedatectl)"
+    label_fr: "AlmaLinux 10 (chrony, timedatectl)"
 distros:
-  - rhel10
-  - almalinux10
+- rhel10
+- almalinux10
 doc_url: https://www.stephane-robert.info/docs/services/reseau/chrony/
 validation:
   functional: true
   security: false
   persistence_after_reboot: true
 certification_tags:
-  - rhcsa
+- rhcsa

@@ -1,40 +1,33 @@
-# Mount a share from an NFS server
+# NFS 서버의 공유 디렉터리 마운트하기
 
-## The situation
+## 상황
 
-This lab uses **two machines**: a server (`alma-rhcsa-2`) already exports an NFS
-share `/srv/export`, and your client (`alma-rhcsa-1`) must mount it. This is the
-everyday "attach the shared storage" task, with its classic reboot trap: a
-network mount attempted before the network is up, and the whole boot goes
-sideways.
+이 실습은 **두 대의 머신**을 사용합니다. 서버(`alma-rhcsa-2`)가 이미 `/srv/export` 경로를 NFS 공유로 내보내고 있으며, 클라이언트(`alma-rhcsa-1`)에서 이 공유를 마운트해야 합니다. 실무에서 자주 수행하는 "공유 스토리지 연결" 작업이지만, 대표적인 재부팅 함정이 숨어 있습니다. 네트워크가 올라오기 전에 네트워크 마운트를 시도하면 부팅 과정 전체가 꼬일 수 있습니다.
 
-The point: a network filesystem is declared like any other, but it depends on
-something the others do not need, the network. Boot does not infer that
-dependency on its own: it has to be declared.
+핵심은 네트워크 파일 시스템도 다른 파일 시스템과 마찬가지로 설정 파일에 등록하지만, 로컬 디스크에는 없는 의존성 즉 네트워크가 필요하다는 점입니다. 부팅 과정은 이 의존성을 스스로 추론하지 못하므로 명시적으로 선언해 주어야 합니다.
 
-Method in the companion guide:
+연계 가이드(영문)에서 절차를 확인할 수 있습니다:
 https://www.stephane-robert.info/en/docs/linux/storage/nfs/
 
-## What is asked
+## 과제 내용
 
-### Mission
+### 미션
 
-An NFS server (`alma-rhcsa-2`) exports `/srv/export`. On the **client**
-(`alma-rhcsa-1`), mount this export persistently.
+NFS 서버(`alma-rhcsa-2`)가 `/srv/export`를 내보내고 있습니다. **클라이언트**(`alma-rhcsa-1`)에서 이 공유를 영구적으로 마운트하세요.
 
-### Goal (expected state, client side)
+### 목표 (기대 상태, 클라이언트 측)
 
-1. `/mnt/nfs` is **mounted** (type **nfs**).
-2. `/mnt/nfs/hello.txt` is **readable** (the mount does serve the server).
-3. `/etc/fstab` has an `nfs` entry for `/mnt/nfs` with the **`_netdev`** option.
+1. `/mnt/nfs`가 **마운트**되어 있습니다(**nfs** 유형).
+2. `/mnt/nfs/hello.txt` 파일을 **읽을 수 있습니다**(서버의 공유 내용이 정상 제공됨).
+3. `/etc/fstab`에 **`_netdev` 옵션**을 포함한 `/mnt/nfs`용 `nfs` 항목이 등록되어 있습니다.
 
-### Constraints
+### 제약 조건
 
-- The server IP is in `/root/nfs-server.env`. `nfs-utils` is installed.
-- Reboot trap: without `_netdev`, the network mount is attempted too early at boot.
-- Validation reads the **real state** of the client (mount, content, fstab).
+- 서버 IP는 `/root/nfs-server.env`에 기록되어 있으며, `nfs-utils` 패키지는 이미 설치되어 있습니다.
+- 재부팅 주의 사항: `_netdev` 옵션이 없으면 부팅 시 네트워크가 준비되기 전에 마운트를 시도합니다.
+- 검증은 클라이언트의 **실제 시스템 상태**(마운트, 파일 내용, fstab)를 확인합니다.
 
-### Validation
+### 검증
 
 ```bash
 dsoxlab check l2-nfs-mount-persist

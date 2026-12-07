@@ -25,7 +25,7 @@ def test_default_kernel_has_param(host):
     """Le noyau par défaut doit avoir panic=10 dans ses arguments."""
     info = host.check_output("grubby --info=DEFAULT")
     assert "panic=10" in info, message(
-        en="panic=10 must be on the default kernel: "
+        en="기본 커널에 panic=10 매개변수가 설정되어야 합니다: "
         'grubby --update-kernel=ALL --args="panic=10"' ,
         fr="panic=10 doit être sur le noyau par défaut : "
         'grubby --update-kernel=ALL --args="panic=10"',
@@ -38,8 +38,8 @@ def test_default_grub_persists_param(host):
     """/etc/default/grub doit contenir panic=10 (futurs noyaux)."""
     grub = host.file("/etc/default/grub").content_string
     assert "panic=10" in grub, message(
-        en="panic=10 must be in GRUB_CMDLINE_LINUX of /etc/default/grub, "
-        "otherwise it is lost at the next kernel update.",
+        en="/etc/default/grub 파일의 GRUB_CMDLINE_LINUX에 panic=10이 포함되어야 합니다. "
+        "그렇지 않으면 다음 커널 업데이트 시 설정이 사라집니다.",
         fr="panic=10 doit être dans GRUB_CMDLINE_LINUX de /etc/default/grub, "
         "sinon perdu à la prochaine mise à jour du noyau.",
         ko="/etc/default/grub 파일의 GRUB_CMDLINE_LINUX에 panic=10이 포함되어야 합니다. "

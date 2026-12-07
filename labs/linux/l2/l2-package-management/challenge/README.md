@@ -1,37 +1,31 @@
-# Bring the machine to a target software state
+# 시스템을 목표 소프트웨어 상태로 맞추기
 
-## The situation
+## 상황
 
-Managing software is daily work: install what a service needs, remove what
-shouldn't be there, and be able to prove the result. Right now `zip` is installed
-but unwanted, and `tree` is missing but needed.
+소프트웨어 관리는 일상적인 운영 업무입니다. 서비스에 필요한 패키지를 설치하고, 불필요한 패키지를 제거하며, 그 결과를 정확히 검증할 수 있어야 합니다. 현재 시스템에는 불필요한 `zip` 패키지가 설치되어 있고, 필요한 `tree` 패키지는 누락된 상태입니다.
 
-The point: the package manager changes the machine's software state and resolves
-dependencies along the way; the RPM database keeps the record. The tests read
-that database, so the machine's real state is what counts, not the command you
-typed.
+핵심은 패키지 관리자가 종속성을 자동으로 해결하면서 시스템의 소프트웨어 상태를 변경하고, RPM 데이터베이스가 그 기록을 유지한다는 점입니다. 검증 테스트는 이 데이터베이스를 직접 확인하므로, 입력한 명령어가 아니라 시스템의 실제 상태가 중요합니다.
 
-Method in the companion guide:
+연계 가이드(영문)에서 절차를 확인할 수 있습니다:
 https://www.stephane-robert.info/en/docs/linux/maintain/packages/dnf/
 
-## What is asked
+## 과제 내용
 
-### Mission
+### 미션
 
-Bring the machine to the target software state.
+시스템을 목표 소프트웨어 상태로 맞추세요.
 
-### Goal (expected state)
+### 목표 (기대 상태)
 
-1. The **`tree`** package is **installed**.
-2. The **`zip`** package is **removed**.
-3. The `tree` command is available.
+1. **`tree` 패키지**가 **설치**되어 있습니다.
+2. **`zip` 패키지**가 **제거**되어 있습니다.
+3. `tree` 명령어를 사용할 수 있습니다.
 
-### Constraints
+### 제약 조건
 
-- `dnf install` / `dnf remove` ; check with `rpm -q`. Validation reads the
-  **RPM database** (real state), not the command typed.
+- `dnf install` / `dnf remove`를 사용하고 `rpm -q`로 결과를 확인하세요. 검증은 입력한 명령어가 아니라 **RPM 데이터베이스**(실제 상태)를 읽습니다.
 
-### Validation
+### 검증
 
 ```bash
 dsoxlab check l2-package-management

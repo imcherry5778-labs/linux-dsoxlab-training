@@ -1,15 +1,15 @@
 id: lfcs-firewall-ufw
-title: "Open a service through the firewall with ufw"
-description: "Allow the http service and enable ufw so it filters at boot, without ever locking out SSH — the Debian firewall counterpart to firewalld, proven by ufw status."
+title: "ufw 방화벽으로 서비스 포트 개방"
+description: "SSH 접속을 유지한 채 http 서비스를 허용하고 부팅 시에도 필터링이 적용되도록 ufw 방화벽을 활성화합니다. firewalld에 대응하는 Debian 계열 방화벽 구성을 ufw status로 검증합니다."
 section: lfcs
 lab_type: lab
 level: l4
 track:
-  - securiser
+- securiser
 skills:
-  - ufw
-  - firewall
-  - ubuntu
+- ufw
+- firewall
+- ubuntu
 difficulty: intermediate
 estimated_time: 20m
 runtime:
@@ -20,17 +20,17 @@ runtime:
   default: ubuntu
   snapshot_required: false
   targets:
-    - name: ubuntu
-      host: ubuntu-lfcs-1.lab
-      label_en: "Ubuntu 24.04 (ufw)"
-      label_fr: "Ubuntu 24.04 (ufw)"
+  - name: ubuntu
+    host: ubuntu-lfcs-1.lab
+    label_en: "Ubuntu 24.04 (ufw)"
+    label_fr: "Ubuntu 24.04 (ufw)"
 distros:
-  - ubuntu24.04
-  - debian12
+- ubuntu24.04
+- debian12
 doc_url: https://www.stephane-robert.info/docs/securiser/reseaux/ufw/
 validation:
   functional: true
   security: true
   persistence_after_reboot: true
 certification_tags:
-  - lfcs
+- lfcs

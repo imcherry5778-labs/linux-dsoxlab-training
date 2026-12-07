@@ -1,48 +1,41 @@
-# A first real Bash script
+# 첫 번째 실전 Bash 스크립트
 
-## The situation
+## 상황
 
-A monitoring file lists hosts and their status, one per line: `name up` or
-`name down`. Write a script that turns it into a verdict: how many are up, how
-many down, and an exit code a pipeline can act on.
+모니터링 파일에는 호스트와 그 상태가 한 줄에 하나씩 `name up` 또는 `name down` 형식으로 기록되어 있습니다. 이 파일을 읽어 정상(up) 호스트 수와 중단(down) 호스트 수를 집계하고, 파이프라인에서 결과를 판별할 수 있도록 적절한 종료 코드를 반환하는 스크립트를 작성하세요.
 
-The contract, the one the tests check: `rapport.sh`, in the work directory,
-called as `./rapport.sh serveurs.txt`, must
+테스트가 검증하는 규격은 다음과 같습니다. 작업 디렉터리의 `rapport.sh`를 `./rapport.sh serveurs.txt` 형태로 실행하면 다음 조건을 모두 충족해야 합니다.
 
-1. read the file **passed as the first argument**;
-2. print exactly two lines: `UP=<n>` and `DOWN=<n>`;
-3. **exit non-zero** when at least one host is down, `0` otherwise.
+1. **첫 번째 인수로 전달된** 파일을 읽어야 합니다.
+2. `UP=<n>`과 `DOWN=<n>` 두 줄을 정확히 출력해야 합니다.
+3. 중단된 호스트가 하나라도 있으면 **0이 아닌 종료 코드로 종료**하고, 그렇지 않으면 `0`으로 종료해야 합니다.
 
-It must start with a shebang and be executable. The tests run the script and
-read its output and exit code; they even re-run it on an all-up file, so the
-exit code must reflect the real count, not a hard-coded value.
+스크립트는 셔뱅(shebang)으로 시작해야 하며 실행 권한이 있어야 합니다. 검증 과정에서는 스크립트를 직접 실행해 출력과 종료 코드를 확인하며, 모든 호스트가 정상(up)인 파일로도 다시 실행합니다. 따라서 종료 코드는 하드코딩된 값이 아니라 실제 집계 결과에 따라 결정되어야 합니다.
 
-Method in the companion guide:
-https://www.stephane-robert.info/docs/admin-serveurs/linux/exploiter/scripts-bash/premier-script/ (in French)
+연계 가이드(프랑스어)에서 자세한 방법을 확인할 수 있습니다:
+https://www.stephane-robert.info/docs/admin-serveurs/linux/exploiter/scripts-bash/premier-script/
 
-## What is asked
+## 과제 내용
 
-### Mission
+### 미션
 
-Write `rapport.sh` in `challenge/work/`. It reads a status file
-(`name up` / `name down`) passed as an argument and turns it into a report.
+`challenge/work/` 디렉터리에 `rapport.sh` 스크립트를 작성하세요. 인수로 전달된 상태 파일(`name up` / `name down`)을 읽어 요약 보고서를 출력합니다.
 
-### Output contract
+### 출력 규격
 
-`./rapport.sh serveurs.txt` must:
+`./rapport.sh serveurs.txt` 실행 시 다음 동작을 수행해야 합니다.
 
-1. read the file passed in `$1`;
-2. count the UP and the DOWN entries (loop + variables);
-3. print exactly `UP=<n>` and `DOWN=<n>`;
-4. exit with a **non-zero** code if at least one host is down, `0` otherwise.
+1. `$1`로 전달된 파일을 읽습니다.
+2. 반복문과 변수를 사용해 UP 항목과 DOWN 항목의 개수를 셉니다.
+3. 정확히 `UP=<n>`과 `DOWN=<n>`을 출력합니다.
+4. 중단된 호스트가 하나라도 있으면 **0이 아닌** 종료 코드로 종료하고, 그렇지 않으면 `0`으로 종료합니다.
 
-### Constraints
+### 제약 조건
 
-- Mandatory shebang, executable script (`chmod +x rapport.sh`).
-- Validation **runs** the script (output + return code) and replays it on
-  an all-up file: the return code must depend on the real count.
+- 셔뱅이 필수이며 스크립트에 실행 권한이 있어야 합니다(`chmod +x rapport.sh`).
+- 검증 과정에서는 스크립트를 **직접 실행**해 출력과 종료 코드를 확인하며, 모든 호스트가 정상(up)인 파일로도 다시 실행합니다. 종료 코드는 실제 집계 결과에 따라 결정되어야 합니다.
 
-### Validation
+### 검증
 
 ```bash
 dsoxlab check l1-bash-script

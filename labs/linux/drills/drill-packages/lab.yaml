@@ -1,16 +1,16 @@
 id: drill-packages
-title: "Drill — package management under exam conditions"
-description: "5 tasks, 100 points, 20 minutes, no hints: install a package, freeze it against upgrades, find which package owns a file, list what a package installed, and remove one. The objective is shared by RHCSA and LFCS — only the tool changes (dnf or apt), and you use your distribution's."
+title: "드릴 — 패키지 관리 실전 (시험 조건)"
+description: "5개 과제, 100점, 20분, 힌트 없음: 패키지를 설치하고, 업그레이드되지 않도록 버전을 고정하며, 특정 파일을 제공하는 패키지를 찾고, 패키지가 설치한 파일 목록을 추출한 뒤 패키지를 제거합니다. 목표는 RHCSA와 LFCS가 같으며 사용 중인 배포판의 도구(dnf 또는 apt)를 사용합니다."
 section: drills
 lab_type: challenge
 level: l2
 track:
-  - administration
+- administration
 skills:
-  - package-management
-  - dnf
-  - apt
-  - package-query
+- package-management
+- dnf
+- apt
+- package-query
 difficulty: intermediate
 estimated_time: 20m
 
@@ -32,27 +32,27 @@ runtime:
   default: rhel
   snapshot_required: false
   targets:
-    - name: rhel
-      host: alma-rhcsa-1.lab
-      label_en: "AlmaLinux 10 — dnf (RHCSA)"
-      label_fr: "AlmaLinux 10 — dnf (RHCSA)"
-    - name: ubuntu
-      host: ubuntu-lfcs-1.lab
-      label_en: "Ubuntu 24.04 — apt (LFCS)"
-      label_fr: "Ubuntu 24.04 — apt (LFCS)"
+  - name: rhel
+    host: alma-rhcsa-1.lab
+    label_en: "AlmaLinux 10 — dnf (RHCSA)"
+    label_fr: "AlmaLinux 10 — dnf (RHCSA)"
+  - name: ubuntu
+    host: ubuntu-lfcs-1.lab
+    label_en: "Ubuntu 24.04 — apt (LFCS)"
+    label_fr: "Ubuntu 24.04 — apt (LFCS)"
 
 distros:
-  - almalinux10
-  - rhel10
-  - ubuntu24.04
-  - debian12
+- almalinux10
+- rhel10
+- ubuntu24.04
+- debian12
 doc_url: https://www.stephane-robert.info/docs/admin-serveurs/linux/maintenir/paquets/
 validation:
   functional: true
   security: false
   persistence_after_reboot: false
 certification_tags:
-  - rhcsa
-  - lfcs
+- rhcsa
+- lfcs
 
 exam_passing_score: 70

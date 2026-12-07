@@ -28,8 +28,8 @@ def test_limits_file_present(host):
         "/etc/security/limits.d/ 2>/dev/null || true"
     )
     assert "nofile" in out, message(
-        en="A nofile entry for appuser is needed in /etc/security/limits.d/ "
-        f"(or limits.conf). Seen:\n{out}",
+        en="/etc/security/limits.d/ (또는 limits.conf)에 appuser의 nofile "
+        f"항목이 필요합니다. 확인된 내용:\n{out}",
         fr="Il faut une entrée nofile pour appuser dans /etc/security/limits.d/ "
         f"(ou limits.conf). Vu :\n{out}",
         ko="/etc/security/limits.d/ (또는 limits.conf)에 appuser의 nofile "
@@ -41,7 +41,7 @@ def test_effective_soft_nofile(host):
     """La limite SOUPLE effective d'appuser doit être 4096 (via pam_limits)."""
     val = host.check_output("su - appuser -c 'ulimit -Sn'").strip()
     assert val == "4096", message(
-        en=f"appuser's ulimit -Sn must be 4096 (seen: {val!r}). "
+        en=f"appuser의 ulimit -Sn 값은 4096이어야 합니다(현재: {val!r}). "
         "appuser soft nofile 4096",
         fr=f"ulimit -Sn d'appuser doit valoir 4096 (vu : {val!r}). "
         "appuser soft nofile 4096",
@@ -54,7 +54,7 @@ def test_effective_hard_nofile(host):
     """La limite DURE effective d'appuser doit être 8192."""
     val = host.check_output("su - appuser -c 'ulimit -Hn'").strip()
     assert val == "8192", message(
-        en=f"appuser's ulimit -Hn must be 8192 (seen: {val!r}). "
+        en=f"appuser의 ulimit -Hn 값은 8192여야 합니다(현재: {val!r}). "
         "appuser hard nofile 8192",
         fr=f"ulimit -Hn d'appuser doit valoir 8192 (vu : {val!r}). "
         "appuser hard nofile 8192",

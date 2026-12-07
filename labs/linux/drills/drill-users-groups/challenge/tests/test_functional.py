@@ -30,22 +30,22 @@ def test_task1_account_to_spec(host):
     """deploy : UID 4200, shell bash, membre supplémentaire d'ops."""
     u = host.user("deploy")
     assert u.exists, message(
-        en="User deploy does not exist.",
+        en="deploy 사용자가 존재하지 않습니다.",
         fr="L'utilisateur deploy n'existe pas.",
         ko="deploy 사용자가 존재하지 않습니다.",
     )
     assert u.uid == 4200, message(
-        en=f"deploy's UID must be 4200 (seen: {u.uid}).",
+        en=f"deploy의 UID는 4200이어야 합니다 (확인된 값: {u.uid}).",
         fr=f"L'UID de deploy doit être 4200 (vu : {u.uid}).",
         ko=f"deploy의 UID는 4200이어야 합니다 (확인된 값: {u.uid}).",
     )
     assert u.shell == "/bin/bash", message(
-        en=f"deploy's shell must be /bin/bash (seen: {u.shell}).",
+        en=f"deploy의 로그인 셸은 /bin/bash여야 합니다 (확인된 값: {u.shell}).",
         fr=f"Le shell de deploy doit être /bin/bash (vu : {u.shell}).",
         ko=f"deploy의 로그인 셸은 /bin/bash여야 합니다 (확인된 값: {u.shell}).",
     )
     assert "ops" in u.groups, message(
-        en=f"deploy must be a member of the ops group (seen: {u.groups}).",
+        en=f"deploy는 ops 그룹의 구성원이어야 합니다 (확인된 그룹: {u.groups}).",
         fr=f"deploy doit être membre du groupe ops (vu : {u.groups}).",
         ko=f"deploy는 ops 그룹의 구성원이어야 합니다 (확인된 그룹: {u.groups}).",
     )
@@ -63,8 +63,8 @@ def test_task2_password_aging(host):
         (v for k, v in lignes.items() if "maximum number" in k), None
     )
     assert maxi == "30", message(
-        en=f"intern's password must expire after 30 days at most "
-        f"(seen: {maxi!r}).\n{aging}",
+        en="intern의 비밀번호 최대 사용 기간은 30일이어야 합니다 "
+        f"(확인된 값: {maxi!r}).\n{aging}",
         fr=f"Le mot de passe d'intern doit expirer au bout de 30 jours max "
         f"(vu : {maxi!r}).\n{aging}",
         ko="intern의 비밀번호 최대 사용 기간은 30일이어야 합니다 "
@@ -72,13 +72,13 @@ def test_task2_password_aging(host):
     )
     warn = next((v for k, v in lignes.items() if "warning" in k), None)
     assert warn == "7", message(
-        en=f"intern must be warned 7 days before expiry (seen: {warn!r}).",
+        en=f"intern은 만료 7일 전에 경고를 받아야 합니다 (확인된 값: {warn!r}).",
         fr=f"intern doit être averti 7 jours avant expiration (vu : {warn!r}).",
         ko=f"intern은 만료 7일 전에 경고를 받아야 합니다 (확인된 값: {warn!r}).",
     )
     exp = next((v for k, v in lignes.items() if "account expires" in k), None)
     assert exp and "2027" in exp and "Jan" in exp, message(
-        en=f"The intern account must expire on 2027-01-01 (seen: {exp!r}).",
+        en=f"intern 계정은 2027-01-01에 만료되어야 합니다 (확인된 값: {exp!r}).",
         fr=f"Le compte intern doit expirer le 01/01/2027 (vu : {exp!r}).",
         ko=f"intern 계정은 2027-01-01에 만료되어야 합니다 (확인된 값: {exp!r}).",
     )
@@ -89,19 +89,19 @@ def test_task3_collaborative_directory(host):
     """/srv/ops : groupe ops, mode 2770 (set-GID = héritage du groupe)."""
     d = host.file("/srv/ops")
     assert d.exists and d.is_directory, message(
-        en="/srv/ops does not exist.",
+        en="/srv/ops 디렉터리가 존재하지 않습니다.",
         fr="/srv/ops n'existe pas.",
         ko="/srv/ops 디렉터리가 존재하지 않습니다.",
     )
     assert d.group == "ops", message(
-        en=f"The owning group of /srv/ops must be ops (seen: {d.group}).",
+        en=f"/srv/ops의 소유 그룹은 ops여야 합니다 (확인된 값: {d.group}).",
         fr=f"Le groupe propriétaire de /srv/ops doit être ops (vu : {d.group}).",
         ko=f"/srv/ops의 소유 그룹은 ops여야 합니다 (확인된 값: {d.group}).",
     )
     assert d.mode == 0o2770, message(
-        en="The mode must be 2770: the set-GID bit makes created files "
-        "inherit the ops group, and \"others\" have no rights at all. "
-        f"Seen: {oct(d.mode)}.",
+        en="권한 모드는 2770이어야 합니다. set-GID 비트를 통해 생성된 파일이 "
+        "ops 그룹을 상속받고, 기타 사용자는 어떤 권한도 가지지 않아야 합니다. "
+        f"확인된 값: {oct(d.mode)}.",
         fr="Le mode doit être 2770 : le bit set-GID fait hériter le groupe ops "
         "aux fichiers créés, et « les autres » n'ont aucun droit. "
         f"Vu : {oct(d.mode)}.",
@@ -119,9 +119,9 @@ def test_task4_sudo_delegation_actually_works(host):
         "runuser -u deploy -- sudo -n /usr/local/bin/ops-report.sh"
     )
     assert res.rc == 0, message(
-        en="deploy (a member of ops) cannot run /usr/local/bin/ops-report.sh "
-        "as root without a password. The sudo rule is missing, mistargeted or "
-        f"requires a password.\nOutput: {res.stdout}{res.stderr}",
+        en="ops 그룹 구성원인 deploy가 비밀번호 없이 root 권한으로 "
+        "/usr/local/bin/ops-report.sh를 실행할 수 없습니다. sudo 규칙이 없거나 "
+        f"대상이 잘못되었거나 비밀번호를 요구합니다.\n출력: {res.stdout}{res.stderr}",
         fr="deploy (membre d'ops) ne peut pas lancer /usr/local/bin/ops-report.sh "
         "en root sans mot de passe. La règle sudo est absente, mal ciblée ou "
         f"exige un mot de passe.\nSortie : {res.stdout}{res.stderr}",
@@ -130,7 +130,7 @@ def test_task4_sudo_delegation_actually_works(host):
         f"대상이 잘못되었거나 비밀번호를 요구합니다.\n출력: {res.stdout}{res.stderr}",
     )
     assert "uid=0" in res.stdout, message(
-        en=f"The script must run as root (uid=0). Seen: {res.stdout!r}",
+        en=f"스크립트는 root(uid=0) 권한으로 실행되어야 합니다. 확인된 출력: {res.stdout!r}",
         fr=f"Le script doit s'exécuter en root (uid=0). Vu : {res.stdout!r}",
         ko=f"스크립트는 root(uid=0) 권한으로 실행되어야 합니다. 확인된 출력: {res.stdout!r}",
     )
@@ -149,11 +149,11 @@ def test_task4_sudo_delegation_actually_works(host):
     # est net (sudo sort en erreur avec « not allowed to execute »).
     trop_large = host.run("runuser -u deploy -- sudo -n /usr/bin/id")
     assert trop_large.rc != 0, message(
-        en="deploy can run /usr/bin/id as root, although the task only "
-        "delegates /usr/local/bin/ops-report.sh. The sudo rule is too "
-        "broad (a NOPASSWD: ALL, or a path set to ALL): it grants full "
-        "root. Narrow it down to the single command asked for.\n"
-        f"Output: {trop_large.stdout}{trop_large.stderr}",
+        en="과제는 /usr/local/bin/ops-report.sh만 위임하도록 요구하는데 "
+        "deploy가 /usr/bin/id까지 root 권한으로 실행할 수 있습니다. sudo 규칙이 "
+        "지나치게 넓습니다(NOPASSWD: ALL 또는 경로 ALL 지정). 요청된 단일 "
+        "명령으로만 범위를 제한하세요.\n"
+        f"출력: {trop_large.stdout}{trop_large.stderr}",
         fr="deploy peut lancer /usr/bin/id en root, alors que la tâche ne "
         "délègue que /usr/local/bin/ops-report.sh. La règle sudo est trop "
         "large (un NOPASSWD: ALL, ou un chemin en ALL) : elle accorde le root "
@@ -173,8 +173,8 @@ def test_task5_departing_account_locked(host):
     statut = host.check_output("passwd -S former")
     champ = statut.split()[1] if len(statut.split()) > 1 else "?"
     assert champ == "L", message(
-        en="former's password must be LOCKED (passwd -S must "
-        f"show L in the 2nd field). Seen: {statut!r}",
+        en="former의 비밀번호가 잠겨 있어야 합니다(passwd -S 두 번째 필드가 "
+        f"L이어야 함). 확인된 상태: {statut!r}",
         fr="Le mot de passe de former doit être VERROUILLÉ (passwd -S doit "
         f"afficher L en 2e champ). Vu : {statut!r}",
         ko="former의 비밀번호가 잠겨 있어야 합니다(passwd -S 두 번째 필드가 "
@@ -185,9 +185,9 @@ def test_task5_departing_account_locked(host):
     # nologin : /bin/false et /sbin/nologin remplissent tous deux le contrat.
     # N'accepter que nologin recalait une réponse juste.
     assert shell.endswith(("nologin", "false")), message(
-        en="former's shell must forbid logging in (…/nologin or "
-        "/bin/false): locking the password is not enough, an SSH key "
-        f"would still get through. Seen: {shell}.",
+        en="former의 로그인 셸이 접속을 금지하도록 설정되어야 합니다(…/nologin 또는 "
+        "/bin/false). 비밀번호만 잠가서는 SSH 키 접속을 막지 못합니다. "
+        f"확인된 셸: {shell}.",
         fr="Le shell de former doit interdire la connexion (…/nologin ou "
         "/bin/false) : verrouiller le mot de passe ne suffit pas, une clé SSH "
         f"passerait encore. Vu : {shell}.",

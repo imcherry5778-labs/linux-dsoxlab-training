@@ -25,7 +25,7 @@ def test_http_runtime(host):
     """http doit être ouvert dans la zone active (runtime)."""
     services = host.check_output("firewall-cmd --list-services").split()
     assert "http" in services, message(
-        en=f"http must be among the runtime services (seen: {services}). "
+        en=f"런타임 서비스 목록에 http가 포함되어야 합니다 (현재 목록: {services}). "
         "firewall-cmd --permanent --add-service=http && firewall-cmd --reload",
         fr=f"http doit être dans les services runtime (vu : {services}). "
         "firewall-cmd --permanent --add-service=http && firewall-cmd --reload",
@@ -40,7 +40,7 @@ def test_http_permanent(host):
         "firewall-cmd --permanent --list-services"
     ).split()
     assert "http" in services, message(
-        en=f"http must be permanent (seen: {services}). "
+        en=f"http 서비스가 영구 설정에 포함되어야 합니다 (현재 목록: {services}). "
         "firewall-cmd --permanent --add-service=http",
         fr=f"http doit être permanent (vu : {services}). "
         "firewall-cmd --permanent --add-service=http",
@@ -54,7 +54,7 @@ def test_ssh_still_allowed(host):
     """ssh ne doit jamais être fermé (accès de gestion)."""
     services = host.check_output("firewall-cmd --list-services").split()
     assert "ssh" in services, message(
-        en=f"ssh must stay allowed (seen: {services}). Never close it.",
+        en=f"ssh 서비스는 계속 허용되어 있어야 합니다 (현재 목록: {services}). 절대 차단하지 마세요.",
         fr=f"ssh doit rester autorisé (vu : {services}) — ne le ferme jamais.",
         ko=f"ssh 서비스는 계속 허용되어 있어야 합니다 (현재 목록: {services}). 절대 차단하지 마세요.",
     )

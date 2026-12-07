@@ -1,38 +1,32 @@
-# Access that ugo cannot express
+# ugo 권한만으로 표현할 수 없는 접근 제어
 
-## The situation
+## 상황
 
-`root` owns `/srv/projet` and `report.txt`. You must give **one specific user**
-write access to the file and **one group** read access to the directory —
-without changing the owner or the `ugo` bits, and without making them
-world-readable. That is exactly what **POSIX ACLs** are for.
+`/srv/projet` 디렉터리와 `report.txt` 파일의 소유자는 `root`입니다. 소유자나 기존 `ugo` 권한 비트를 변경하지 않고, 모든 사용자에게 읽기 권한을 열지도 않은 상태에서 **특정 사용자 한 명**에게는 파일 쓰기 권한을, **특정 그룹 하나**에게는 디렉터리 읽기 권한을 부여해야 합니다. 이럴 때 사용하는 기능이 바로 **POSIX ACL**입니다.
 
-The point: an ACL adds named-user and named-group entries on top of the `ugo`
-bits, without touching them. And what files created later inherit is not set in
-the same place as the access you grant today.
+핵심은 ACL이 기존 `ugo` 비트를 건드리지 않고 그 위에 지정 사용자 및 지정 그룹 항목을 덧붙인다는 점입니다. 또한 나중에 생성되는 파일이 상속받을 권한은 지금 부여하는 접근 권한과는 별도의 항목으로 설정합니다.
 
-Method in the companion guide:
+연계 가이드(영문)에서 절차를 확인할 수 있습니다:
 https://www.stephane-robert.info/en/docs/linux/secure/acl/
 
-## What is asked
+## 과제 내용
 
-### Mission
+### 미션
 
-Grant fine-grained access via ACLs on `/srv/projet` without touching the owner or
-the ugo permissions.
+소유자와 기본 ugo 권한을 변경하지 않고 `/srv/projet`에 ACL을 사용해 세밀한 접근 권한을 부여하세요.
 
-### Goal (expected state)
+### 목표 (기대 상태)
 
-1. `carol` has `rw` (user ACL) on `/srv/projet/report.txt`.
-2. `auditors` has `r-x` (group ACL) on `/srv/projet`.
-3. A **default** ACL gives `r` to `auditors` on future files in `/srv/projet`.
+1. `carol` 사용자가 `/srv/projet/report.txt`에 `rw` 사용자 ACL을 가지고 있습니다.
+2. `auditors` 그룹이 `/srv/projet`에 `r-x` 그룹 ACL을 가지고 있습니다.
+3. `/srv/projet`에 앞으로 생성될 파일에 `auditors` 그룹의 `r` 권한을 부여하는 **기본** ACL이 설정되어 있습니다.
 
-### Constraints
+### 제약 조건
 
-- `setfacl -m` to add, `d:` for the default ACL. Check with `getfacl`.
-- Validation reads the **actual ACLs** (`getfacl`), not the command you typed.
+- 항목 추가에는 `setfacl -m`, 기본 ACL에는 `d:` 접두사를 사용하세요. 결과는 `getfacl`로 확인하세요.
+- 검증은 입력한 명령어가 아니라 `getfacl`로 읽은 **실제 ACL** 상태를 확인합니다.
 
-### Validation
+### 검증
 
 ```bash
 dsoxlab check l2-acl-posix

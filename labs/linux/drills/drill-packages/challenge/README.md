@@ -1,22 +1,23 @@
-# The same job, two tools
+# 같은 업무, 서로 다른 두 도구
 
-## The situation
+## 상황
 
-RHCSA and LFCS ask the same thing of you: install, freeze, query, remove. Only
-the tool changes with the distribution family. That is exactly why this drill
-exists **once**, and why its subject never names the command: an administrator
-knows the objective, then reaches for the tool their distribution provides.
+RHCSA와 LFCS가 요구하는 역량은 같습니다. 패키지를 설치하고, 버전을 고정하고, 정보를
+조회하며, 불필요한 패키지를 제거하는 것입니다. 배포판 계열에 따라 도구만 달라질 뿐입니다.
+바로 이 때문에 이 드릴은 **하나로 통합**되어 있으며 과제에서도 명령어 이름을 명시하지
+않습니다. 시스템 관리자는 목표를 먼저 파악한 뒤, 현재 배포판이 제공하는 도구를 꺼내 쓰기
+때문입니다.
 
-This drill is a **stopwatch**: 5 tasks, 20 minutes, no hints.
+이 드릴은 **시간 제한 실전 훈련**입니다. 5개 과제, 20분, 힌트는 제공되지 않습니다.
 
-Read the subject: `dsoxlab challenge drill-packages`.
+`dsoxlab challenge drill-packages` 명령으로 과제 내용을 확인하세요.
 
-## Drill — package management
+## 드릴 — 패키지 관리
 
-**Format**: 5 tasks, 100 points, 20 minutes. **No hints.**
+**형식**: 5개 과제, 100점, 20분. **힌트 없음.**
 
-The subject **does not name the tool**: use the one your distribution provides.
-The objective is the same for RHCSA and LFCS.
+과제에서는 **도구 이름을 명시하지 않습니다**. 사용 중인 배포판이 제공하는 도구를
+사용하세요. 목표는 RHCSA와 LFCS가 동일합니다.
 
 ```bash
 dsoxlab check drill-packages                  # AlmaLinux — dnf
@@ -25,32 +26,31 @@ dsoxlab check drill-packages --target ubuntu  # Ubuntu — apt
 
 ---
 
-### Task 1 — Install (20 pts)
+### 과제 1 — 패키지 설치 (20 pts)
 
-The package **`tree`** must be installed.
+**`tree`** 패키지가 설치되어 있어야 합니다.
 
-### Task 2 — Freeze it (20 pts)
+### 과제 2 — 패키지 버전 고정 (20 pts)
 
-**`tree`** must be **frozen**: no upgrade may move it, even a full system
-upgrade.
+**`tree`** 패키지는 **버전이 고정되어 있어야** 합니다. 전체 시스템 업그레이드를 실행하더라도
+버전이 변경되지 않아야 합니다.
 
-### Task 3 — Who owns this file? (20 pts)
+### 과제 3 — 파일 제공 패키지 조회 (20 pts)
 
-Find which **package provides `/usr/bin/ssh`**, and write its **name alone** to
-**`/root/owner.txt`**.
+`/usr/bin/ssh` 파일을 제공하는 **패키지**를 찾아 그 **이름만** **`/root/owner.txt`**
+파일에 기록하세요.
 
-### Task 4 — What did it install? (20 pts)
+### 과제 4 — 패키지 설치 파일 목록 추출 (20 pts)
 
-Write to **`/root/tree-files.txt`** the list of files installed by the **`tree`**
-package.
+**`tree`** 패키지가 설치한 파일 목록을 **`/root/tree-files.txt`** 파일에 기록하세요.
 
-### Task 5 — Remove (20 pts)
+### 과제 5 — 패키지 제거 (20 pts)
 
-The package **`nano`** must no longer be installed.
+**`nano`** 패키지가 더 이상 설치되어 있지 않아야 합니다.
 
 ---
 
-## Validate
+## 검증
 
 ```bash
 dsoxlab check drill-packages

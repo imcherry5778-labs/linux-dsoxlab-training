@@ -1,16 +1,16 @@
 id: l2-filesystem-create-xfs
-title: "Create and label an XFS filesystem, then mount it"
-description: "Format a prepared partition as XFS with a label, create a mount point and mount it — proven by the filesystem type, its label and the active mount."
+title: "XFS 파일 시스템 생성, 레이블 지정 및 마운트"
+description: "준비된 파티션을 레이블과 함께 XFS로 포맷하고 마운트 지점을 생성해 마운트한 뒤, 파일 시스템 유형과 레이블, 활성 마운트 상태로 검증합니다."
 section: l2
 lab_type: lab
 level: l2
 track:
-  - stockage
+- stockage
 skills:
-  - mkfs.xfs
-  - xfs
-  - filesystem-label
-  - mount
+- mkfs.xfs
+- xfs
+- filesystem-label
+- mount
 difficulty: intermediate
 estimated_time: 25m
 runtime:
@@ -21,19 +21,19 @@ runtime:
   default: rhel
   snapshot_required: false
   targets:
-    - name: rhel
-      host: alma-rhcsa-1.lab
-      label_en: "AlmaLinux 10 (mkfs.xfs, label, mount)"
-      label_fr: "AlmaLinux 10 (mkfs.xfs, label, mount)"
+  - name: rhel
+    host: alma-rhcsa-1.lab
+    label_en: "AlmaLinux 10 (mkfs.xfs, label, mount)"
+    label_fr: "AlmaLinux 10 (mkfs.xfs, label, mount)"
 distros:
-  - rhel10
-  - almalinux10
-  - ubuntu24.04
+- rhel10
+- almalinux10
+- ubuntu24.04
 doc_url: https://www.stephane-robert.info/docs/admin-serveurs/linux/stockage/xfs/
 validation:
   functional: true
   security: false
   persistence_after_reboot: false
 certification_tags:
-  - rhcsa
-  - lfcs
+- rhcsa
+- lfcs

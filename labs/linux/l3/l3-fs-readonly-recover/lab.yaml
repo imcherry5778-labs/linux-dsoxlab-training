@@ -1,16 +1,16 @@
 id: l3-fs-readonly-recover
-title: "Recover a read-only mount caused by a broken fstab"
-description: "A bad /etc/fstab option left /srv/data mounted read-only. Fix the entry, remount read-write, and make mount -a clean again."
+title: "fstab 오류로 인한 읽기 전용 마운트 복구"
+description: "/etc/fstab의 잘못된 옵션으로 인해 읽기 전용으로 마운트된 /srv/data를 복구합니다. fstab 항목을 수정하고 읽기-쓰기로 다시 마운트한 뒤 mount -a가 정상 동작하도록 합니다."
 section: l3
 lab_type: lab
 level: l3
 track:
-  - depanner
+- depanner
 skills:
-  - fstab
-  - mount
-  - remount
-  - troubleshooting
+- fstab
+- mount
+- remount
+- troubleshooting
 difficulty: intermediate
 estimated_time: 25m
 runtime:
@@ -21,19 +21,19 @@ runtime:
   default: rhel
   snapshot_required: false
   targets:
-    - name: rhel
-      host: alma-rhcsa-1.lab
-      label_en: "AlmaLinux 10 (fstab, mount -a, remount rw)"
-      label_fr: "AlmaLinux 10 (fstab, mount -a, remount rw)"
+  - name: rhel
+    host: alma-rhcsa-1.lab
+    label_en: "AlmaLinux 10 (fstab, mount -a, remount rw)"
+    label_fr: "AlmaLinux 10 (fstab, mount -a, remount rw)"
 distros:
-  - rhel10
-  - almalinux10
-  - ubuntu24.04
+- rhel10
+- almalinux10
+- ubuntu24.04
 doc_url: https://www.stephane-robert.info/docs/admin-serveurs/linux/depanner/systeme-fichiers-lecture-seule/
 validation:
   functional: true
   security: false
   persistence_after_reboot: true
 certification_tags:
-  - rhcsa
-  - lfcs
+- rhcsa
+- lfcs

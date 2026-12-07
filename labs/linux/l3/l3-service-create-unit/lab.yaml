@@ -1,16 +1,16 @@
 id: l3-service-create-unit
-title: "Create and enable a systemd service unit"
-description: "Wrap a program in a systemd .service unit, start it and enable it at boot — proven by the service being active, enabled and doing its job."
+title: "systemd 서비스 유닛 생성 및 활성화"
+description: "프로그램을 systemd .service 유닛으로 구성해 시작하고 부팅 시 자동 실행되도록 활성화합니다. 서비스의 실행 상태, 활성화 여부 및 정상 동작을 검증합니다."
 section: l3
 lab_type: lab
 level: l3
 track:
-  - exploiter
+- exploiter
 skills:
-  - systemd
-  - unit-file
-  - systemctl
-  - enable
+- systemd
+- unit-file
+- systemctl
+- enable
 difficulty: intermediate
 estimated_time: 30m
 runtime:
@@ -21,19 +21,19 @@ runtime:
   default: rhel
   snapshot_required: false
   targets:
-    - name: rhel
-      host: alma-rhcsa-1.lab
-      label_en: "AlmaLinux 10 (unit file, daemon-reload, enable --now)"
-      label_fr: "AlmaLinux 10 (unit file, daemon-reload, enable --now)"
+  - name: rhel
+    host: alma-rhcsa-1.lab
+    label_en: "AlmaLinux 10 (unit file, daemon-reload, enable --now)"
+    label_fr: "AlmaLinux 10 (unit file, daemon-reload, enable --now)"
 distros:
-  - rhel10
-  - almalinux10
-  - ubuntu24.04
+- rhel10
+- almalinux10
+- ubuntu24.04
 doc_url: https://www.stephane-robert.info/docs/admin-serveurs/linux/exploiter/systemd/services/
 validation:
   functional: true
   security: false
   persistence_after_reboot: true
 certification_tags:
-  - rhcsa
-  - lfcs
+- rhcsa
+- lfcs

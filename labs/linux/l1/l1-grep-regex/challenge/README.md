@@ -1,40 +1,33 @@
-# Read an access log with grep alone
+# grep만으로 접근 로그 분석하기
 
-## The situation
+## 상황
 
-You have `acces.log`, ten lines of the shape `IP - METHOD /path CODE`. Using only
-`grep` and regular expressions, extract four exact facts into separate files: the
-server errors, everything that is not a success, the distinct client IPs, and how
-many POST requests there were.
+`IP - METHOD /path CODE` 형식의 로그 10줄이 담긴 `acces.log` 파일이 주어졌습니다. 오직 `grep`과 정규표현식만을 사용해 네 가지 정확한 정보를 각각 별도의 파일로 추출하세요. 서버 오류, 정상 응답(200)을 제외한 모든 요청, 고유 클라이언트 IP 목록, 그리고 POST 요청 횟수입니다.
 
-The point: the same file yields four different facts depending on how you
-question it. Selecting lines, excluding them, extracting only part of a line, or
-returning nothing but a number are four distinct uses of a single tool.
+핵심은 하나의 파일이라도 어떻게 질의하느냐에 따라 네 가지 서로 다른 정보를 뽑아낼 수 있다는 점입니다. 조건에 맞는 줄 선택, 특정 줄 제외, 줄의 일부만 추출, 일치 개수만 반환은 모두 하나의 도구(`grep`)가 가진 서로 다른 활용법입니다.
 
-Method in the companion guide:
+연계 가이드(영문)에서 자세한 방법을 확인할 수 있습니다:
 https://www.stephane-robert.info/en/docs/linux/operate/regex-basics/
 
-## What is asked
+## 과제 내용
 
-### Mission
+### 미션
 
-From `acces.log` (in `challenge/work/`), produce four files with
-`grep` and regular expressions.
+`challenge/work/` 디렉터리의 `acces.log` 파일에서 `grep`과 정규표현식을 사용해 네 개의 결과 파일을 생성하세요.
 
-### Goal (files to produce)
+### 목표 (생성할 파일)
 
-1. `erreurs5xx.txt` — only the lines whose **HTTP code is 5xx**.
-2. `sans-200.txt` — all lines **except** the `200` ones.
-3. `ips.txt` — the **distinct IPs**, sorted.
-4. `nb-post.txt` — the **number** of POST requests.
+1. `erreurs5xx.txt` — **HTTP 상태 코드가 5xx**인 줄만 추출.
+2. `sans-200.txt` — `200` 응답을 **제외한** 모든 줄.
+3. `ips.txt` — 정렬된 **고유 IP** 목록.
+4. `nb-post.txt` — POST 요청의 **개수**.
 
-### Constraints
+### 제약 조건
 
-- Only `grep` (and `sort -u` to deduplicate the IPs): no editor.
-- Validation reads the **real content** of the files, not the command typed, and
-  recomputes each expected result from `acces.log`.
+- `grep`(및 IP 중복 제거를 위한 `sort -u`)만 사용하고 편집기는 쓰지 마세요.
+- 검증 과정에서는 입력한 명령어가 아니라 파일의 **실제 내용**을 읽으며, `acces.log`에서 각 기대 결과를 다시 계산해 대조합니다.
 
-### Validation
+### 검증
 
 ```bash
 dsoxlab check l1-grep-regex

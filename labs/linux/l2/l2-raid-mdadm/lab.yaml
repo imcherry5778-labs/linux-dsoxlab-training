@@ -1,16 +1,16 @@
 id: l2-raid-mdadm
-title: "Build a software RAID 1 with mdadm"
-description: "Assemble two disks into a redundant RAID 1 array with mdadm, format and mount it, and make it persistent."
+title: "mdadm으로 소프트웨어 RAID 1 구성"
+description: "mdadm으로 두 디스크를 중복성을 갖춘 RAID 1 어레이로 구성하고, 포맷 및 마운트한 뒤 재부팅 후에도 유지되도록 설정합니다."
 section: l2
 lab_type: lab
 level: l2
 track:
-  - stockage
+- stockage
 skills:
-  - raid
-  - mdadm
-  - mkfs
-  - storage-redundancy
+- raid
+- mdadm
+- mkfs
+- storage-redundancy
 difficulty: intermediate
 estimated_time: 30m
 runtime:
@@ -21,18 +21,18 @@ runtime:
   default: rhel
   snapshot_required: false
   targets:
-    - name: rhel
-      host: alma-rhcsa-1.lab
-      label_en: "AlmaLinux 10 (mdadm, /proc/mdstat, dracut)"
-      label_fr: "AlmaLinux 10 (mdadm, /proc/mdstat, dracut)"
+  - name: rhel
+    host: alma-rhcsa-1.lab
+    label_en: "AlmaLinux 10 (mdadm, /proc/mdstat, dracut)"
+    label_fr: "AlmaLinux 10 (mdadm, /proc/mdstat, dracut)"
 distros:
-  - rhel10
-  - almalinux10
-  - ubuntu24.04
+- rhel10
+- almalinux10
+- ubuntu24.04
 doc_url: https://www.stephane-robert.info/docs/admin-serveurs/linux/stockage/raid-mdadm/
 validation:
   functional: true
   security: false
   persistence_after_reboot: true
 certification_tags:
-  - lfcs
+- lfcs

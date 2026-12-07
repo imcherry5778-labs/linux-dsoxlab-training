@@ -1,45 +1,38 @@
-# Add swap to a memory-tight server
+# 메모리가 부족한 서버에 스왑 추가하기
 
-## The situation
+## 상황
 
-You are the admin on **alma-rhcsa-1.lab**. A batch job occasionally spikes
-memory and the kernel OOM killer has already terminated it twice. Until the
-job is fixed, you need a **safety valve**: a small swap area that absorbs the
-peaks, without letting the box swap aggressively.
+여러분은 **alma-rhcsa-1.lab** 서버의 관리자입니다. 한 배치 작업이 간헐적으로 메모리를 급격히 사용하면서 커널의 OOM killer가 이미 두 차례 해당 작업을 강제 종료했습니다. 작업을 근본적으로 수정하기 전까지, 서버가 지나치게 스왑을 사용하지 않으면서도 순간적인 메모리 급증을 흡수할 **안전장치**(소규모 스왑 영역)가 필요합니다.
 
-Two requirements go together: that valve must still be there on the next boot,
-and the kernel must only fall back to it as a last resort.
+두 가지 요구 사항을 함께 충족해야 합니다. 이 안전장치는 다음 재부팅 후에도 그대로 유지되어야 하며, 커널은 최후의 수단으로만 스왑을 사용하도록 설정해야 합니다.
 
-The full method is in the companion guide:
+전체 절차는 연계 가이드(영문)에서 확인할 수 있습니다:
 https://www.stephane-robert.info/en/docs/linux/storage/swap/
 
-## Add and manage swap space
+## 스왑 공간 추가 및 관리
 
-### Mission
+### 미션
 
-On **alma-rhcsa-1.lab**, add a **256 MiB swap file** to the system, make it
-secure and persistent, and tune the kernel's swap behaviour.
+**alma-rhcsa-1.lab** 서버에 **256 MiB 스왑 파일**을 추가하고, 보안과 재부팅 후 유지(영속성)를 설정한 뒤 커널의 스왑 동작 방식을 조정하세요.
 
-You must:
+수행할 작업은 다음과 같습니다:
 
-1. Create a swap file `/swapfile` of **256 MiB**, owned by `root:root`, mode **0600**.
-2. Format it (`mkswap`) and **activate** it (`swapon`).
-3. Make it **persistent** across reboots via `/etc/fstab`.
-4. Set **`vm.swappiness = 10`** durably (drop-in in `/etc/sysctl.d/`).
+1. 소유권이 `root:root`이고 권한이 **0600**인 **256 MiB** 크기의 스왑 파일 `/swapfile`을 생성하세요.
+2. 스왑 영역으로 포맷(`mkswap`)한 뒤 **활성화**(`swapon`)하세요.
+3. `/etc/fstab`에 등록하여 재부팅 후에도 **영구적으로 유지**되도록 설정하세요.
+4. **`vm.swappiness = 10` 설정**을 영구적으로 적용하세요(`/etc/sysctl.d/`에 드롭인(drop-in) 파일 생성).
 
-### Constraints
+### 제약 조건
 
-- The swap file **must** be mode `0600` (it holds memory pages).
-- The fstab entry must reference `/swapfile` with type `swap`.
-- `vm.swappiness` must read `10` (`sysctl -n vm.swappiness`).
+- 스왑 파일에는 메모리 페이지가 저장되므로 권한이 **반드시** `0600`이어야 합니다.
+- `/etc/fstab` 항목은 `/swapfile`을 `swap` 유형으로 지정해야 합니다.
+- `vm.swappiness` 값이 `10`으로 조회되어야 합니다(`sysctl -n vm.swappiness`).
 
-### Useful approach
+### 유용한 접근법
 
-The steps follow from the companion guide linked in the course's
-`## Reminder`. If you get stuck, `dsoxlab hint` spells them out, at the
-stated cost.
+세부 절차는 강의 문서의 `## 핵심 복습`에 연결된 연계 가이드를 참고하면 도출할 수 있습니다. 진행이 막히면 안내된 점수를 사용해 `dsoxlab hint`로 힌트를 확인하세요.
 
-### Validation
+### 검증
 
 ```bash
 dsoxlab check l2-swap-management

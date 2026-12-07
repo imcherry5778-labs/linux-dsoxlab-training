@@ -25,13 +25,13 @@ def test_haproxy_running_and_enabled(host):
     """haproxy doit tourner ET être enabled (persistance reboot)."""
     svc = host.service("haproxy")
     assert svc.is_running, message(
-        en="haproxy must be running: systemctl start haproxy",
+        en="haproxy가 실행 중이어야 합니다: systemctl start haproxy",
         fr="haproxy doit tourner : systemctl start haproxy",
         ko="haproxy가 실행 중이어야 합니다: systemctl start haproxy",
     )
     assert svc.is_enabled, message(
-        en="haproxy must be enabled (otherwise lost at reboot): "
-        "systemctl enable haproxy",
+        en="haproxy가 활성화(enabled)되어 있어야 합니다"
+        "(그렇지 않으면 재부팅 시 유지되지 않습니다): systemctl enable haproxy",
         fr="haproxy doit être enabled (sinon perdu au reboot) : "
         "systemctl enable haproxy",
         ko="haproxy가 활성화(enabled)되어 있어야 합니다"
@@ -43,7 +43,7 @@ def test_config_has_frontend_and_backend(host):
     """La conf doit déclarer un frontend et un backend avec un server."""
     cfg = host.file("/etc/haproxy/haproxy.cfg").content_string
     assert "frontend" in cfg and "backend" in cfg and "server" in cfg, message(
-        en="haproxy.cfg must contain a frontend, a backend and a server line.",
+        en="haproxy.cfg에 frontend, backend, server 항목이 모두 포함되어 있어야 합니다.",
         fr="haproxy.cfg doit contenir un frontend, un backend et une ligne server.",
         ko="haproxy.cfg에 frontend, backend, server 항목이 모두 포함되어 있어야 합니다.",
     )
@@ -53,8 +53,8 @@ def test_request_through_proxy(host):
     """Une requête à travers le proxy doit renvoyer la page du backend."""
     body = host.check_output("curl -s http://localhost/")
     assert "backend-ok" in body, message(
-        en=f"curl http://localhost/ must return 'backend-ok' through the proxy "
-        f"(seen: {body!r}). The frontend must route to the backend.",
+        en="curl http://localhost/ 실행 시 프록시를 통해 'backend-ok'가 반환되어야 합니다"
+        f"(확인된 응답: {body!r}). frontend가 backend로 라우팅되도록 설정하세요.",
         fr=f"curl http://localhost/ doit renvoyer 'backend-ok' via le proxy "
         f"(vu : {body!r}). Le frontend doit router vers le backend.",
         ko="curl http://localhost/ 실행 시 프록시를 통해 'backend-ok'가 반환되어야 합니다"

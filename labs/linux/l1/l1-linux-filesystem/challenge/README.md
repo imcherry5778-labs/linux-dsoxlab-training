@@ -1,44 +1,35 @@
-# Knowing where Linux keeps its things
+# Linux가 파일을 보관하는 위치 알기
 
-## The situation
+## 상황
 
-On an unfamiliar machine, the real question is never "what is this file called?"
-but "where is it supposed to be?". Linux answers with a convention, the **FHS**,
-which every distribution follows: each kind of file has its place, and whoever
-knows the plan finds it first time.
+낯선 머신에 접속했을 때 진짜 중요한 질문은 "이 파일의 이름이 무엇인가?"가 아니라 "이 파일이 어디에 있어야 하는가?"입니다. Linux는 모든 배포판이 따르는 **FHS**라는 규약으로 이 질문에 답합니다. 파일 종류마다 정해진 위치가 있으므로, 이 구조를 알고 있는 사람은 한 번에 원하는 파일을 찾아냅니다.
 
-This lab does not ask you to recite the map. It asks you to locate four real
-places on your machine and give their absolute path. Validation checks that each
-one truly exists where you claim it does.
+이 랩은 디렉터리 지도를 외워서 읊으라고 요구하지 않습니다. 사용 중인 머신에서 실제 위치 네 곳을 직접 찾아 그 절대 경로를 기록하는 것이 목표입니다. 검증 과정에서는 입력한 경로에 각 항목이 실제로 존재하는지 확인합니다.
 
-Method in the companion guide:
+연계 가이드(영문)에서 자세한 방법을 확인할 수 있습니다:
 https://www.stephane-robert.info/en/docs/linux/fundamentals/navigate-filesystem/filesystem-hierarchy/
 
-## Find your way around the tree (FHS)
+## 디렉터리 트리에서 길 찾기 (FHS)
 
-Work in **`challenge/work/`** — the file `fhs.txt` was created there by
-`dsoxlab run`.
+**`challenge/work/`** 디렉터리에서 작업하세요. `dsoxlab run` 명령으로 `fhs.txt` 파일이 이미 생성되어 있습니다.
 
 ---
 
-### Mission
+### 미션
 
-The FHS (Filesystem Hierarchy Standard) says where each thing lives under Linux. Put
-that knowledge to the test: **locate four real items** on your
-machine and give their absolute path in `fhs.txt`.
+FHS(Filesystem Hierarchy Standard)는 Linux에서 각 요소가 어디에 위치하는지 정의합니다. 이 지식을 직접 적용해 사용 중인 머신에서 **실제 항목 네 곳을 찾아** `fhs.txt` 파일에 절대 경로를 기록하세요.
 
-1. `LS_PATH` — the absolute path of the `ls` command (via `which ls`).
-2. `USER_DB` — the file that lists the local user accounts.
-3. `LOG_DIR` — the system logs directory.
-4. `HOME_PARENT` — the parent directory of the personal folders.
+1. `LS_PATH` — `ls` 명령어의 절대 경로(`which ls`로 확인).
+2. `USER_DB` — 로컬 사용자 계정 목록을 담고 있는 파일.
+3. `LOG_DIR` — 시스템 로그 디렉터리.
+4. `HOME_PARENT` — 사용자 홈 디렉터리들이 모여 있는 상위 디렉터리.
 
-### Constraints
+### 제약 조건
 
-- Each path must **actually exist at the expected location**: validation
-  checks it on your machine. An invented or misplaced path fails.
-- All `<value>` placeholders must be replaced.
+- 각 경로는 **기대하는 위치에 실제로 존재해야 합니다**. 검증 과정에서는 사용 중인 머신에서 직접 이를 확인하므로, 임의로 지어내거나 잘못된 위치의 경로는 실패합니다.
+- 모든 `<value>` 플레이스홀더를 실제 값으로 교체해야 합니다.
 
-### Useful commands
+### 유용한 명령어
 
 ```bash
 which ls
@@ -47,12 +38,10 @@ ls -d /var/log
 ls -d /home
 ```
 
-### Validation
+### 검증
 
 ```bash
 dsoxlab check l1-linux-filesystem
 ```
 
-> The **role** of each branch of the tree (`/etc`, `/var`, `/usr`,
-> `/dev`, `/tmp`…) is explained in the course and checked by the quiz. This lab
-> proves that you can find these locations on a real system.
+> 디렉터리 트리의 각 분기(`/etc`, `/var`, `/usr`, `/dev`, `/tmp` 등)가 맡는 **역할**은 강의에서 설명하고 퀴즈로 확인합니다. 이 랩은 실제 시스템에서 이러한 위치를 직접 찾아낼 수 있는지 검증합니다.

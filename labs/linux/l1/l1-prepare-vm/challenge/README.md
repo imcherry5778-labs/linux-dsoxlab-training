@@ -1,44 +1,35 @@
-# Taking inventory of a machine you just met
+# 처음 마주한 머신의 자원 파악하기
 
-## The situation
+## 상황
 
-Faced with a new machine, an administrator's first reflex is not to install it:
-it is to know **what it has**. How many processors, which architecture, how much
-memory, which disks. That is what decides what can run on it, and it is the
-first thing you will be asked the day you open a ticket.
+새 머신을 마주했을 때 시스템 관리자가 가장 먼저 하는 일은 무언가를 설치하는 것이 아니라, 그 머신이 **어떤 자원을 갖추고 있는지** 파악하는 것입니다. 프로세서 개수, 아키텍처, 메모리 용량, 디스크 구성을 알아야 어떤 작업을 실행할 수 있는지 판단할 수 있으며, 나중에 장애 티켓을 열 때도 가장 먼저 물어보는 정보이기 때문입니다.
 
-This lab has you write that identity card for your own machine. Every value is
-checked against the real state of the system: a plausible but invented value
-fails.
+이 랩에서는 사용 중인 머신의 자원 명세서를 직접 작성합니다. 입력한 모든 값은 실제 시스템 상태와 대조하므로, 그럴듯해 보여도 임의로 지어낸 값은 실패합니다.
 
-Method in the companion guide:
+연계 가이드(영문)에서 자세한 방법을 확인할 수 있습니다:
 https://www.stephane-robert.info/en/docs/linux/fundamentals/discover-linux/install-vm/
 
-## Inventory your machine's resources
+## 머신 자원 파악하기
 
-Work in **`challenge/work/`** — the `vm-info.txt` file was created there by
-`dsoxlab run`.
+**`challenge/work/`** 디렉터리에서 작업하세요. `dsoxlab run` 실행 시 이 위치에 `vm-info.txt` 파일이 생성되었습니다.
 
 ---
 
-### Mission
+### 미션
 
-When facing a fresh machine, an administrator's first reflex is to know
-**what it has**. Inventory your machine's resources and record four real values
-in `vm-info.txt`:
+새 머신을 마주했을 때 관리자가 가장 먼저 하는 일은 **어떤 자원을 갖추고 있는지** 파악하는 것입니다. 머신의 자원을 조사해 네 가지 실제 값을 `vm-info.txt`에 기록하세요:
 
-1. `CPU_COUNT` — the number of processors, via `nproc`.
-2. `ARCH` — the architecture, via `uname -m`.
-3. `MEM_TOTAL_KB` — the total memory in kB, in `/proc/meminfo`.
-4. `BLOCK_DEVICE` — the name of **one** real disk, via `lsblk`.
+1. `CPU_COUNT` — `nproc` 명령으로 확인한 프로세서 개수
+2. `ARCH` — `uname -m` 명령으로 확인한 아키텍처
+3. `MEM_TOTAL_KB` — `/proc/meminfo`에서 확인한 전체 메모리 용량(kB 단위)
+4. `BLOCK_DEVICE` — `lsblk` 명령으로 확인한 실제 디스크 **하나**의 이름
 
-### Constraints
+### 제약 조건
 
-- Each value must be the **actual value of your machine**: validation compares
-  it to the real system state. A made-up value fails.
-- All `<value>` placeholders must be replaced.
+- 모든 항목은 **머신의 실제 값**이어야 합니다. 검증 과정에서 실제 시스템 상태와 비교하므로 임의로 지어낸 값은 실패합니다.
+- 모든 `<value>` 플레이스홀더를 실제 값으로 교체하세요.
 
-### Useful commands
+### 유용한 명령어
 
 ```bash
 nproc
@@ -47,7 +38,7 @@ grep MemTotal /proc/meminfo
 lsblk -dno NAME
 ```
 
-### Validation
+### 검증
 
 ```bash
 dsoxlab check l1-prepare-vm

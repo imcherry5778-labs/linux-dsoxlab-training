@@ -1,15 +1,15 @@
 id: drill-apparmor
-title: "Drill — AppArmor under exam conditions"
-description: "4 tasks, 100 points, 15 minutes, no hints: confirm AppArmor is up, put one profile in complain, and bring two others back to enforce. LFCS only — RHEL uses SELinux, see drill-selinux."
+title: "드릴 — AppArmor 실전 (시험 조건)"
+description: "4개 과제, 100점, 15분, 힌트 없음: AppArmor 실행 상태를 확인하고, 프로파일 하나를 complain 모드(경고 기록)로 전환하며, 다른 두 프로파일을 enforce 모드(강제)로 복원합니다. LFCS 전용입니다(RHEL은 SELinux를 사용하므로 drill-selinux 참고)."
 section: drills
 lab_type: challenge
 level: l4
 track:
-  - securiser
+- securiser
 skills:
-  - apparmor
-  - mac
-  - profiles
+- apparmor
+- mac
+- profiles
 difficulty: intermediate
 estimated_time: 15m
 
@@ -30,20 +30,20 @@ runtime:
   default: ubuntu
   snapshot_required: false
   targets:
-    - name: ubuntu
-      host: ubuntu-lfcs-1.lab
-      label_en: "Ubuntu 24.04 — AppArmor (LFCS)"
-      label_fr: "Ubuntu 24.04 — AppArmor (LFCS)"
+  - name: ubuntu
+    host: ubuntu-lfcs-1.lab
+    label_en: "Ubuntu 24.04 — AppArmor (LFCS)"
+    label_fr: "Ubuntu 24.04 — AppArmor (LFCS)"
 
 distros:
-  - ubuntu24.04
-  - debian12
+- ubuntu24.04
+- debian12
 doc_url: https://www.stephane-robert.info/docs/securiser/durcissement/apparmor/
 validation:
   functional: true
   security: true
   persistence_after_reboot: false
 certification_tags:
-  - lfcs
+- lfcs
 
 exam_passing_score: 70

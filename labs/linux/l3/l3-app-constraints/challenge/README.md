@@ -1,37 +1,31 @@
-# Raise an application's resource ceiling
+# 애플리케이션의 리소스 상한 높이기
 
-## The situation
+## 상황
 
-The service running as **`appuser`** opens thousands of files and keeps hitting
-the default open-files limit. You must raise its `nofile` limit — and make it
-stick for every new session, not just this shell.
+**`appuser`** 계정으로 실행되는 서비스가 수천 개의 파일을 열면서 기본 열린 파일 수 제한에 계속 부딪히고 있습니다. 이 계정의 `nofile` 제한을 높여야 하며, 현재 셸에서만 임시로 적용되는 것이 아니라 새로 열리는 모든 세션에서도 영구적으로 유지되도록 설정해야 합니다.
 
-The point: what you tweak inside a shell only holds for that shell. A durable
-policy is declared elsewhere and applied when each session opens. And two values
-coexist: the soft limit, which is the default in force, and the hard limit, which
-is the ceiling a user can raise up to.
+핵심은 이렇습니다. 셸 내부에서 직접 조정한 제한은 해당 셸에서만 유지됩니다. 영구적인 정책은 별도의 설정 위치에 선언해야 하며, 각 세션이 열릴 때 적용됩니다. 또한 두 가지 값이 함께 존재합니다. 기본적으로 적용되는 소프트 제한(soft limit)과 사용자가 스스로 올릴 수 있는 최대 상한인 하드 제한(hard limit)입니다.
 
-Method in the companion guide:
+연계 가이드(영문)에서 자세한 방법을 확인할 수 있습니다:
 https://www.stephane-robert.info/en/docs/linux/operate/processes/resource-limits/
 
-## What is asked
+## 과제 내용
 
-### Mission
+### 미션
 
-Raise the open-files limit for `appuser`, persistently.
+`appuser` 계정의 열린 파일 수 제한을 영구적으로 높이세요.
 
-### Goal (expected state)
+### 목표 (기대 상태)
 
-1. A drop-in in `/etc/security/limits.d/` sets `nofile` for appuser.
-2. Effective: `su - appuser -c 'ulimit -Sn'` → **4096** (soft).
-3. Effective: `su - appuser -c 'ulimit -Hn'` → **8192** (hard).
+1. `/etc/security/limits.d/`의 드롭인(drop-in) 파일에 `appuser` 계정의 `nofile` 제한이 설정되어 있습니다.
+2. 실제 적용 값: `su - appuser -c 'ulimit -Sn'` → **4096** (소프트 제한).
+3. 실제 적용 값: `su - appuser -c 'ulimit -Hn'` → **8192** (하드 제한).
 
-### Constraints
+### 제약 조건
 
-- Edit `/etc/security/limits.d/appuser.conf`. Validation reads the
-  **effective** limit in a login session (via pam_limits), not the command.
+- `/etc/security/limits.d/appuser.conf` 파일을 편집하세요. 검증은 입력한 명령어가 아니라 로그인 세션에서 pam_limits를 통해 **실제로 적용된** 제한 값을 확인합니다.
 
-### Validation
+### 검증
 
 ```bash
 dsoxlab check l3-app-constraints

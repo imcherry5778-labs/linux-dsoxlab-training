@@ -1,38 +1,31 @@
-# A kernel parameter that sticks
+# 재부팅 후에도 유지되는 커널 매개변수
 
-## The situation
+## 상황
 
-You need the kernel to reboot automatically ten seconds after a panic
-(`panic=10`) — and it must hold across reboots **and** kernel updates. Editing the
-live `/proc/cmdline` is impossible; the parameter belongs in the **bootloader**.
+커널 패닉 발생 10초 뒤에 시스템이 자동으로 재부팅되도록 설정(`panic=10`)해야 하며, 이 설정은 재부팅 **및** 커널 업데이트 이후에도 유지되어야 합니다. 실행 중인 `/proc/cmdline`은 직접 편집할 수 없으며, 이 매개변수는 **부트로더**에 설정해야 합니다.
 
-The point: a kernel parameter has to reach two distinct populations, the kernels
-already installed and the ones installed tomorrow. Nothing guarantees a single
-move covers both, and on a distribution using BLS boot entries that is exactly
-where the trap springs.
+핵심은 이렇습니다. 커널 매개변수는 두 가지 대상에 모두 반영되어야 합니다. 이미 설치된 커널과 앞으로 설치될 커널입니다. 한 번의 작업만으로 두 대상을 모두 처리한다는 보장은 없으며, BLS(Boot Loader Specification) 부팅 항목을 사용하는 배포판에서는 바로 이 지점에서 실수가 발생하기 쉽습니다.
 
-Method in the companion guide:
+연계 가이드(영문)에서 자세한 방법을 확인할 수 있습니다:
 https://www.stephane-robert.info/en/docs/linux/secure/grub/
 
-## What is asked
+## 과제 내용
 
-### Mission
+### 미션
 
-Add the kernel parameter `panic=10` persistently.
+커널 매개변수 `panic=10`을 영구적으로 추가하세요.
 
-### Goal (expected state)
+### 목표 (기대 상태)
 
-1. The default kernel's arguments include `panic=10`
-   (`grubby --info=DEFAULT`).
-2. `/etc/default/grub` contains `panic=10` (for future kernels).
+1. 기본 커널의 부팅 인자에 `panic=10`이 포함되어 있습니다(`grubby --info=DEFAULT`).
+2. 향후 설치될 커널을 위해 `/etc/default/grub`에 `panic=10`이 포함되어 있습니다.
 
-### Constraints
+### 제약 조건
 
-- Both the current kernels (`grubby`) and the template (`/etc/default/grub`) must
-  have it — otherwise it's lost on the next kernel update.
-- Validation reads `grubby --info=DEFAULT` and `/etc/default/grub`.
+- 현재 설치된 커널(`grubby`)과 기본 템플릿(`/etc/default/grub`) 모두에 설정되어 있어야 합니다. 그렇지 않으면 다음 커널 업데이트 시 설정이 사라집니다.
+- 검증은 `grubby --info=DEFAULT` 출력과 `/etc/default/grub` 파일 내용을 확인합니다.
 
-### Validation
+### 검증
 
 ```bash
 dsoxlab check l3-grub-kernel-args

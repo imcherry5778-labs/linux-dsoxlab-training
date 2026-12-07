@@ -1,16 +1,16 @@
 id: l2-repo-configure
-title: "Configure a dnf repository with a .repo file"
-description: "Add a software repository under /etc/yum.repos.d: an id, a baseurl, enabled and GPG-checked, then confirm dnf sees it."
+title: ".repo 파일로 dnf 리포지토리 구성"
+description: "/etc/yum.repos.d 아래에 ID, baseurl, 활성화 및 GPG 검증을 갖춘 소프트웨어 리포지토리를 추가하고 dnf가 인식하는지 확인합니다."
 section: l2
 lab_type: lab
 level: l2
 track:
-  - administration
+- administration
 skills:
-  - dnf
-  - yum.repos.d
-  - repository
-  - gpgcheck
+- dnf
+- yum.repos.d
+- repository
+- gpgcheck
 difficulty: intermediate
 estimated_time: 20m
 runtime:
@@ -21,17 +21,17 @@ runtime:
   default: rhel
   snapshot_required: false
   targets:
-    - name: rhel
-      host: alma-rhcsa-1.lab
-      label_en: "AlmaLinux 10 (/etc/yum.repos.d, dnf repolist)"
-      label_fr: "AlmaLinux 10 (/etc/yum.repos.d, dnf repolist)"
+  - name: rhel
+    host: alma-rhcsa-1.lab
+    label_en: "AlmaLinux 10 (/etc/yum.repos.d, dnf repolist)"
+    label_fr: "AlmaLinux 10 (/etc/yum.repos.d, dnf repolist)"
 distros:
-  - rhel10
-  - almalinux10
+- rhel10
+- almalinux10
 doc_url: https://www.stephane-robert.info/docs/admin-serveurs/linux/maintenir/paquets/dnf/
 validation:
   functional: true
   security: true
   persistence_after_reboot: false
 certification_tags:
-  - rhcsa
+- rhcsa

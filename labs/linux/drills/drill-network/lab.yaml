@@ -1,18 +1,18 @@
 id: drill-network
-title: "Drill — static networking under exam conditions"
-description: "4 tasks, 100 points, 20 minutes, no hints: a static address, a static route and an MTU on a dedicated interface, plus local name resolution. The objective is shared by RHCSA and LFCS — only the tool changes (nmcli or netplan)."
+title: "드릴 — 정적 네트워크 실전 (시험 조건)"
+description: "4개 과제, 100점, 20분, 힌트 없음: 전용 인터페이스에 정적 IP 주소, 정적 라우트, MTU를 설정하고 로컬 이름 해석을 구성합니다. 목표는 RHCSA와 LFCS가 같으며 도구만 다릅니다(nmcli 또는 netplan)."
 section: drills
 lab_type: challenge
 level: l4
 track:
-  - reseau
+- reseau
 skills:
-  - static-ip
-  - routing
-  - mtu
-  - name-resolution
-  - nmcli
-  - netplan
+- static-ip
+- routing
+- mtu
+- name-resolution
+- nmcli
+- netplan
 difficulty: advanced
 estimated_time: 20m
 
@@ -34,27 +34,27 @@ runtime:
   default: rhel
   snapshot_required: false
   targets:
-    - name: rhel
-      host: alma-rhcsa-1.lab
-      label_en: "AlmaLinux 10 — nmcli (RHCSA)"
-      label_fr: "AlmaLinux 10 — nmcli (RHCSA)"
-    - name: ubuntu
-      host: ubuntu-lfcs-1.lab
-      label_en: "Ubuntu 24.04 — netplan (LFCS)"
-      label_fr: "Ubuntu 24.04 — netplan (LFCS)"
+  - name: rhel
+    host: alma-rhcsa-1.lab
+    label_en: "AlmaLinux 10 — nmcli (RHCSA)"
+    label_fr: "AlmaLinux 10 — nmcli (RHCSA)"
+  - name: ubuntu
+    host: ubuntu-lfcs-1.lab
+    label_en: "Ubuntu 24.04 — netplan (LFCS)"
+    label_fr: "Ubuntu 24.04 — netplan (LFCS)"
 
 distros:
-  - almalinux10
-  - rhel10
-  - ubuntu24.04
-  - debian12
+- almalinux10
+- rhel10
+- ubuntu24.04
+- debian12
 doc_url: https://www.stephane-robert.info/docs/admin-serveurs/linux/reseau/netplan/
 validation:
   functional: true
   security: false
   persistence_after_reboot: true
 certification_tags:
-  - rhcsa
-  - lfcs
+- rhcsa
+- lfcs
 
 exam_passing_score: 70

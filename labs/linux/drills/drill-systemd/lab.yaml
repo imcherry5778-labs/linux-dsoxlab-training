@@ -1,17 +1,17 @@
 id: drill-systemd
-title: "Drill — systemd units, timers and scheduling under exam conditions"
-description: "5 tasks, 100 points, 25 minutes, no hints: write a service unit with a restart policy, schedule a weekly timer, add a cron job, fix the default boot target, and mask a service for good. Playable on RHEL or Debian — systemd is systemd."
+title: "드릴 — systemd·타이머·스케줄링 실전 (시험 조건)"
+description: "5개 과제, 100점, 25분, 힌트 없음: 재시작 정책을 갖춘 서비스 유닛 작성, 주간 타이머 설정, cron 작업 등록, 기본 부팅 타깃 변경, 서비스 완전 마스킹을 수행합니다. RHEL과 Debian 어디서나 동일한 systemd로 실습할 수 있습니다."
 section: drills
 lab_type: challenge
 level: l3
 track:
-  - exploiter
+- exploiter
 skills:
-  - systemd-units
-  - systemd-timers
-  - cron
-  - boot-target
-  - service-masking
+- systemd-units
+- systemd-timers
+- cron
+- boot-target
+- service-masking
 difficulty: intermediate
 estimated_time: 25m
 
@@ -30,27 +30,27 @@ runtime:
   default: rhel
   snapshot_required: false
   targets:
-    - name: rhel
-      host: alma-rhcsa-1.lab
-      label_en: "AlmaLinux 10 (RHCSA)"
-      label_fr: "AlmaLinux 10 (RHCSA)"
-    - name: ubuntu
-      host: ubuntu-lfcs-1.lab
-      label_en: "Ubuntu 24.04 (LFCS)"
-      label_fr: "Ubuntu 24.04 (LFCS)"
+  - name: rhel
+    host: alma-rhcsa-1.lab
+    label_en: "AlmaLinux 10 (RHCSA)"
+    label_fr: "AlmaLinux 10 (RHCSA)"
+  - name: ubuntu
+    host: ubuntu-lfcs-1.lab
+    label_en: "Ubuntu 24.04 (LFCS)"
+    label_fr: "Ubuntu 24.04 (LFCS)"
 
 distros:
-  - almalinux10
-  - rhel10
-  - ubuntu24.04
-  - debian12
+- almalinux10
+- rhel10
+- ubuntu24.04
+- debian12
 doc_url: https://www.stephane-robert.info/docs/admin-serveurs/linux/exploiter/systemd/
 validation:
   functional: true
   security: false
   persistence_after_reboot: true
 certification_tags:
-  - rhcsa
-  - lfcs
+- rhcsa
+- lfcs
 
 exam_passing_score: 70

@@ -1,16 +1,16 @@
 id: l4-firewall-persist
-title: "Open a firewalld service permanently"
-description: "Allow the http service through firewalld so it holds now and after reload/reboot — proven by the runtime and permanent service lists, without ever closing ssh."
+title: "firewalld 서비스 영구 허용"
+description: "ssh 접근을 유지한 채 firewalld에서 http 서비스를 현재와 리로드·재부팅 후에도 유지되도록 허용하고, 런타임 및 영구 서비스 목록으로 검증합니다."
 section: l4
 lab_type: lab
 level: l4
 track:
-  - securiser
+- securiser
 skills:
-  - firewalld
-  - firewall-cmd
-  - zones
-  - persistence
+- firewalld
+- firewall-cmd
+- zones
+- persistence
 difficulty: intermediate
 estimated_time: 20m
 runtime:
@@ -21,17 +21,17 @@ runtime:
   default: rhel
   snapshot_required: false
   targets:
-    - name: rhel
-      host: alma-rhcsa-1.lab
-      label_en: "AlmaLinux 10 (firewalld, firewall-cmd)"
-      label_fr: "AlmaLinux 10 (firewalld, firewall-cmd)"
+  - name: rhel
+    host: alma-rhcsa-1.lab
+    label_en: "AlmaLinux 10 (firewalld, firewall-cmd)"
+    label_fr: "AlmaLinux 10 (firewalld, firewall-cmd)"
 distros:
-  - rhel10
-  - almalinux10
+- rhel10
+- almalinux10
 doc_url: https://www.stephane-robert.info/docs/securiser/reseaux/firewalld/
 validation:
   functional: true
   security: true
   persistence_after_reboot: true
 certification_tags:
-  - rhcsa
+- rhcsa

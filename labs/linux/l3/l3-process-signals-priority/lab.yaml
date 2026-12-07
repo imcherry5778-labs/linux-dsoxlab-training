@@ -1,16 +1,16 @@
 id: l3-process-signals-priority
-title: "Lower a service's scheduling priority with Nice"
-description: "A batch worker hogs the CPU. Give its service a nice value of 10 so it yields to interactive work — proven by the live process priority and the unit config."
+title: "Nice로 서비스 스케줄링 우선순위 낮추기"
+description: "CPU를 점유하는 배치 워커 서비스에 nice 값 10을 설정해 대화형 작업에 자원을 양보하도록 만들고, 실행 중인 프로세스 우선순위와 유닛 설정으로 적용 여부를 확인합니다."
 section: l3
 lab_type: lab
 level: l3
 track:
-  - exploiter
+- exploiter
 skills:
-  - nice
-  - renice
-  - priority
-  - systemd
+- nice
+- renice
+- priority
+- systemd
 difficulty: intermediate
 estimated_time: 25m
 runtime:
@@ -21,18 +21,18 @@ runtime:
   default: rhel
   snapshot_required: false
   targets:
-    - name: rhel
-      host: alma-rhcsa-1.lab
-      label_en: "AlmaLinux 10 (Nice=, ps -o ni)"
-      label_fr: "AlmaLinux 10 (Nice=, ps -o ni)"
+  - name: rhel
+    host: alma-rhcsa-1.lab
+    label_en: "AlmaLinux 10 (Nice=, ps -o ni)"
+    label_fr: "AlmaLinux 10 (Nice=, ps -o ni)"
 distros:
-  - rhel10
-  - almalinux10
-  - ubuntu24.04
+- rhel10
+- almalinux10
+- ubuntu24.04
 doc_url: https://www.stephane-robert.info/docs/admin-serveurs/linux/exploiter/processus/
 validation:
   functional: true
   security: false
   persistence_after_reboot: true
 certification_tags:
-  - lfcs
+- lfcs

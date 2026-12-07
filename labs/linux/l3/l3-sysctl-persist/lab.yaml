@@ -1,16 +1,16 @@
 id: l3-sysctl-persist
-title: "Harden kernel parameters persistently with sysctl.d"
-description: "Disable IP forwarding and ICMP redirects via /etc/sysctl.d, applied now and surviving reboot — proven by the live sysctl values."
+title: "sysctl.d로 커널 매개변수 영구 보안 강화"
+description: "/etc/sysctl.d를 통해 IP 포워딩과 ICMP 리다이렉트를 즉시 비활성화하고 재부팅 후에도 유지되도록 설정합니다. 실제 적용된 sysctl 커널 값과 설정 파일로 영속성을 검증합니다."
 section: l3
 lab_type: lab
 level: l3
 track:
-  - exploiter
+- exploiter
 skills:
-  - sysctl
-  - sysctl.d
-  - kernel-tuning
-  - hardening
+- sysctl
+- sysctl.d
+- kernel-tuning
+- hardening
 difficulty: intermediate
 estimated_time: 20m
 runtime:
@@ -21,18 +21,18 @@ runtime:
   default: rhel
   snapshot_required: false
   targets:
-    - name: rhel
-      host: alma-rhcsa-1.lab
-      label_en: "AlmaLinux 10 (sysctl.d, sysctl --system)"
-      label_fr: "AlmaLinux 10 (sysctl.d, sysctl --system)"
+  - name: rhel
+    host: alma-rhcsa-1.lab
+    label_en: "AlmaLinux 10 (sysctl.d, sysctl --system)"
+    label_fr: "AlmaLinux 10 (sysctl.d, sysctl --system)"
 distros:
-  - rhel10
-  - almalinux10
-  - ubuntu24.04
+- rhel10
+- almalinux10
+- ubuntu24.04
 doc_url: https://www.stephane-robert.info/docs/securiser/durcissement/sysctl/
 validation:
   functional: true
   security: true
   persistence_after_reboot: true
 certification_tags:
-  - rhcsa
+- rhcsa

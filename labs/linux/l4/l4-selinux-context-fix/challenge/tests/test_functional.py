@@ -26,8 +26,8 @@ def test_selinux_enforcing(host):
     """SELinux doit rester enforcing."""
     mode = host.check_output("getenforce").strip()
     assert mode == "Enforcing", message(
-        en=f"SELinux must stay Enforcing (seen: {mode!r}). Disabling it would "
-        "make the test pass without the context ever being fixed.",
+        en=f"SELinux는 Enforcing 모드로 유지되어야 합니다(확인된 상태: {mode!r}). "
+        "SELinux를 비활성화하면 컨텍스트가 수정되지 않아도 테스트가 통과할 수 있으므로 허용되지 않습니다.",
         fr=f"SELinux doit rester Enforcing (vu : {mode!r}). Le désactiver ferait "
         "passer le test sans que le contexte ait été corrigé.",
         ko=f"SELinux는 Enforcing 모드로 유지되어야 합니다(확인된 상태: {mode!r}). "
@@ -39,8 +39,8 @@ def test_live_context(host):
     """Le fichier doit porter le type httpd_sys_content_t (actif)."""
     ctx = host.check_output("ls -Z /srv/labweb/index.html")
     assert "httpd_sys_content_t" in ctx, message(
-        en=f"/srv/labweb/index.html must be httpd_sys_content_t (seen: {ctx!r}). "
-        "restorecon -Rv /srv/labweb after the fcontext rule",
+        en=f"/srv/labweb/index.html의 타입이 httpd_sys_content_t여야 합니다(확인된 값: {ctx!r}). "
+        "fcontext 규칙을 추가한 뒤 restorecon -Rv /srv/labweb을 실행하세요.",
         fr=f"/srv/labweb/index.html doit être httpd_sys_content_t (vu : {ctx!r}). "
         "restorecon -Rv /srv/labweb après la règle fcontext",
         ko=f"/srv/labweb/index.html의 타입이 httpd_sys_content_t여야 합니다(확인된 값: {ctx!r}). "
@@ -53,8 +53,8 @@ def test_fcontext_rule_persistent(host):
     out = host.check_output("semanage fcontext -l")
     rule_lines = [line for line in out.splitlines() if "/srv/labweb" in line]
     assert rule_lines and "httpd_sys_content_t" in rule_lines[0], message(
-        en="A semanage fcontext rule /srv/labweb → httpd_sys_content_t must "
-        "exist (otherwise lost at relabel). chcon alone is not enough.",
+        en="/srv/labweb → httpd_sys_content_t 매핑을 위한 semanage fcontext 규칙이 "
+        "존재해야 합니다(그렇지 않으면 재레이블링 시 사라집니다). chcon만으로는 충분하지 않습니다.",
         fr="Une règle semanage fcontext /srv/labweb → httpd_sys_content_t doit "
         "exister (sinon perdu au relabel). chcon seul ne suffit pas.",
         ko="/srv/labweb → httpd_sys_content_t 매핑을 위한 semanage fcontext 규칙이 "

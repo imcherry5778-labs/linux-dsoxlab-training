@@ -1,45 +1,35 @@
-# Map the machine before touching it
+# 작업 전 시스템 구조 파악
 
-## The situation
+## 상황
 
-This is your first Linux box, and you do not yet know what runs on it. Before
-configuring anything, an administrator answers four questions: which kernel,
-which distribution, where the configuration files live, where the logs live. As
-long as those answers stay vague, everything that follows is vague too.
+처음 접하는 Linux 머신에서는 아직 어떤 환경이 동작 중인지 알 수 없습니다. 시스템 설정을 건드리기 전에 관리자는 네 가지 질문에 답할 수 있어야 합니다. 어떤 커널이 실행 중인지, 어떤 배포판인지, 설정 파일은 어디에 있는지, 로그 파일은 어디에 저장되는지입니다. 이 답이 모호하면 이후의 모든 작업도 모호해집니다.
 
-This lab does not ask you to recite definitions, it asks you to record four
-**real** facts about your own machine. Validation compares them to the state of
-the system: a value copied from a tutorial fails.
+이 랩은 교과서 정의를 외워 적는 과제가 아니라, 현재 사용 중인 머신의 **실제** 정보 네 가지를 직접 확인해 기록하는 과제입니다. 검증 과정에서는 입력한 답안을 실제 시스템 상태와 대조하므로, 튜토리얼 예시 값을 그대로 복사하면 실패합니다.
 
-Method in the companion guide:
+연계 가이드(영문)에서 자세한 방법을 확인할 수 있습니다:
 https://www.stephane-robert.info/en/docs/linux/fundamentals/discover-linux/linux-basics/
 
-## Map your Linux system
+## Linux 시스템 구조 파악하기
 
-Work in **`challenge/work/`** — the file `notions.md` was created there by
-`dsoxlab run`. Complete it without a step-by-step guide.
+**`challenge/work/`** 디렉터리에서 작업하세요. `dsoxlab run` 명령으로 해당 위치에 `notions.md` 파일이 생성되었습니다. 단계별 안내 없이 스스로 파일을 완성하세요.
 
 ---
 
-### Mission
+### 미션
 
-You are setting up your first Linux workstation. Before touching anything, you must
-know what you are working on. **Explore your machine** and record four
-real facts in `notions.md`:
+첫 번째 Linux 워크스테이션을 준비하는 상황입니다. 무언가를 변경하기 전에 먼저 어떤 시스템 위에서 작업하는지 파악해야 합니다. **머신을 직접 탐색하고** `notions.md`에 다음 네 가지 실제 정보를 기록하세요.
 
-1. `KERNEL` — your kernel version, via `uname -r`.
-2. `DISTRO_ID` — your distribution's identifier, in `/etc/os-release`.
-3. `ETC_FILE` — the name of **one** file actually present in `/etc`.
-4. `LOG_FILE` — the name of **one** file actually present in `/var/log`.
+1. `KERNEL` — `uname -r`로 확인한 커널 버전.
+2. `DISTRO_ID` — `/etc/os-release`에 기록된 배포판 식별자.
+3. `ETC_FILE` — `/etc` 디렉터리에 실제로 존재하는 파일 **하나**의 이름.
+4. `LOG_FILE` — `/var/log` 디렉터리에 실제로 존재하는 파일 **하나**의 이름.
 
-### Constraints
+### 제약 조건
 
-- Each field must contain the **real value from your machine**, not an example.
-  Validation compares your answers against the real system state: an
-  invented value fails.
-- All `<value>` placeholders must be replaced.
+- 각 필드에는 예시가 아니라 **현재 머신의 실제 값**을 입력해야 합니다. 검증 시 실제 시스템 상태와 대조하므로 임의로 지어낸 값은 실패 처리됩니다.
+- 모든 `<value>` 플레이스홀더를 실제 값으로 교체해야 합니다.
 
-### Useful commands
+### 유용한 명령어
 
 ```bash
 uname -r
@@ -48,14 +38,11 @@ ls /etc
 ls /var/log
 ```
 
-### Validation
+### 검증
 
 ```bash
-dsoxlab check l1-discover-linux-map   # valide ton travail
-dsoxlab hint  l1-discover-linux-map   # bloqué ? un indice (coûte des points)
+dsoxlab check l1-discover-linux-map   # 작업 결과 검증
+dsoxlab hint  l1-discover-linux-map   # 막혔을 때 힌트 보기(점수 차감)
 ```
 
-> The **concepts** (what a kernel is for, how a distribution differs from
-> the kernel, the role of `/etc` and `/var/log`) are covered in the course and checked
-> by the associated quiz. This lab proves that you have actually explored your
-> system.
+> 핵심 **개념**(커널의 역할, 배포판과 커널의 차이, `/etc`와 `/var/log`의 용도)은 강의와 연계 퀴즈에서 다룹니다. 이 랩은 실제로 시스템을 탐색했는지 검증합니다.

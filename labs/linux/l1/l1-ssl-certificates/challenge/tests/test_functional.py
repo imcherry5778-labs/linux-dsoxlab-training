@@ -28,7 +28,7 @@ def _openssl(*args: str) -> str:
         check=False,
     )
     assert res.returncode == 0, message(
-        en=f"openssl failed: {res.stderr}",
+        en=f"openssl 실행에 실패했습니다: {res.stderr}",
         fr=f"openssl a échoué : {res.stderr}",
         ko=f"openssl 실행에 실패했습니다: {res.stderr}",
     )
@@ -39,7 +39,7 @@ def test_sujet_contains_cn() -> None:
     """sujet.txt contient le CN du certificat (openssl x509 -subject)."""
     f = WORK / "sujet.txt"
     assert f.exists(), message(
-        en="sujet.txt is missing. Extract the subject: "
+        en="sujet.txt 파일이 없습니다. 주체(subject)를 추출하세요: "
         "openssl x509 -in serveur.crt -noout -subject > sujet.txt",
         fr="sujet.txt manquant. Extrais le sujet : "
         "openssl x509 -in serveur.crt -noout -subject > sujet.txt",
@@ -47,7 +47,7 @@ def test_sujet_contains_cn() -> None:
         "openssl x509 -in serveur.crt -noout -subject > sujet.txt",
     )
     assert "serveur.lab" in f.read_text(encoding="utf-8"), message(
-        en="sujet.txt must contain the CN 'serveur.lab' taken from -subject.",
+        en="sujet.txt 파일에는 -subject 출력에서 추출한 CN 'serveur.lab'이 포함되어 있어야 합니다.",
         fr="sujet.txt doit contenir le CN 'serveur.lab' issu du -subject.",
         ko="sujet.txt 파일에는 -subject 출력에서 추출한 CN 'serveur.lab'이 포함되어 있어야 합니다.",
     )
@@ -57,7 +57,7 @@ def test_dates_present() -> None:
     """dates.txt contient les bornes de validité (openssl x509 -dates)."""
     f = WORK / "dates.txt"
     assert f.exists(), message(
-        en="dates.txt is missing. Extract the dates: "
+        en="dates.txt 파일이 없습니다. 유효 기간을 추출하세요: "
         "openssl x509 -in serveur.crt -noout -dates > dates.txt",
         fr="dates.txt manquant. Extrais les dates : "
         "openssl x509 -in serveur.crt -noout -dates > dates.txt",
@@ -66,7 +66,7 @@ def test_dates_present() -> None:
     )
     content = f.read_text(encoding="utf-8")
     assert "notBefore=" in content and "notAfter=" in content, message(
-        en="dates.txt must contain notBefore= and notAfter= (openssl -dates).",
+        en="dates.txt 파일에는 notBefore=와 notAfter= 항목이 포함되어 있어야 합니다(openssl -dates).",
         fr="dates.txt doit contenir notBefore= et notAfter= (openssl -dates).",
         ko="dates.txt 파일에는 notBefore=와 notAfter= 항목이 포함되어 있어야 합니다(openssl -dates).",
     )
@@ -76,7 +76,7 @@ def test_empreinte_matches() -> None:
     """empreinte.txt contient l'empreinte SHA-256 réelle du certificat."""
     f = WORK / "empreinte.txt"
     assert f.exists(), message(
-        en="empreinte.txt is missing. Compute the fingerprint: "
+        en="empreinte.txt 파일이 없습니다. 지문을 계산하세요: "
         "openssl x509 -in serveur.crt -noout -fingerprint -sha256 > empreinte.txt",
         fr="empreinte.txt manquant. Calcule l'empreinte : "
         "openssl x509 -in serveur.crt -noout -fingerprint -sha256 > empreinte.txt",
@@ -86,8 +86,8 @@ def test_empreinte_matches() -> None:
     expected = _openssl("-fingerprint", "-sha256").split("=", 1)[1].strip()
     got = f.read_text(encoding="utf-8")
     assert expected and expected in got, message(
-        en=f"empreinte.txt must contain the certificate's SHA-256 fingerprint "
-        f"({expected}). Use -fingerprint -sha256.",
+        en="empreinte.txt 파일에는 인증서의 SHA-256 지문"
+        f"({expected})이 포함되어 있어야 합니다. -fingerprint -sha256 옵션을 사용하세요.",
         fr=f"empreinte.txt doit contenir l'empreinte SHA-256 du certificat "
         f"({expected}). Utilise -fingerprint -sha256.",
         ko="empreinte.txt 파일에는 인증서의 SHA-256 지문"
@@ -99,7 +99,7 @@ def test_public_key_extracted() -> None:
     """cle-publique.pem = la clé publique extraite du certificat (PEM)."""
     f = WORK / "cle-publique.pem"
     assert f.exists(), message(
-        en="cle-publique.pem is missing. Extract the public key: "
+        en="cle-publique.pem 파일이 없습니다. 공개 키를 추출하세요: "
         "openssl x509 -in serveur.crt -noout -pubkey > cle-publique.pem",
         fr="cle-publique.pem manquant. Extrais la clé publique : "
         "openssl x509 -in serveur.crt -noout -pubkey > cle-publique.pem",
@@ -110,12 +110,12 @@ def test_public_key_extracted() -> None:
     assert "-----BEGIN PUBLIC KEY-----" in content and (
         "-----END PUBLIC KEY-----" in content
     ), message(
-        en="cle-publique.pem must be a PEM public key (openssl -pubkey).",
+        en="cle-publique.pem 파일은 PEM 형식의 공개 키여야 합니다(openssl -pubkey).",
         fr="cle-publique.pem doit être une clé publique PEM (openssl -pubkey).",
         ko="cle-publique.pem 파일은 PEM 형식의 공개 키여야 합니다(openssl -pubkey).",
     )
     assert re.search(r"[A-Za-z0-9+/]{40,}", content), message(
-        en="cle-publique.pem must contain the key's base64 body.",
+        en="cle-publique.pem 파일에는 공개 키의 Base64 본문이 포함되어 있어야 합니다.",
         fr="cle-publique.pem doit contenir le corps base64 de la clé.",
         ko="cle-publique.pem 파일에는 공개 키의 Base64 본문이 포함되어 있어야 합니다.",
     )

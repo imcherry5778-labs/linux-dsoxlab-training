@@ -1,32 +1,32 @@
 id: l1-links-hard-sym
-title: "Create hard and symbolic links and tell them apart"
-description: "Make a hard link that shares the inode, a symbolic link that points by path, and a symlink to a directory — proven by inode, link count and link target."
+title: "하드 링크와 심볼릭 링크 생성 및 구분"
+description: "inode를 공유하는 하드 링크, 경로를 가리키는 심볼릭 링크, 디렉터리를 가리키는 심볼릭 링크를 생성하고 inode·링크 수·링크 대상으로 이를 검증합니다."
 section: l1
 lab_type: lab
 level: l1
 track:
-  - fondamentaux
+- fondamentaux
 skills:
-  - ln
-  - hard-link
-  - symlink
-  - inode
+- ln
+- hard-link
+- symlink
+- inode
 difficulty: beginner
 estimated_time: 25m
 runtime:
   type: shell
   workdir: challenge/work
   fixtures:
-    - original.txt
+  - original.txt
 distros:
-  - debian12
-  - ubuntu24.04
-  - rhel10
-  - almalinux10
+- debian12
+- ubuntu24.04
+- rhel10
+- almalinux10
 doc_url: https://www.stephane-robert.info/docs/admin-serveurs/linux/fondamentaux/se-reperer-fichiers/liens-fichiers/
 validation:
   functional: true
   security: false
   persistence_after_reboot: false
 certification_tags:
-  - rhcsa
+- rhcsa

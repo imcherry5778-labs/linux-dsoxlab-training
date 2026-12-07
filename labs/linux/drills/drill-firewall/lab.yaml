@@ -1,16 +1,16 @@
 id: drill-firewall
-title: "Drill — firewall under exam conditions"
-description: "5 tasks, 100 points, 20 minutes, no hints: bring the firewall up, open two ports so they survive a reload, keep SSH alive, and explicitly reject a port. The objective is shared by RHCSA and LFCS — only the tool changes (firewalld or ufw)."
+title: "드릴 — 방화벽 실전 (시험 조건)"
+description: "5개 과제, 100점, 20분, 힌트 없음: 방화벽을 활성화하고, 다시 불러온 뒤에도 유지되도록 두 포트를 개방하며, SSH 접속을 유지하고, 특정 포트를 명시적으로 거부합니다. 목표는 RHCSA와 LFCS가 같으며 도구만 다릅니다(firewalld 또는 ufw)."
 section: drills
 lab_type: challenge
 level: l4
 track:
-  - securiser
+- securiser
 skills:
-  - firewall
-  - firewalld
-  - ufw
-  - persistence
+- firewall
+- firewalld
+- ufw
+- persistence
 difficulty: intermediate
 estimated_time: 20m
 
@@ -31,27 +31,27 @@ runtime:
   default: rhel
   snapshot_required: false
   targets:
-    - name: rhel
-      host: alma-rhcsa-1.lab
-      label_en: "AlmaLinux 10 — firewalld (RHCSA)"
-      label_fr: "AlmaLinux 10 — firewalld (RHCSA)"
-    - name: ubuntu
-      host: ubuntu-lfcs-1.lab
-      label_en: "Ubuntu 24.04 — ufw (LFCS)"
-      label_fr: "Ubuntu 24.04 — ufw (LFCS)"
+  - name: rhel
+    host: alma-rhcsa-1.lab
+    label_en: "AlmaLinux 10 — firewalld (RHCSA)"
+    label_fr: "AlmaLinux 10 — firewalld (RHCSA)"
+  - name: ubuntu
+    host: ubuntu-lfcs-1.lab
+    label_en: "Ubuntu 24.04 — ufw (LFCS)"
+    label_fr: "Ubuntu 24.04 — ufw (LFCS)"
 
 distros:
-  - almalinux10
-  - rhel10
-  - ubuntu24.04
-  - debian12
+- almalinux10
+- rhel10
+- ubuntu24.04
+- debian12
 doc_url: https://www.stephane-robert.info/docs/securiser/reseaux/
 validation:
   functional: true
   security: true
   persistence_after_reboot: true
 certification_tags:
-  - rhcsa
-  - lfcs
+- rhcsa
+- lfcs
 
 exam_passing_score: 70

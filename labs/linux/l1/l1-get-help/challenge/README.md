@@ -1,56 +1,45 @@
-# Finding the command you do not know
+# 모르는 명령어 찾아내기
 
-## The situation
+## 상황
 
-Nobody knows every command, and that is not the expected skill: a Linux system
-ships its own documentation, offline, and can answer both "which command does
-this?" and "which option of this command does that?". Knowing how to question it
-beats any memorised list.
+모든 명령어를 다 외우고 있는 사람은 없으며, 실제로 요구되는 역량도 그것이 아닙니다. Linux 시스템에는 자체 오프라인 문서가 내장되어 있어 "이 작업을 수행하는 명령어는 무엇인가?"와 "이 명령어에서 해당 기능을 수행하는 옵션은 무엇인가?"라는 두 질문에 모두 답해 줍니다. 문서를 조회하는 방법을 익히는 것이 명령어 목록을 암기하는 것보다 훨씬 효과적입니다.
 
-This lab puts three plain-language needs in front of you, on a small log file,
-and asks you to produce the result. The web is out of play: everything you need
-is already installed on the machine. Validation compares your files to the real
-content of the log, so naming the right command is not enough.
+이 랩에서는 작은 로그 파일에 대해 일상 언어로 표현된 세 가지 요구사항을 해결하고 결과 파일을 만들어야 합니다. 웹 검색은 사용하지 마세요. 필요한 도구는 모두 머신에 이미 설치되어 있습니다. 검증 과정에서는 생성한 파일을 실제 로그 내용과 대조하므로 명령어 이름만 아는 것으로는 충분하지 않습니다.
 
-Method in the companion guide:
+연계 가이드(영문)에서 자세한 방법을 확인할 수 있습니다:
 https://www.stephane-robert.info/en/docs/linux/fundamentals/discover-linux/getting-help/
 
-## Find the right command with help
+## 도움말로 알맞은 명령어 찾기
 
-Work in **`challenge/work/`** — the file `donnees.txt` (5 log lines)
-was created there by `dsoxlab run`.
+**`challenge/work/`** 디렉터리에서 작업하세요. `dsoxlab run` 명령으로 해당 위치에 `donnees.txt`(로그 5줄) 파일이 생성되었습니다.
 
 ---
 
-### Mission
+### 미션
 
-Nobody knows every command: what matters is knowing how to **find
-the right one** with `man`, `--help` and `apropos`, then **use it**. From
-`donnees.txt`, produce three files:
+모든 명령어를 외울 필요는 없습니다. 중요한 것은 `man`, `--help`, `apropos`로 **알맞은 명령어를 찾고** 실제로 **사용할 줄 아는 것**입니다. `donnees.txt`를 바탕으로 다음 세 파일을 생성하세요.
 
-1. `fin.txt` — the **last 3 lines** of `donnees.txt`.
-2. `compte.txt` — the **number of lines** in `donnees.txt`.
-3. `erreurs.txt` — only the lines containing **`ERROR`**.
+1. `fin.txt` — `donnees.txt`의 **마지막 3줄**.
+2. `compte.txt` — `donnees.txt`의 **전체 줄 수**.
+3. `erreurs.txt` — **`ERROR`** 문자열을 포함하는 줄만 추출.
 
-For each task, first find the right command with the help tools,
-then run it.
+각 작업마다 먼저 도움말 도구로 적절한 명령어를 찾은 다음 직접 실행하세요.
 
-### Constraints
+### 제약 조건
 
-- Validation compares your files against the **real content** of `donnees.txt`: it is not
-  enough to name the command, you must produce the correct result.
+- 검증 과정에서는 생성한 파일을 `donnees.txt`의 **실제 내용**과 비교합니다. 명령어 이름만 아는 것으로는 부족하며 올바른 결과 파일을 만들어야 합니다.
 
-### Help tools
+### 도움말 도구
 
 ```bash
-apropos "last"        # chercher une commande par mot-clé
-man tail              # les dernières lignes
-man wc                # compter lignes / mots / octets
-apropos "pattern"     # chercher un motif
-man grep              # filtrer par motif
+apropos "last"        # 키워드로 명령어 검색
+man tail              # 파일의 마지막 줄 출력
+man wc                # 줄 수 / 단어 수 / 바이트 수 계산
+apropos "pattern"     # 패턴 관련 명령어 검색
+man grep              # 패턴으로 줄 필터링
 ```
 
-### Validation
+### 검증
 
 ```bash
 dsoxlab check l1-get-help

@@ -1,16 +1,16 @@
 id: l1-git-basics
-title: "Initialize a Git repo: commit, history and a branch"
-description: "Create a repository, make two commits tracking real files, and open a feature branch — proven by inspecting the repository state itself."
+title: "Git 저장소 초기화: 커밋, 이력과 브랜치"
+description: "Git 저장소를 생성하고 실제 파일을 추적하는 커밋 두 개를 기록한 뒤 feature 브랜치를 만듭니다."
 section: l1
 lab_type: lab
 level: l1
 track:
-  - fondamentaux
+- fondamentaux
 skills:
-  - git
-  - commit
-  - branch
-  - version-control
+- git
+- commit
+- branch
+- version-control
 difficulty: beginner
 estimated_time: 30m
 runtime:
@@ -18,14 +18,14 @@ runtime:
   workdir: challenge/work
   fixtures: []
 distros:
-  - debian12
-  - ubuntu24.04
-  - rhel10
-  - almalinux10
+- debian12
+- ubuntu24.04
+- rhel10
+- almalinux10
 doc_url: https://www.stephane-robert.info/docs/developper/version/git/bases-git/
 validation:
   functional: true
   security: false
   persistence_after_reboot: false
 certification_tags:
-  - lfcs
+- lfcs

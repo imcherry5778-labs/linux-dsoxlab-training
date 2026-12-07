@@ -25,8 +25,8 @@ def host():
 def test_service_active(host):
     """Le service labapp doit être actif (running)."""
     assert host.service(SERVICE).is_running, message(
-        en="labapp.service must be started: systemctl start labapp "
-        "(after writing the unit and running daemon-reload).",
+        en="labapp.service가 시작되어 있어야 합니다: systemctl start labapp "
+        "(유닛 파일을 작성하고 daemon-reload를 실행한 뒤 수행하세요).",
         fr="labapp.service doit être démarré : systemctl start labapp "
         "(après avoir écrit l'unit et fait daemon-reload).",
         ko="labapp.service가 시작되어 있어야 합니다: systemctl start labapp "
@@ -37,8 +37,8 @@ def test_service_active(host):
 def test_service_enabled(host):
     """Le service doit être activé au boot (persistance)."""
     assert host.service(SERVICE).is_enabled, message(
-        en="labapp.service must be enabled at boot: systemctl enable labapp "
-        "(or enable --now).",
+        en="labapp.service가 부팅 시 활성화(enabled) 상태여야 합니다: "
+        "systemctl enable labapp (또는 enable --now).",
         fr="labapp.service doit être activé au démarrage : systemctl enable labapp "
         "(ou enable --now).",
         ko="labapp.service가 부팅 시 활성화(enabled) 상태여야 합니다: "
@@ -50,8 +50,9 @@ def test_service_did_its_job(host):
     """Le programme du service a réellement tourné (marqueur écrit)."""
     f = host.file("/run/labapp.status")
     assert f.exists and "running" in f.content_string, message(
-        en="/run/labapp.status must contain 'running': the service must really "
-        "run /usr/local/bin/labapp.sh (the right ExecStart).",
+        en="/run/labapp.status 파일에 'running'이 포함되어 있어야 합니다. "
+        "서비스가 /usr/local/bin/labapp.sh를 실제로 실행하도록 올바른 ExecStart를 "
+        "지정하세요.",
         fr="/run/labapp.status doit contenir 'running' : le service doit vraiment "
         "exécuter /usr/local/bin/labapp.sh (bon ExecStart).",
         ko="/run/labapp.status 파일에 'running'이 포함되어 있어야 합니다. "

@@ -1,16 +1,16 @@
 id: l3-scheduling-timers
-title: "Schedule a recurring job with a systemd timer"
-description: "Create a .service and its .timer (OnCalendar), enable it, and prove it is active and persistent — the systemd way to schedule recurring work."
+title: "systemd 타이머로 반복 작업 예약"
+description: ".service와 OnCalendar 기반 .timer 유닛을 생성하고 활성화하여 실행 상태와 영속성을 검증합니다. systemd 방식으로 반복 작업을 예약하는 실습입니다."
 section: l3
 lab_type: lab
 level: l3
 track:
-  - exploiter
+- exploiter
 skills:
-  - systemd
-  - timers
-  - oncalendar
-  - scheduling
+- systemd
+- timers
+- oncalendar
+- scheduling
 difficulty: intermediate
 estimated_time: 25m
 runtime:
@@ -21,19 +21,19 @@ runtime:
   default: rhel
   snapshot_required: false
   targets:
-    - name: rhel
-      host: alma-rhcsa-1.lab
-      label_en: "AlmaLinux 10 (systemd timers)"
-      label_fr: "AlmaLinux 10 (timers systemd)"
+  - name: rhel
+    host: alma-rhcsa-1.lab
+    label_en: "AlmaLinux 10 (systemd timers)"
+    label_fr: "AlmaLinux 10 (timers systemd)"
 distros:
-  - rhel10
-  - almalinux10
-  - ubuntu24.04
+- rhel10
+- almalinux10
+- ubuntu24.04
 doc_url: https://www.stephane-robert.info/docs/admin-serveurs/linux/exploiter/planification/timers/
 validation:
   functional: true
   security: false
   persistence_after_reboot: true
 certification_tags:
-  - rhcsa
-  - lfcs
+- rhcsa
+- lfcs

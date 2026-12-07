@@ -1,16 +1,16 @@
 id: l2-luks-encryption
-title: "Encrypt a disk with LUKS"
-description: "Encrypt a block device with LUKS2, open it, put a filesystem on it, mount it and make it unlock at boot via crypttab."
+title: "LUKS로 디스크 암호화"
+description: "블록 장치를 LUKS2로 암호화하여 열고 파일 시스템을 생성해 마운트한 뒤, crypttab을 통해 부팅 시 자동 잠금 해제되도록 구성합니다."
 section: l2
 lab_type: lab
 level: l2
 track:
-  - stockage
+- stockage
 skills:
-  - luks
-  - cryptsetup
-  - crypttab
-  - encryption-at-rest
+- luks
+- cryptsetup
+- crypttab
+- encryption-at-rest
 difficulty: intermediate
 estimated_time: 30m
 runtime:
@@ -21,18 +21,18 @@ runtime:
   default: rhel
   snapshot_required: false
   targets:
-    - name: rhel
-      host: alma-rhcsa-1.lab
-      label_en: "AlmaLinux 10 (cryptsetup, crypttab, dracut)"
-      label_fr: "AlmaLinux 10 (cryptsetup, crypttab, dracut)"
+  - name: rhel
+    host: alma-rhcsa-1.lab
+    label_en: "AlmaLinux 10 (cryptsetup, crypttab, dracut)"
+    label_fr: "AlmaLinux 10 (cryptsetup, crypttab, dracut)"
 distros:
-  - rhel10
-  - almalinux10
-  - ubuntu24.04
+- rhel10
+- almalinux10
+- ubuntu24.04
 doc_url: https://www.stephane-robert.info/docs/admin-serveurs/linux/stockage/chiffrement-luks/
 validation:
   functional: true
   security: true
   persistence_after_reboot: true
 certification_tags:
-  - rhcsa
+- rhcsa

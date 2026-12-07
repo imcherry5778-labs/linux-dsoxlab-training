@@ -1,59 +1,58 @@
-# The account lifecycle, against the clock
+# 시간과의 싸움, 계정 수명 주기 관리
 
-## The situation
+## 상황
 
-Creating a user is trivial. Creating **the right** user, with the right UID, the
-right groups, an aging policy that actually applies, a delegation that grants
-exactly what is needed and nothing more, and closing an account so that it is
-truly closed: that is the job.
+사용자 계정을 하나 만드는 일 자체는 간단합니다. 하지만 정확한 UID와 그룹을 지정하고,
+실제로 적용되는 비밀번호 만료 정책을 걸고, 꼭 필요한 명령만 허용하는 권한 위임을
+설정하며, 계정을 닫을 때 빈틈없이 완전히 잠그는 것까지 해내는 것이 진짜 실무입니다.
 
-This drill is a **stopwatch**: 5 tasks, 20 minutes, no hints. The same skills
-serve RHCSA and LFCS, because account management, password aging and `sudo`
-delegation behave identically on RHEL and Debian.
+이 드릴은 **시간 제한 실전 훈련**입니다. 5개 과제, 20분, 힌트는 제공되지 않습니다.
+계정 관리, 비밀번호 만료 정책, `sudo` 위임은 RHEL과 Debian에서 동일하게 동작하므로
+RHCSA와 LFCS 모두에 똑같이 적용됩니다.
 
-Read the subject: `dsoxlab challenge drill-users-groups`.
+`dsoxlab challenge drill-users-groups` 명령으로 과제 내용을 확인하세요.
 
-## Drill — users, groups and delegation
+## 드릴 — 사용자, 그룹, 권한 위임
 
-**Format**: 5 tasks, 100 points, 20 minutes. **No hints.**
+**형식**: 5개 과제, 100점, 20분. **힌트 없음.**
 
 ```bash
-dsoxlab check drill-users-groups                  # AlmaLinux (default)
+dsoxlab check drill-users-groups                  # AlmaLinux (기본값)
 dsoxlab check drill-users-groups --target ubuntu  # Ubuntu
 ```
 
 ---
 
-### Task 1 — An account to spec (20 pts)
+### 과제 1 — 요구 사양에 맞춘 계정 생성 (20 pts)
 
-Create **`deploy`**: UID **`4200`**, login shell **`/bin/bash`**, member of the
-supplementary group **`ops`**.
+**`deploy`** 계정을 생성하세요. UID **`4200`** 및 로그인 셸 **`/bin/bash`** 설정을
+적용하고, 보조 그룹 **`ops`** 구성원으로 추가해야 합니다.
 
-### Task 2 — Password aging (20 pts)
+### 과제 2 — 비밀번호 만료 정책 설정 (20 pts)
 
-On the **`intern`** account: password must expire after **30 days** at most,
-with a **7-day warning**, and the **account** itself must expire on
-**2027-01-01**.
+**`intern`** 계정의 비밀번호는 **최대 30일** 후 만료되도록 하고, **7일 전 경고**를
+표시하며, **계정 자체**가 **2027-01-01에** 만료되도록 설정하세요.
 
-### Task 3 — Collaborative directory (20 pts)
+### 과제 3 — 협업 디렉터리 구성 (20 pts)
 
-**`/srv/ops`** must belong to group **`ops`** in mode **`2770`**: files created
-inside inherit the group, and *others* get nothing.
+**`/srv/ops`** 디렉터리의 소유 그룹을 **`ops`** 그룹으로, 권한을 **`2770`** 모드로
+설정하세요. 내부에 생성되는 파일은 그룹을 상속받아야 하며, 기타 사용자(*others*)에게는
+아무 권한도 없어야 합니다.
 
-### Task 4 — Delegate sudo, narrowly (20 pts)
+### 과제 4 — 최소 범위 sudo 권한 위임 (20 pts)
 
-Members of **`ops`** must be able to run **`/usr/local/bin/ops-report.sh`** as
-root **without a password** — and nothing more.
+**`ops`** 그룹 구성원이 root 권한으로 **`/usr/local/bin/ops-report.sh`** 스크립트를
+**비밀번호 없이** 실행할 수 있도록 위임하세요. 그 외 다른 명령은 절대 허용하지 마세요.
 
-### Task 5 — A departing employee (20 pts)
+### 과제 5 — 퇴사자 계정 잠금 (20 pts)
 
-**`former`** is leaving. Lock the account: its password must be **locked**, and
-its shell must **forbid login**. A locked password alone is not enough — an SSH
-key would still get in.
+**`former`** 직원이 퇴사합니다. 계정을 잠그세요. 비밀번호가 **잠겨 있어야** 하며,
+로그인 셸도 **로그인을 금지**하도록 설정해야 합니다. 비밀번호만 잠그는 것으로는
+부족합니다. SSH 키로 여전히 접속할 수 있기 때문입니다.
 
 ---
 
-## Validate
+## 검증
 
 ```bash
 dsoxlab check drill-users-groups

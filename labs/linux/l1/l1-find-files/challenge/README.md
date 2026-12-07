@@ -1,38 +1,33 @@
-# Find what you need in a project tree
+# 프로젝트 트리에서 원하는 파일 찾기
 
-## The situation
+## 상황
 
-You received `projet.tar.gz`, a small project directory. Without opening files
-one by one, use **`find`** to locate exactly what matters: the logs, the big
-files, and the ones with private permissions.
+작은 프로젝트 디렉터리가 담긴 `projet.tar.gz` 아카이브를 전달받았습니다. 파일을 하나씩 열어 보지 않고 **`find`** 명령을 사용해 필요한 파일만 정확히 찾아내세요. 로그 파일, 크기가 큰 파일, 비공개 권한이 설정된 파일이 대상입니다.
 
-The point: `find` walks a whole tree, recursively, and can filter on more than
-the name. What remains is knowing which criterion to ask for on each question,
-and how to express it.
+핵심은 `find`가 전체 디렉터리 트리를 재귀적으로 탐색하며 파일 이름 외에도 다양한 조건으로 필터링할 수 있다는 점입니다. 각 요구사항에 맞는 검색 조건을 고르고 올바른 옵션으로 표현하는 방법을 익히게 됩니다.
 
-Method in the companion guide:
+연계 가이드(영문)에서 자세한 방법을 확인할 수 있습니다:
 https://www.stephane-robert.info/en/docs/linux/fundamentals/files-and-text/find-files/
 
-## What is asked
+## 과제 내용
 
-### Mission
+### 미션
 
-Extract `projet.tar.gz` and locate files with `find`.
+`projet.tar.gz` 아카이브를 압축 해제하고 `find` 명령으로 조건에 맞는 파일들을 찾으세요.
 
-### Goal (files to produce in the work dir)
+### 목표 (작업 디렉터리에 생성할 파일)
 
-1. `logs.txt` — every `*.log` path under `projet/`.
-2. `gros.txt` — regular files larger than 1000 bytes.
-3. `prives.txt` — regular files with permissions exactly `600`.
+1. `logs.txt` — `projet/` 아래의 모든 `*.log` 파일 경로.
+2. `gros.txt` — 크기가 1000바이트를 초과하는 일반 파일.
+3. `prives.txt` — 권한이 정확히 `600`인 일반 파일.
 
-### Constraints
+### 제약 조건
 
-- Extract with `tar xpzf projet.tar.gz` (the `p` keeps the permissions).
-- Use `find` (a subshell/editor won't help). `-type f` restricts to files.
-- Validation reads the file contents and recomputes each list from the real
-  `projet/` tree, so order doesn't matter but the set of paths must be exact.
+- `tar xpzf projet.tar.gz` 명령으로 압축을 해제하세요(`p` 옵션이 파일 권한을 보존합니다).
+- `find` 명령을 사용하세요(서브셸이나 편집기로 수동 작성하지 마세요). `-type f` 옵션으로 일반 파일만 대상으로 제한합니다.
+- 검증 과정에서는 생성한 파일 내용을 읽고 실제 `projet/` 트리에서 각 목록을 다시 계산해 대조합니다. 줄 순서는 무관하지만 경로 집합이 정확히 일치해야 합니다.
 
-### Validation
+### 검증
 
 ```bash
 dsoxlab check l1-find-files

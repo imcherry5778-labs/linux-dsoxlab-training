@@ -1,43 +1,43 @@
-# Capping disk usage with XFS quotas
+# XFS 쿼터로 디스크 사용량 제한하기
 
-## The situation
+## 상황
 
-A shared filesystem with no quota is a filesystem one user can fill on their own.
-**Quotas** cap how much space an account may consume — and on XFS they are not a
-service you start: they are enabled **at mount time**, by a mount option. Forget
-that option in `/etc/fstab` and your quotas silently vanish at the next reboot.
+쿼터가 없는 공유 파일 시스템에서는 단 한 명의 사용자가 전체 용량을 모두 채워 버릴 수
+있습니다. **쿼터**는 계정이 사용할 수 있는 디스크 공간을 제한하며, XFS에서는 별도의
+서비스를 시작하는 방식이 아니라 **마운트 시점**에 마운트 옵션으로 활성화합니다.
+`/etc/fstab`에 이 옵션을 빠뜨리면 다음 재부팅 시 쿼터가 소리 없이 사라집니다.
 
-A dedicated 5 GB disk, **`/dev/vdb`**, is attached to the VM and still blank. The
-user **`devops`** already exists.
+5 GB 크기의 전용 디스크 `/dev/vdb`가 VM에 연결되어 있으며 아직 비어 있습니다. 사용자
+`devops`는 이미 생성되어 있습니다.
 
-The point: accounting and enforcing are two different things. Quota accounting
-that is on but not enforced protects nothing: the filesystem's quota state must
-show both. And it is the `/etc/fstab` entry that makes the whole thing survive a
-reboot.
+핵심은 사용량 집계(accounting)와 제한 강제(enforcement)가 서로 다르다는 점입니다.
+집계만 켜져 있고 강제가 적용되지 않은 쿼터는 아무것도 보호하지 못하므로, 파일 시스템의
+쿼터 상태에 두 항목이 모두 활성화되어 있어야 합니다. 그리고 이 구성을 재부팅 후에도
+유지시키는 역할을 `/etc/fstab` 항목이 담당합니다.
 
-Method in the companion guide:
+연계 가이드의 방법 안내(영문):
 https://www.stephane-robert.info/en/docs/linux/storage/quotas/
 
-## What is asked
+## 과제 내용
 
-### Mission
+### 미션
 
-Enable XFS user quotas on a dedicated disk and enforce a limit on `devops`.
+전용 디스크에 XFS 사용자 쿼터를 활성화하고 `devops` 사용자에게 용량 제한을 적용하세요.
 
-### Goal (expected state)
+### 목표 (기대 상태)
 
-1. `/dev/vdb` is formatted XFS and mounted on `/srv/data`.
-2. User quotas are ON — both `Accounting` and `Enforcement`.
-3. `/etc/fstab` makes the mount **and** the quota option persistent.
-4. `devops` is capped at **40M soft / 50M hard**.
+1. `/dev/vdb`가 XFS로 포맷되어 `/srv/data`에 마운트되어 있습니다.
+2. 사용자 쿼터가 ON 상태이며 `Accounting`과 `Enforcement`가 모두 활성화되어 있습니다.
+3. `/etc/fstab`에 마운트 **및** 쿼터 옵션이 영구적으로 등록되어 있습니다.
+4. `devops` 사용자의 블록 제한이 **40M soft / 50M hard**로 설정되어 있습니다.
 
-### Constraints
+### 제약 조건
 
-- The quota is enabled by a **mount option**, not by a service.
-- Validation reads `findmnt`, `xfs_quota -x -c "state -u"`, `/etc/fstab` and
-  `xfs_quota -x -c "report -u -b"`.
+- 쿼터는 서비스가 아니라 **마운트 옵션**으로 활성화해야 합니다.
+- 검증 과정에서는 `findmnt`, `xfs_quota -x -c "state -u"`, `/etc/fstab`,
+  `xfs_quota -x -c "report -u -b"` 출력을 확인합니다.
 
-### Validation
+### 검증
 
 ```bash
 dsoxlab check lfcs-storage-quotas

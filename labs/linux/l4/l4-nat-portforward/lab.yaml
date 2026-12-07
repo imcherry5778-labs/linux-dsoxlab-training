@@ -1,18 +1,18 @@
 id: l4-nat-portforward
-title: "Set up persistent NAT port forwarding with nftables"
-description: "Enable IP forwarding and add an nftables nat table (DNAT port forward + masquerade) that survives reboot — proven by the live ruleset, sysctl and persistence files."
+title: "nftables로 영구 NAT 포트 포워딩 구성"
+description: "IP 포워딩을 활성화하고 재부팅 후에도 유지되는 nftables nat 테이블(DNAT 포트 포워딩 및 마스커레이드)을 구성해, 활성 규칙 집합과 sysctl 및 영구 설정 파일로 검증합니다."
 section: l4
 lab_type: lab
 level: l4
 track:
-  - reseau
+- reseau
 skills:
-  - nftables
-  - nat
-  - port-forwarding
-  - masquerade
-  - ip-forwarding
-  - persistence
+- nftables
+- nat
+- port-forwarding
+- masquerade
+- ip-forwarding
+- persistence
 difficulty: advanced
 estimated_time: 35m
 runtime:
@@ -23,17 +23,17 @@ runtime:
   default: rhel
   snapshot_required: false
   targets:
-    - name: rhel
-      host: alma-rhcsa-1.lab
-      label_en: "AlmaLinux 10 (nftables, sysctl)"
-      label_fr: "AlmaLinux 10 (nftables, sysctl)"
+  - name: rhel
+    host: alma-rhcsa-1.lab
+    label_en: "AlmaLinux 10 (nftables, sysctl)"
+    label_fr: "AlmaLinux 10 (nftables, sysctl)"
 distros:
-  - rhel10
-  - almalinux10
+- rhel10
+- almalinux10
 doc_url: https://www.stephane-robert.info/docs/securiser/reseaux/nat-port-forwarding/
 validation:
   functional: true
   security: true
   persistence_after_reboot: true
 certification_tags:
-  - rhcsa
+- rhcsa

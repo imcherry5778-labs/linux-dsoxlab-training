@@ -47,7 +47,7 @@ def test_absolute_copy_exists():
     """backup/absolute/source.txt must exist"""
     assert ABSOLUTE_COPY.exists(), (
         message(
-            en=f"{ABSOLUTE_COPY} not found: copy source.txt using an absolute path",
+            en=f"파일을 찾을 수 없습니다({ABSOLUTE_COPY}): 절대 경로를 사용해 source.txt를 복사하세요",
             fr=f"{ABSOLUTE_COPY} est introuvable : copie source.txt avec un chemin absolu",
             ko=f"파일을 찾을 수 없습니다({ABSOLUTE_COPY}): 절대 경로를 사용해 source.txt를 복사하세요",
         )
@@ -60,7 +60,7 @@ def test_relative_copy_exists():
     """backup/relative/source.txt must exist"""
     assert RELATIVE_COPY.exists(), (
         message(
-            en=f"{RELATIVE_COPY} not found: copy source.txt using a relative path",
+            en=f"파일을 찾을 수 없습니다({RELATIVE_COPY}): 상대 경로를 사용해 source.txt를 복사하세요",
             fr=f"{RELATIVE_COPY} est introuvable : copie source.txt avec un chemin relatif",
             ko=f"파일을 찾을 수 없습니다({RELATIVE_COPY}): 상대 경로를 사용해 source.txt를 복사하세요",
         )
@@ -72,7 +72,7 @@ def test_relative_copy_exists():
 @pytest.mark.points(5)
 def test_no_placeholder():
     assert PLACEHOLDER not in read_puzzles(), message(
-        en=f"puzzles.txt still contains {PLACEHOLDER}",
+        en=f"puzzles.txt에 여전히 플레이스홀더({PLACEHOLDER})가 남아 있습니다",
         fr=f"puzzles.txt contient encore {PLACEHOLDER}",
         ko=f"puzzles.txt에 여전히 플레이스홀더({PLACEHOLDER})가 남아 있습니다",
     )
@@ -89,20 +89,20 @@ def test_puzzle_answer(idx: int, depart: str, arrivee: str, attendu: str):
     """Each puzzle answer must be the shortest relative path (a leading ./ is accepted)."""
     answers = get_answers(read_puzzles())
     assert len(answers) >= idx, message(
-        en=f"Answer to puzzle {idx} not found",
+        en=f"{idx}번 문제의 답안을 찾을 수 없습니다",
         fr=f"La réponse à l'énigme {idx} est introuvable",
         ko=f"{idx}번 문제의 답안을 찾을 수 없습니다",
     )
     answer = answers[idx - 1]
     assert not answer.startswith("/"), message(
-        en=f"Puzzle {idx}: '{answer}' is an absolute path. Write the path from {depart}.",
+        en=f"{idx}번 문제: 입력된 값('{answer}')에 절대 경로가 사용되었습니다. {depart} 기준의 상대 경로를 입력하세요.",
         fr=f"Énigme {idx} : « {answer} » est un chemin absolu. Écris le chemin depuis {depart}.",
         ko=f"{idx}번 문제: 입력된 값('{answer}')에 절대 경로가 사용되었습니다. {depart} 기준의 상대 경로를 입력하세요.",
     )
     # Le message ne donne jamais la réponse attendue : il rappelle le trajet.
     assert normaliser(answer).lower() == attendu.lower(), message(
-        en=f"Puzzle {idx}: '{answer}' does not lead from {depart} to {arrivee} "
-        "by the shortest relative path.",
+        en=f"{idx}번 문제: 입력된 경로('{answer}')가 {depart} 위치에서 {arrivee} "
+        "위치로 가는 최단 상대 경로가 아닙니다.",
         fr=f"Énigme {idx} : « {answer} » ne mène pas de {depart} à {arrivee} "
         "par le plus court chemin relatif.",
         ko=f"{idx}번 문제: 입력된 경로('{answer}')가 {depart} 위치에서 {arrivee} "

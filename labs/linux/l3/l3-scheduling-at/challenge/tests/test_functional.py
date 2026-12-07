@@ -25,7 +25,7 @@ def host():
 def test_atd_running(host):
     """atd doit tourner pour gérer les tâches at."""
     assert host.service("atd").is_running, message(
-        en="atd must be running: systemctl enable --now atd",
+        en="atd 데몬이 실행 중이어야 합니다: systemctl enable --now atd",
         fr="atd doit tourner : systemctl enable --now atd",
         ko="atd 데몬이 실행 중이어야 합니다: systemctl enable --now atd",
     )
@@ -35,7 +35,7 @@ def test_job_queued(host):
     """Une tâche at doit être en file (atq non vide)."""
     queue = host.check_output("atq").strip()
     assert queue, message(
-        en="No at job queued (atq is empty). "
+        en="대기열에 등록된 at 작업이 없습니다(atq 출력이 비어 있습니다). "
         "echo 'touch /run/rapport.done' | at now + 1 hour",
         fr="Aucune tâche at en file (atq est vide). "
         "echo 'touch /run/rapport.done' | at now + 1 hour",
@@ -53,8 +53,8 @@ def test_job_schedules_command(host):
     ]
     scripts = " ".join(host.check_output("at -c %s", jid) for jid in ids)
     assert "touch /run/rapport.done" in scripts, message(
-        en="No at job schedules 'touch /run/rapport.done'. "
-        "Check with at -c <number>.",
+        en="'touch /run/rapport.done' 명령을 예약한 at 작업이 없습니다. "
+        "at -c <번호> 명령으로 확인하세요.",
         fr="Aucune tâche at ne planifie 'touch /run/rapport.done'. "
         "Vérifie avec at -c <numéro>.",
         ko="'touch /run/rapport.done' 명령을 예약한 at 작업이 없습니다. "

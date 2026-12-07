@@ -1,17 +1,17 @@
 id: l4-podman-images
-title: "Manage container images: pull, tag, save and inspect"
-description: "Pull an image from a registry, tag it, save it to an archive and inspect that archive with skopeo — the image-management skills for RHCSA containers."
+title: "컨테이너 이미지 관리: pull, tag, save 및 검사"
+description: "레지스트리에서 컨테이너 이미지를 내려받아(pull) 태그를 지정하고, 아카이브 파일로 저장한 뒤 skopeo로 검사합니다. RHCSA 컨테이너 이미지 관리의 핵심 역량을 익힙니다."
 section: l4
 lab_type: lab
 level: l4
 track:
-  - conteneurs
+- conteneurs
 skills:
-  - podman
-  - images
-  - registry
-  - skopeo
-  - podman-save
+- podman
+- images
+- registry
+- skopeo
+- podman-save
 difficulty: intermediate
 estimated_time: 25m
 runtime:
@@ -22,17 +22,17 @@ runtime:
   default: rhel
   snapshot_required: false
   targets:
-    - name: rhel
-      host: alma-rhcsa-1.lab
-      label_en: "AlmaLinux 10 (podman, skopeo)"
-      label_fr: "AlmaLinux 10 (podman, skopeo)"
+  - name: rhel
+    host: alma-rhcsa-1.lab
+    label_en: "AlmaLinux 10 (podman, skopeo)"
+    label_fr: "AlmaLinux 10 (podman, skopeo)"
 distros:
-  - rhel10
-  - almalinux10
+- rhel10
+- almalinux10
 doc_url: https://www.stephane-robert.info/docs/conteneurs/images-conteneurs/
 validation:
   functional: true
   security: false
   persistence_after_reboot: false
 certification_tags:
-  - rhcsa
+- rhcsa

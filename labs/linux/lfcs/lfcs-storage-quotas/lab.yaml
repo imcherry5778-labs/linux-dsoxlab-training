@@ -1,16 +1,16 @@
 id: lfcs-storage-quotas
-title: "Enable XFS user quotas and enforce a limit"
-description: "Format a dedicated disk as XFS, mount it with user quotas enabled persistently, and enforce a block quota on a user — proven by the live quota state and the enforced limit."
+title: "XFS 사용자 쿼터 활성화 및 용량 제한"
+description: "전용 디스크를 XFS로 포맷하고 사용자 쿼터를 영구 활성화해 마운트한 뒤, 특정 사용자에게 블록 쿼터를 적용합니다. 활성 쿼터 상태와 실제 적용된 제한 값으로 검증합니다."
 section: lfcs
 lab_type: lab
 level: l2
 track:
-  - stockage
+- stockage
 skills:
-  - quotas
-  - xfs
-  - mount
-  - fstab
+- quotas
+- xfs
+- mount
+- fstab
 difficulty: intermediate
 estimated_time: 30m
 runtime:
@@ -21,18 +21,18 @@ runtime:
   default: ubuntu
   snapshot_required: false
   targets:
-    - name: ubuntu
-      host: ubuntu-lfcs-1.lab
-      label_en: "Ubuntu 24.04 (XFS quotas on /dev/vdb)"
-      label_fr: "Ubuntu 24.04 (quotas XFS sur /dev/vdb)"
+  - name: ubuntu
+    host: ubuntu-lfcs-1.lab
+    label_en: "Ubuntu 24.04 (XFS quotas on /dev/vdb)"
+    label_fr: "Ubuntu 24.04 (quotas XFS sur /dev/vdb)"
 distros:
-  - ubuntu24.04
-  - debian12
-  - rhel10
+- ubuntu24.04
+- debian12
+- rhel10
 doc_url: https://www.stephane-robert.info/docs/admin-serveurs/linux/references-complementaires/quotas/
 validation:
   functional: true
   security: false
   persistence_after_reboot: true
 certification_tags:
-  - lfcs
+- lfcs

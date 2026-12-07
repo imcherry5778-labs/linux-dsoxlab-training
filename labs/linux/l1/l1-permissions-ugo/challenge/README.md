@@ -1,38 +1,33 @@
-# Give each file the right permissions
+# 각 파일에 알맞은 권한 설정하기
 
-## The situation
+## 상황
 
-Everything in your work directory is world-readable (`0644`), which is wrong for
-half of it. A secret must stay private, a script must be runnable, a team note
-should be readable by the group only, and you need a private directory. Fix the
-permission bits: no more, no less than needed.
+작업 디렉터리의 모든 파일이 누구나 읽을 수 있는 상태(`0644`)로 되어 있으며, 이 중 절반은 적절하지 않은 권한입니다. 비밀 파일은 비공개로 유지해야 하고, 스크립트는 실행할 수 있어야 하며, 팀 메모는 그룹 구성원만 읽을 수 있어야 합니다. 또한 개인 전용 디렉터리도 하나 필요합니다. 필요 이상도, 이하도 아닌 정확한 권한 비트로 수정하세요.
 
-The point: a mode can be set in two ways, one numeric and one symbolic, and it
-always reads as three triads: owner, group and others. Least privilege means
-granting exactly what is required, and nothing more.
+핵심은 권한 모드를 숫자(8진수)와 기호 두 가지 방식으로 설정할 수 있으며, 항상 소유자·그룹·기타의 세 묶음(triplet)으로 읽힌다는 점입니다. 최소 권한 원칙이란 꼭 필요한 권한만 부여하고 그 이상은 주지 않는 것입니다.
 
-Method in the companion guide:
+연계 가이드(영문)에서 자세한 방법을 확인할 수 있습니다:
 https://www.stephane-robert.info/en/docs/linux/fundamentals/users-permissions-processes/change-permissions/
 
-## What is asked
+## 과제 내용
 
-### Mission
+### 미션
 
-The files in `challenge/work/` are all `0644`. Set the right bits.
+`challenge/work/`의 파일은 현재 모두 `0644` 권한입니다. 알맞은 권한 비트를 설정하세요.
 
-### Goal
+### 목표
 
 1. `secret.txt` → `0600`.
 2. `deploy.sh` → `0750`.
 3. `notes.txt` → `0640`.
-4. `prive/` → directory at `0700` (to be created).
+4. `prive/` → `0700` 권한의 디렉터리(직접 생성).
 
-### Constraints
+### 제약 조건
 
-- Only `chmod` (and `mkdir`): no need for `sudo`, you are the owner.
-- Validation reads the **actual bits** via `stat`, not the command you typed.
+- `chmod`(및 `mkdir`) 명령어만 사용하세요. 본인이 소유자이므로 `sudo`는 필요하지 않습니다.
+- 검증 과정에서는 입력한 명령어가 아니라 `stat`으로 확인한 **실제 권한 비트**를 검사합니다.
 
-### Validation
+### 검증
 
 ```bash
 dsoxlab check l1-permissions-ugo

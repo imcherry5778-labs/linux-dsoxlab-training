@@ -1,17 +1,17 @@
 id: l4-selinux-diagnose-avc
-title: "Diagnose an SELinux denial (AVC) and fix it the right way"
-description: "A web file has the wrong SELinux label so httpd is denied (403). Read the AVC in the audit log and restore the context — without disabling SELinux. Proven by the live context and a 200 response."
+title: "SELinux 거부(AVC) 진단 및 컨텍스트 복구"
+description: "웹 파일의 잘못된 SELinux 레이블로 인해 httpd가 403 거부되는 원인을 감사 로그의 AVC 기록으로 진단하고, SELinux를 비활성화하지 않은 채 컨텍스트를 복구합니다. 현재 컨텍스트와 200 응답으로 검증합니다."
 section: l4
 lab_type: lab
 level: l4
 track:
-  - securiser
+- securiser
 skills:
-  - selinux
-  - ausearch
-  - avc
-  - restorecon
-  - troubleshooting
+- selinux
+- ausearch
+- avc
+- restorecon
+- troubleshooting
 difficulty: advanced
 estimated_time: 30m
 runtime:
@@ -22,17 +22,17 @@ runtime:
   default: rhel
   snapshot_required: false
   targets:
-    - name: rhel
-      host: alma-rhcsa-1.lab
-      label_en: "AlmaLinux 10 (SELinux enforcing, httpd, ausearch)"
-      label_fr: "AlmaLinux 10 (SELinux enforcing, httpd, ausearch)"
+  - name: rhel
+    host: alma-rhcsa-1.lab
+    label_en: "AlmaLinux 10 (SELinux enforcing, httpd, ausearch)"
+    label_fr: "AlmaLinux 10 (SELinux enforcing, httpd, ausearch)"
 distros:
-  - rhel10
-  - almalinux10
+- rhel10
+- almalinux10
 doc_url: https://www.stephane-robert.info/docs/securiser/durcissement/selinux/
 validation:
   functional: true
   security: true
   persistence_after_reboot: false
 certification_tags:
-  - rhcsa
+- rhcsa

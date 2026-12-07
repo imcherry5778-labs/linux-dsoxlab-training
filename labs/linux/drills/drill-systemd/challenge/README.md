@@ -1,57 +1,59 @@
-# Systemd, against the clock
+# 시간과의 싸움, systemd 제어
 
-## The situation
+## 상황
 
-`systemd` is where a Linux administrator spends their days: a service that must
-come back, a job that must run at the right time, a unit that must never start
-again. At the exam, none of this is the question: it is the **tooling** you
-answer with.
+Linux 관리자의 일상은 대부분 `systemd` 위에서 이루어집니다. 장애 시 복구되어야 하는
+서비스, 정해진 시각에 실행되어야 하는 작업, 다시는 켜져서는 안 되는 유닛까지 모두
+`systemd`가 다룹니다. 시험에서 이런 조작은 문제 자체라기보다 답을 구현하기 위한 기본
+**도구**에 가깝습니다.
 
-This drill is a **stopwatch**: 5 tasks, 25 minutes, no hints. The same skills
-serve RHCSA and LFCS, because systemd is systemd on RHEL and on Debian.
+이 드릴은 **시간 제한 실전 훈련**입니다. 5개 과제, 25분, 힌트는 제공되지 않습니다.
+RHEL과 Debian 모두 동일한 `systemd`를 사용하므로 RHCSA와 LFCS 어느 쪽이든 똑같은
+역량이 요구됩니다.
 
-Read the subject: `dsoxlab challenge drill-systemd`.
+`dsoxlab challenge drill-systemd` 명령으로 과제 내용을 확인하세요.
 
-## Drill — systemd, timers and scheduling
+## 드릴 — systemd, 타이머, 스케줄링
 
-**Format**: 5 tasks, 100 points, 25 minutes. **No hints.**
+**형식**: 5개 과제, 100점, 25분. **힌트 없음.**
 
 ```bash
-dsoxlab check drill-systemd                  # AlmaLinux (default)
+dsoxlab check drill-systemd                  # AlmaLinux (기본값)
 dsoxlab check drill-systemd --target ubuntu  # Ubuntu
 ```
 
 ---
 
-### Task 1 — A service that survives (20 pts)
+### 과제 1 — 자동 복구 서비스 생성 (20 pts)
 
-Create **`labapi.service`**, running `/usr/local/bin/labapi.sh`. It must be
-**enabled**, **running**, and **restart automatically on failure**.
+`/usr/local/bin/labapi.sh`를 실행하는 **`labapi.service`** 유닛을 생성하세요. 이 서비스는
+**활성화(enabled)** 및 **실행 중** 상태여야 하며, **실패 시 자동 재시작**되도록 설정해야
+합니다.
 
-### Task 2 — A weekly timer (20 pts)
+### 과제 2 — 주간 타이머 구성 (20 pts)
 
-Create **`labclean.timer`**, triggering **`labclean.service`** every **Monday at
-04:00**. `labclean.service` must run `/usr/local/bin/labclean.sh`. The timer must
-be enabled and active.
+매주 **월요일 04:00에** **`labclean.service`** 유닛을 실행하는 **`labclean.timer`**
+유닛을 생성하세요. `labclean.service`는 `/usr/local/bin/labclean.sh`를 실행해야 하며,
+타이머는 활성화(enabled) 및 활성 상태여야 합니다.
 
-### Task 3 — A cron job (20 pts)
+### 과제 3 — cron 작업 예약 (20 pts)
 
-For the user **`opsuser`**, schedule `/usr/local/bin/labclean.sh` via **cron**,
-**every 15 minutes**.
+**`opsuser`** 사용자에 대해 **cron**으로 `/usr/local/bin/labclean.sh`를 **15분마다**
+실행하도록 예약하세요.
 
-### Task 4 — The right boot target (20 pts)
+### 과제 4 — 기본 부팅 타깃 변경 (20 pts)
 
-This server boots into **`graphical.target`** — on a headless machine. Make it
-boot into **`multi-user.target`** by default.
+화면이 없는 서버인데 현재 **`graphical.target`** 모드로 부팅되고 있습니다. 기본적으로
+**`multi-user.target`** 타깃으로 부팅되도록 변경하세요.
 
-### Task 5 — Never again (20 pts)
+### 과제 5 — 서비스 완전 차단 (20 pts)
 
-**`labdanger.service`** must never start, not even by hand or by dependency.
-Disabling it is not enough.
+**`labdanger.service`** 유닛은 수동 실행이든 종속성에 의한 호출이든 절대 다시 시작되지
+않아야 합니다. 단순 비활성화(disable)만으로는 부족합니다.
 
 ---
 
-## Validate
+## 검증
 
 ```bash
 dsoxlab check drill-systemd

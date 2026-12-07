@@ -1,15 +1,15 @@
 id: l3-tuned-profile
-title: "Apply a tuned performance profile"
-description: "Switch the active tuned profile to throughput-performance and make it stick — proven by the active profile the tuned daemon reports."
+title: "tuned 성능 프로파일 적용 및 영구화"
+description: "활성 tuned 프로파일을 throughput-performance로 전환하고 재부팅 후에도 유지되도록 설정합니다. tuned 데몬이 보고하는 활성 프로파일과 저장된 설정으로 검증합니다."
 section: l3
 lab_type: lab
 level: l3
 track:
-  - exploiter
+- exploiter
 skills:
-  - tuned
-  - tuned-adm
-  - performance
+- tuned
+- tuned-adm
+- performance
 difficulty: intermediate
 estimated_time: 20m
 runtime:
@@ -20,17 +20,17 @@ runtime:
   default: rhel
   snapshot_required: false
   targets:
-    - name: rhel
-      host: alma-rhcsa-1.lab
-      label_en: "AlmaLinux 10 (tuned-adm profile)"
-      label_fr: "AlmaLinux 10 (tuned-adm profile)"
+  - name: rhel
+    host: alma-rhcsa-1.lab
+    label_en: "AlmaLinux 10 (tuned-adm profile)"
+    label_fr: "AlmaLinux 10 (tuned-adm profile)"
 distros:
-  - rhel10
-  - almalinux10
+- rhel10
+- almalinux10
 doc_url: https://www.stephane-robert.info/docs/admin-serveurs/linux/exploiter/tuned/
 validation:
   functional: true
   security: false
   persistence_after_reboot: true
 certification_tags:
-  - rhcsa
+- rhcsa

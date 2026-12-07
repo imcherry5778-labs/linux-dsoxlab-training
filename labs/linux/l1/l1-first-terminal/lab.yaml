@@ -1,7 +1,6 @@
 id: l1-first-terminal
-title: First steps in the terminal
-description: Run basic commands (whoami, pwd, hostname, date) and capture the output
-  in a file.
+title: 터미널 첫걸음
+description: 기본 명령어(whoami, pwd, hostname, date)를 실행하고 그 출력을 파일에 기록합니다.
 section: l1
 lab_type: lab
 level: l1

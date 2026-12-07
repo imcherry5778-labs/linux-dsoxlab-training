@@ -1,17 +1,17 @@
 id: l4-bridge-bonding
-title: "Aggregate links: an active-backup bond under a bridge with nmcli"
-description: "Build an active-backup bond over two slave interfaces and put a bridge on top, persistently with NetworkManager — proven by the bonding state and the bridge port."
+title: "nmcli로 active-backup 본드와 브리지 구성"
+description: "NetworkManager로 두 슬레이브 인터페이스 위에 active-backup 본드와 브리지를 영구 구성하고, 본딩 상태와 브리지 포트로 검증합니다."
 section: l4
 lab_type: lab
 level: l4
 track:
-  - reseau
+- reseau
 skills:
-  - nmcli
-  - bonding
-  - bridge
-  - networkmanager
-  - link-aggregation
+- nmcli
+- bonding
+- bridge
+- networkmanager
+- link-aggregation
 difficulty: advanced
 estimated_time: 30m
 runtime:
@@ -22,17 +22,17 @@ runtime:
   default: rhel
   snapshot_required: false
   targets:
-    - name: rhel
-      host: alma-rhcsa-1.lab
-      label_en: "AlmaLinux 10 (nmcli bond + bridge)"
-      label_fr: "AlmaLinux 10 (nmcli bond + bridge)"
+  - name: rhel
+    host: alma-rhcsa-1.lab
+    label_en: "AlmaLinux 10 (nmcli bond + bridge)"
+    label_fr: "AlmaLinux 10 (nmcli bond + bridge)"
 distros:
-  - rhel10
-  - almalinux10
+- rhel10
+- almalinux10
 doc_url: https://www.stephane-robert.info/docs/admin-serveurs/linux/reseau/bond-bridge/
 validation:
   functional: true
   security: false
   persistence_after_reboot: true
 certification_tags:
-  - lfcs
+- lfcs

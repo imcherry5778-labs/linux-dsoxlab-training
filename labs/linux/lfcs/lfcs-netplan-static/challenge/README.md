@@ -1,42 +1,42 @@
-# Static networking the Ubuntu way: netplan
+# Ubuntu 방식의 정적 네트워크 구성: netplan
 
-## The situation
+## 상황
 
-Debian and Ubuntu describe the network in **netplan** YAML files under
-`/etc/netplan/`. You need a fixed address and a static route on a dedicated
-interface, and both must come back after a reboot.
+Debian과 Ubuntu는 `/etc/netplan/` 아래의 **netplan** YAML 파일로 네트워크를
+정의합니다. 전용 인터페이스에 고정 IP 주소와 정적 경로를 구성해야 하며, 두 설정 모두
+재부팅 후에도 유지되어야 합니다.
 
-You work on the dedicated interface `lab0`. **Never touch the management
-interface** — the one carrying your default route: it is your link to the box.
+작업은 전용 인터페이스 `lab0`에서 진행합니다. **관리 인터페이스는 절대 건드리지
+마세요**. 기본 경로가 설정된 인터페이스이며 머신에 접속하는 통로입니다.
 
-The point: netplan is declarative, you describe the wanted state in YAML instead
-of chaining `ip` commands. Writing the file is not enough: until it has been
-rendered to the network backend, nothing changes on the machine. And getting that
-content wrong on a remote host means losing your hand on it.
+핵심은 netplan이 선언형 도구라는 점입니다. `ip` 명령어를 연달아 실행하는 대신 원하는
+상태를 YAML로 기술합니다. 파일을 작성하는 것만으로는 충분하지 않으며, 네트워크
+백엔드에 반영(렌더링)하기 전까지는 머신에 아무 변화도 일어나지 않습니다. 또한 원격
+호스트에서 내용을 잘못 작성하면 머신에 대한 제어권을 잃을 수 있습니다.
 
-Method in the companion guide:
+연계 가이드의 방법 안내(영문):
 https://www.stephane-robert.info/en/docs/linux/networking/netplan/
 
-## What is asked
+## 과제 내용
 
-### Mission
+### 미션
 
-Configure a static IP and a static route with netplan on a dedicated interface.
+netplan을 사용해 전용 인터페이스에 정적 IP와 정적 경로를 구성하세요.
 
-### Goal (expected state)
+### 목표 (기대 상태)
 
-1. `/etc/netplan/99-lab.yaml` declares `lab0` (dummy) with `192.0.2.50/24` and a
-   route to `198.51.100.0/24 via 192.0.2.1`.
-2. `lab0` carries `192.0.2.50` live.
-3. The route to `198.51.100.0/24` is present.
+1. `/etc/netplan/99-lab.yaml` 파일에 `lab0`(dummy) 인터페이스의 `192.0.2.50/24` 주소와
+   `198.51.100.0/24 via 192.0.2.1` 경로가 선언되어 있습니다.
+2. `lab0` 인터페이스에 `192.0.2.50` 주소가 실제로 활성화되어 있습니다.
+3. `198.51.100.0/24` 대역으로 가는 경로가 존재합니다.
 
-### Constraints
+### 제약 조건
 
-- **Never touch the management interface** — the one carrying your default route. Work on `lab0`.
-- Config file `0600`; apply with `netplan apply`.
-- Validation reads the netplan file, `ip addr` and `ip route`.
+- **관리 인터페이스는 절대 건드리지 마세요** — 기본 경로가 설정된 인터페이스입니다. `lab0`에서만 작업하세요.
+- 설정 파일 권한은 `0600`으로 맞추고 `netplan apply`로 적용하세요.
+- 검증 과정에서는 netplan 설정 파일, `ip addr`, `ip route` 출력을 확인합니다.
 
-### Validation
+### 검증
 
 ```bash
 dsoxlab check lfcs-netplan-static

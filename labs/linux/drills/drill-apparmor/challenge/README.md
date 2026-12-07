@@ -1,24 +1,25 @@
-# AppArmor, the other MAC
+# AppArmor, 또 하나의 MAC
 
-## The situation
+## 상황
 
-Debian and Ubuntu do not use SELinux: they use **AppArmor**. Same goal, confining
-a program to what it legitimately needs, but a different model. AppArmor binds a
-profile to a **path**, where SELinux labels every object.
+Debian과 Ubuntu는 SELinux 대신 **AppArmor**를 사용합니다. 프로그램이 정당하게 필요한
+범위 안에서만 동작하도록 격리한다는 목표는 같지만, 접근 모델이 다릅니다. SELinux가
+모든 객체에 레이블을 붙이는 반면, AppArmor는 프로파일을 **경로**에 연결합니다.
 
-A profile can be loaded and protect nothing at all: there is a mode in which it
-only takes notes. That illusion of protection is what this drill hunts.
+프로파일이 로드되어 있더라도 실제로는 아무것도 보호하지 않을 수 있습니다. 위반 사항을
+차단하지 않고 기록만 남기는 모드가 존재하기 때문입니다. 이 드릴은 바로 이러한 '보호되고
+있다는 착각'을 바로잡는 훈련입니다.
 
-**Stopwatch**: 4 tasks, 15 minutes, no hints. LFCS only; RHEL has SELinux,
-drilled in `drill-selinux`.
+**시간 제한**: 4개 과제, 15분, 힌트 없음. LFCS 전용이며, RHEL은 SELinux를 사용하므로
+`drill-selinux`에서 따로 훈련합니다.
 
-Read the subject: `dsoxlab challenge drill-apparmor`.
+`dsoxlab challenge drill-apparmor` 명령으로 과제 내용을 확인하세요.
 
-## Drill — AppArmor
+## 드릴 — AppArmor
 
-**Format**: 4 tasks, 100 points, 15 minutes. **No hints.**
+**형식**: 4개 과제, 100점, 15분. **힌트 없음.**
 
-Three profiles are currently in the wrong mode.
+현재 세 개의 프로파일이 잘못된 모드로 설정되어 있습니다.
 
 ```bash
 dsoxlab check drill-apparmor
@@ -26,26 +27,27 @@ dsoxlab check drill-apparmor
 
 ---
 
-### Task 1 — AppArmor is up (25 pts)
+### 과제 1 — AppArmor 정상 동작 확인 (25 pts)
 
-The **`apparmor`** service must be **enabled**, and profiles must be loaded.
+**`apparmor`** 서비스는 **활성화(enabled)** 상태여야 하며, 프로파일이 로드되어 있어야
+합니다.
 
-### Task 2 — ping, under watch (25 pts)
+### 과제 2 — ping 감시 모드 전환 (25 pts)
 
-The **`ping`** profile must be in **complain** mode: it logs violations without
-blocking them.
+**`ping`** 프로파일은 **`complain` 모드(경고 기록)** 상태여야 합니다. 위반 사항을
+차단하지 않고 로그에만 기록합니다.
 
-### Task 3 — man, enforced (25 pts)
+### 과제 3 — man 강제 모드 적용 (25 pts)
 
-The **`man`** profile must be in **enforce** mode.
+**`man`** 프로파일은 **`enforce` 모드(강제)** 상태여야 합니다.
 
-### Task 4 — tcpdump, enforced (25 pts)
+### 과제 4 — tcpdump 강제 모드 적용 (25 pts)
 
-The **`tcpdump`** profile must be in **enforce** mode.
+**`tcpdump`** 프로파일은 **`enforce` 모드(강제)** 상태여야 합니다.
 
 ---
 
-## Validate
+## 검증
 
 ```bash
 dsoxlab check drill-apparmor

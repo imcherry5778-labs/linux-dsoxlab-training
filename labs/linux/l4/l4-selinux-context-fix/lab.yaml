@@ -1,17 +1,17 @@
 id: l4-selinux-context-fix
-title: "Fix a file's SELinux context, persistently"
-description: "Give a custom web directory the httpd_sys_content_t type with semanage fcontext + restorecon so it survives a relabel/reboot — proven by ls -Z and the fcontext rule."
+title: "파일 SELinux 컨텍스트 영구 수정"
+description: "사용자 정의 웹 디렉터리에 semanage fcontext와 restorecon으로 httpd_sys_content_t 타입을 지정해 재레이블링과 재부팅 후에도 유지되도록 설정합니다. ls -Z와 fcontext 규칙으로 검증합니다."
 section: l4
 lab_type: lab
 level: l4
 track:
-  - securiser
+- securiser
 skills:
-  - selinux
-  - semanage
-  - fcontext
-  - restorecon
-  - file-contexts
+- selinux
+- semanage
+- fcontext
+- restorecon
+- file-contexts
 difficulty: intermediate
 estimated_time: 25m
 runtime:
@@ -22,17 +22,17 @@ runtime:
   default: rhel
   snapshot_required: false
   targets:
-    - name: rhel
-      host: alma-rhcsa-1.lab
-      label_en: "AlmaLinux 10 (SELinux enforcing, semanage fcontext)"
-      label_fr: "AlmaLinux 10 (SELinux enforcing, semanage fcontext)"
+  - name: rhel
+    host: alma-rhcsa-1.lab
+    label_en: "AlmaLinux 10 (SELinux enforcing, semanage fcontext)"
+    label_fr: "AlmaLinux 10 (SELinux enforcing, semanage fcontext)"
 distros:
-  - rhel10
-  - almalinux10
+- rhel10
+- almalinux10
 doc_url: https://www.stephane-robert.info/docs/securiser/durcissement/selinux/
 validation:
   functional: true
   security: true
   persistence_after_reboot: true
 certification_tags:
-  - rhcsa
+- rhcsa

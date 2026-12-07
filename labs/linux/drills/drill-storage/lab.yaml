@@ -1,18 +1,18 @@
 id: drill-storage
-title: "Drill — partitions, LVM and swap under exam conditions"
-description: "5 tasks, 100 points, 25 minutes, no hints: partition a disk in GPT, build an LVM stack, mount by UUID persistently, add swap, and extend a logical volume online. Playable on RHEL or Debian — parted, LVM and XFS are identical."
+title: "드릴 — 파티션·LVM·스왑 실전 (시험 조건)"
+description: "5개 과제, 100점, 25분, 힌트 없음: 디스크를 GPT로 파티셔닝하고, LVM 스택을 구성하며, UUID로 영구 마운트하고, 스왑을 추가한 뒤 논리 볼륨(LV)을 온라인 확장합니다. RHEL과 Debian 모두에서 parted, LVM, XFS가 동일하게 동작합니다."
 section: drills
 lab_type: challenge
 level: l2
 track:
-  - stockage
+- stockage
 skills:
-  - partitioning-gpt
-  - lvm
-  - filesystems-xfs
-  - fstab
-  - swap
-  - online-resize
+- partitioning-gpt
+- lvm
+- filesystems-xfs
+- fstab
+- swap
+- online-resize
 difficulty: advanced
 estimated_time: 25m
 
@@ -27,27 +27,27 @@ runtime:
   default: rhel
   snapshot_required: false
   targets:
-    - name: rhel
-      host: alma-rhcsa-1.lab
-      label_en: "AlmaLinux 10 (RHCSA) — /dev/vdb"
-      label_fr: "AlmaLinux 10 (RHCSA) — /dev/vdb"
-    - name: ubuntu
-      host: ubuntu-lfcs-1.lab
-      label_en: "Ubuntu 24.04 (LFCS) — /dev/vdb"
-      label_fr: "Ubuntu 24.04 (LFCS) — /dev/vdb"
+  - name: rhel
+    host: alma-rhcsa-1.lab
+    label_en: "AlmaLinux 10 (RHCSA) — /dev/vdb"
+    label_fr: "AlmaLinux 10 (RHCSA) — /dev/vdb"
+  - name: ubuntu
+    host: ubuntu-lfcs-1.lab
+    label_en: "Ubuntu 24.04 (LFCS) — /dev/vdb"
+    label_fr: "Ubuntu 24.04 (LFCS) — /dev/vdb"
 
 distros:
-  - almalinux10
-  - rhel10
-  - ubuntu24.04
-  - debian12
+- almalinux10
+- rhel10
+- ubuntu24.04
+- debian12
 doc_url: https://www.stephane-robert.info/docs/admin-serveurs/linux/stockage/lvm/
 validation:
   functional: true
   security: false
   persistence_after_reboot: true
 certification_tags:
-  - rhcsa
-  - lfcs
+- rhcsa
+- lfcs
 
 exam_passing_score: 70
