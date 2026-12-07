@@ -370,7 +370,7 @@ sudo -u pierre rm /srv/chantier/plan.md
 rm: cannot remove '/srv/chantier/plan.md': Operation not permitted
 ```
 
-권한 모드가 `3770`(set-GID의 `2` + sticky 비트의 `1`)으로 바뀌었습니다. `man chmod`는 sticky 비트를 *제한 삭제 플래그(restricted deletion flag)*라고 부르며, 비특권 사용자가 파일 소유자나 디렉터리 소유자가 아닌 한 해당 디렉터리 안의 파일을 삭제하거나 이름을 바꾸지 못하도록 막는 기능으로 정의합니다. 따라서 각 구성원은 자신의 파일만 관리할 수 있게 됩니다.
+권한 모드가 `3770`(set-GID의 `2` + sticky 비트의 `1`)으로 바뀌었습니다. `man chmod`는 sticky 비트를 제한 삭제 플래그(*restricted deletion flag*)라고 부르며, 비특권 사용자가 파일 소유자나 디렉터리 소유자가 아닌 한 해당 디렉터리 안의 파일을 삭제하거나 이름을 바꾸지 못하도록 막는 기능으로 정의합니다. 따라서 각 구성원은 자신의 파일만 관리할 수 있게 됩니다.
 
 ```bash
 sudo -u pierre sh -c 'umask 007; touch /srv/chantier/relecture.md'

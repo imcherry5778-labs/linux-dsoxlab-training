@@ -44,10 +44,14 @@ KNOWN_CRITERIA_LANG_KEYS = frozenset({"id", "label", "lessons"})
 
 HANGUL_RE = re.compile(r"[\uac00-\ud7a3]")
 URL_RE = re.compile(r"https?://[^\s<>)\"']+")
-UNIT_RE = re.compile(r"\b(KiB|MiB|GiB|TiB)\b")
+UNIT_RE = re.compile(r"(?<![A-Za-z])(KiB|MiB|GiB|TiB)(?![A-Za-z])")
 # Detect Korean particle directly attached after dynamic f-string placeholder:
 # e.g. f"'{value}'는 ..." or f"{name}을 ..."
-DYNAMIC_PARTICLE_RE = re.compile(r"\}(?:['\"`])?(?:은|는|이|가|을|를|과|와)(?:\s|[.,!?:;]|$)")
+DYNAMIC_PARTICLE_RE = re.compile(
+    r"\}(?:['\"`])?(?:은|는|이|가|을|를|과|와|으로|로|이랑|랑)(?:\s|[.,!?:;'\"`]|$)"
+)
+# CommonMark broken single-asterisk italic emphasis in rendered text tokens
+ORPHAN_ITALIC_RE = re.compile(r"(?<!\*)\*[^*\s][^*]*\*(?!\*)")
 # Detect technical inline code tokens that must survive verbatim into Korean translation
 TECH_CODE_RE = re.compile(
     r"^(?:/[A-Za-z0-9._/+~*:-]+|--[a-z0-9-]+|[A-Za-z0-9._-]+\.lab|<value>|"
@@ -111,11 +115,19 @@ def collect_avoid_terms(glossary: dict[str, Any]) -> list[tuple[str, str]]:
     return pairs
 
 
+AVOID_EXEMPTIONS: dict[str, tuple[str, ...]] = {
+    "프로파일": ("프로파일링",),
+}
+
+
 def check_avoid_terms(
     text: str, avoid_pairs: list[tuple[str, str]], rel_path: str, issues: list[Issue]
 ) -> None:
     for bad, preferred in avoid_pairs:
-        if bad in text:
+        haystack = text
+        for exempt in AVOID_EXEMPTIONS.get(bad, ()):
+            haystack = haystack.replace(exempt, "")
+        if bad in haystack:
             issues.append(
                 Issue(
                     "ERROR",
@@ -184,8 +196,8 @@ def _extract_md_structure(md: MarkdownIt, text: str) -> dict[str, Any]:
                     # Check bare URLs in text
                     for m in URL_RE.findall(content):
                         links.add(m.rstrip(".,;:"))
-                    # CommonMark broken emphasis detection: literal ** or __ in rendered text
-                    if "**" in content or "__" in content:
+                    # CommonMark broken emphasis detection: literal **, __, or *...* in rendered text
+                    if "**" in content or "__" in content or ORPHAN_ITALIC_RE.search(content):
                         orphan_emphasis.append((line_no, content.strip()[:100]))
 
     return {
@@ -576,6 +588,39 @@ def lint_hints_yaml(
         check_avoid_terms(decoded, avoid_pairs, f"{rel}#hint{idx}", issues)
 
 
+def _normalize_dynamic_expr(node: ast.AST) -> str:
+    """Unparse a dynamic expression while normalizing localized fallback string literals."""
+
+    class _Norm(ast.NodeTransformer):
+        def visit_BoolOp(self, n: ast.BoolOp) -> ast.AST:
+            if isinstance(n.op, ast.Or):
+                new_vals = [
+                    ast.Constant(value="<STR>")
+                    if isinstance(v, ast.Constant) and isinstance(v.value, str)
+                    else self.visit(v)
+                    for v in n.values
+                ]
+                return ast.copy_location(ast.BoolOp(op=n.op, values=new_vals), n)
+            return self.generic_visit(n)
+
+        def visit_IfExp(self, n: ast.IfExp) -> ast.AST:
+            test = self.visit(n.test)
+            body = (
+                ast.Constant(value="<STR>")
+                if isinstance(n.body, ast.Constant) and isinstance(n.body.value, str)
+                else self.visit(n.body)
+            )
+            orelse = (
+                ast.Constant(value="<STR>")
+                if isinstance(n.orelse, ast.Constant) and isinstance(n.orelse.value, str)
+                else self.visit(n.orelse)
+            )
+            return ast.copy_location(ast.IfExp(test=test, body=body, orelse=orelse), n)
+
+    cloned = _Norm().visit(ast.parse(ast.unparse(node), mode="eval").body)
+    return ast.unparse(cloned)
+
+
 def _extract_dynamic_exprs(node: ast.AST) -> set[str]:
     """Extract all dynamic Python expressions in a message() arg (f-strings, BinOp, IfExp)."""
     exprs: set[str] = set()
@@ -586,18 +631,18 @@ def _extract_dynamic_exprs(node: ast.AST) -> set[str]:
         if isinstance(n, ast.JoinedStr):
             for v in n.values:
                 if isinstance(v, ast.FormattedValue):
-                    exprs.add(ast.unparse(v.value))
+                    exprs.add(_normalize_dynamic_expr(v.value))
             return
         if isinstance(n, ast.BinOp) and isinstance(n.op, ast.Add):
             visit(n.left)
             visit(n.right)
             return
         if isinstance(n, ast.IfExp):
-            exprs.add(ast.unparse(n.test))
+            exprs.add(_normalize_dynamic_expr(n.test))
             visit(n.body)
             visit(n.orelse)
             return
-        exprs.add(ast.unparse(n))
+        exprs.add(_normalize_dynamic_expr(n))
 
     visit(node)
     return exprs
@@ -627,18 +672,17 @@ def _check_fstring_particles(node: ast.AST, loc: str, issues: list[Issue]) -> No
                 )
 
 
-def lint_test_functional(
-    lab_dir: Path,
+def lint_python_messages_file(
+    py_path: Path,
     repo_root: Path,
     avoid_pairs: list[tuple[str, str]],
     issues: list[Issue],
     require_ko: bool = False,
 ) -> None:
-    tf = lab_dir / "challenge" / "tests" / "test_functional.py"
-    if not tf.is_file():
+    if not py_path.is_file():
         return
-    rel = str(tf.relative_to(repo_root))
-    src = tf.read_text(encoding="utf-8")
+    rel = str(py_path.relative_to(repo_root))
+    src = py_path.read_text(encoding="utf-8")
     try:
         tree = ast.parse(src, filename=rel)
     except SyntaxError as exc:
@@ -693,6 +737,49 @@ def lint_test_functional(
         _check_fstring_particles(ko_node, loc, issues)
 
 
+def lint_test_functional(
+    lab_dir: Path,
+    repo_root: Path,
+    avoid_pairs: list[tuple[str, str]],
+    issues: list[Issue],
+    require_ko: bool = False,
+) -> None:
+    lint_python_messages_file(
+        lab_dir / "challenge" / "tests" / "test_functional.py",
+        repo_root,
+        avoid_pairs,
+        issues,
+        require_ko=require_ko,
+    )
+
+
+def lint_root_readme_ko(
+    repo_root: Path,
+    md: MarkdownIt,
+    avoid_pairs: list[tuple[str, str]],
+    issues: list[Issue],
+) -> None:
+    ko_p = repo_root / "README.ko.md"
+    if not ko_p.is_file():
+        return
+    rel = "README.ko.md"
+    ko_text = ko_p.read_text(encoding="utf-8")
+    if not HANGUL_RE.search(ko_text):
+        issues.append(Issue("ERROR", rel, "no_hangul", "한국어 텍스트가 감지되지 않았습니다."))
+        return
+    ko_s = _extract_md_structure(md, ko_text)
+    for line_no, snippet in ko_s["orphan_emphasis"]:
+        issues.append(
+            Issue(
+                "ERROR",
+                f"{rel}:{line_no}",
+                "broken_commonmark_emphasis",
+                f"markdown-it-py 렌더링 후 고아 강조 기호(**, __, *) 잔존: {snippet!r}",
+            )
+        )
+    check_avoid_terms(ko_s["prose"], avoid_pairs, rel, issues)
+
+
 def discover_labs(repo_root: Path) -> list[tuple[str, Path]]:
     labs: list[tuple[str, Path]] = []
     for ly in sorted((repo_root / "labs").rglob("lab.yaml")):
@@ -726,10 +813,19 @@ def main() -> int:
     md = MarkdownIt("commonmark").enable("table")
 
     issues: list[Issue] = []
+    selected = set(args.labs) if args.labs else None
     lint_meta_ko(repo_root, avoid_pairs, issues)
+    if selected is None:
+        lint_root_readme_ko(repo_root, md, avoid_pairs, issues)
+        lint_python_messages_file(
+            repo_root / "conftest.py",
+            repo_root,
+            avoid_pairs,
+            issues,
+            require_ko=args.strict_completeness or args.phase1_completeness,
+        )
 
     all_labs = discover_labs(repo_root)
-    selected = set(args.labs) if args.labs else None
     checked_labs = 0
     ko_labs = 0
 

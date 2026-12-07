@@ -1,4 +1,4 @@
 id: drill-apparmor
 title: "드릴 — AppArmor 실전 (시험 조건)"
-description: "4개 과제, 100점, 15분, 힌트 없음: AppArmor 실행 상태를 확인하고, 프로파일 하나를 complain 모드(경고 기록)로 전환하며, 다른 두 프로파일을 enforce 모드(강제)로 복원합니다. LFCS 전용입니다(RHEL은 SELinux를 사용하므로 drill-selinux 참고)."
+description: "4개 과제, 100점, 15분, 힌트 없음: AppArmor 실행 상태를 확인하고, 프로필 하나를 complain 모드(경고 기록)로 전환하며, 다른 두 프로필을 enforce 모드(강제)로 복원합니다. LFCS 전용입니다(RHEL은 SELinux를 사용하므로 drill-selinux 참고)."
 doc_url: "https://www.stephane-robert.info/en/docs/linux/secure/apparmor/"

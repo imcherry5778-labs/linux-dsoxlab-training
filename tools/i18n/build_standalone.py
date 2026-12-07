@@ -265,6 +265,15 @@ def _branch_exists(repo_root: Path, branch: str) -> bool:
     return res.returncode == 0
 
 
+def _remote_branch_exists(repo_root: Path, branch: str, remote: str = "origin") -> bool:
+    res = _run(
+        ["git", "show-ref", "--verify", f"refs/remotes/{remote}/{branch}"],
+        cwd=repo_root,
+        check=False,
+    )
+    return res.returncode == 0
+
+
 def _sync_worktree_to_source(wt: Path, source_sha: str) -> None:
     """Reset worktree files to exact tree of `source_sha` while keeping current branch HEAD."""
     # Remove tracked files not in source_sha, then checkout all tracked files from source_sha
@@ -314,6 +323,13 @@ def main() -> int:
             else:
                 if _branch_exists(repo_root, args.branch):
                     _run(["git", "worktree", "add", str(wt), args.branch], cwd=repo_root)
+                    created_wt = True
+                    _sync_worktree_to_source(wt, source_sha)
+                elif _remote_branch_exists(repo_root, args.branch):
+                    _run(
+                        ["git", "worktree", "add", "-b", args.branch, str(wt), f"origin/{args.branch}"],
+                        cwd=repo_root,
+                    )
                     created_wt = True
                     _sync_worktree_to_source(wt, source_sha)
                 else:

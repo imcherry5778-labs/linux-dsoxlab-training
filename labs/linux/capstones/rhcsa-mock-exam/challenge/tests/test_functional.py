@@ -152,7 +152,7 @@ def test_04_swapfile_active_persistent(srv1):
     assert "/swapfile" in actifs, message(
         en=f"/swapfile not activated through swapon. Active swaps: {actifs or 'none'}",
         fr=f"/swapfile pas activé via swapon. Swaps actifs : {actifs or 'aucun'}",
-        ko=f"/swapfile이 swapon으로 활성화되지 않았습니다. 활성 스왑: {actifs or 'none'}",
+        ko=f"/swapfile이 swapon으로 활성화되지 않았습니다. 활성 스왑: {actifs or '없음'}",
     )
     # Persistant
     fstab = srv1.file("/etc/fstab").content_string
@@ -435,7 +435,7 @@ def test_09_srv1_static_ip_hostname_firewall_8080(srv1):
     assert "8080/tcp" in fw.stdout.split(), message(
         en=f"Port 8080/tcp not permanently open. Ports read: {fw.stdout.strip() or 'none'}",
         fr=f"Port 8080/tcp pas ouvert permanent. Ports lus : {fw.stdout.strip() or 'aucun'}",
-        ko=f"8080/tcp 포트가 영구적으로 열려 있지 않습니다. 확인된 포트: {fw.stdout.strip() or 'none'}",
+        ko=f"8080/tcp 포트가 영구적으로 열려 있지 않습니다. 확인된 포트: {fw.stdout.strip() or '없음'}",
     )
 
 
