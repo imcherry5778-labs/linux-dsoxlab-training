@@ -214,7 +214,7 @@ IP는 기존과 동일하게(`10.10.30.11`~`.13`) 재할당되며 `ssh_config`�
 | `l3-app-constraints` | limits.d로 사용자별 열린 파일 수 제한 설정 | l3 | LFCS | vm | [가이드 (영문)](https://www.stephane-robert.info/en/docs/linux/operate/processes/resource-limits/) |
 | `l3-sysctl-persist` | sysctl.d로 커널 매개변수 영구 보안 강화 | l3 | RHCSA | vm | [가이드 (영문)](https://www.stephane-robert.info/en/docs/linux/secure/sysctl/) |
 | `l3-process-signals-priority` | Nice로 서비스 스케줄링 우선순위 낮추기 | l3 | LFCS | vm | [가이드 (영문)](https://www.stephane-robert.info/en/docs/linux/operate/processes/) |
-| `l3-tuned-profile` | tuned 성능 프로파일 적용 및 영구화 | l3 | RHCSA | vm | [가이드 (영문)](https://www.stephane-robert.info/en/docs/linux/operate/tuned/) |
+| `l3-tuned-profile` | tuned 성능 프로필 적용 및 영구화 | l3 | RHCSA | vm | [가이드 (영문)](https://www.stephane-robert.info/en/docs/linux/operate/tuned/) |
 | `l3-fs-readonly-recover` | fstab 오류로 인한 읽기 전용 마운트 복구 | l3 | RHCSA · LFCS | vm | [가이드 (영문)](https://www.stephane-robert.info/en/docs/linux/troubleshoot/read-only-filesystem/) |
 | `l3-ssh-access-recovery` | 손상된 sshd 설정 복구 및 접속 차단 방지 | l3 | RHCSA · LFCS | vm | [가이드 (영문)](https://www.stephane-robert.info/en/docs/linux/troubleshoot/lost-ssh-access/) |
 

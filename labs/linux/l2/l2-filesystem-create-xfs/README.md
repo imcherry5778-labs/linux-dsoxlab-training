@@ -323,7 +323,7 @@ sudo mount -a
 mount: /mnt/labo-xfs: can't find UUID=c58910f2-1557-466f-9ee7-6e75299d7e39.
 ```
 
-바로 이 메시지가 부팅 과정에서 머신을 *긴급 모드(emergency mode)*로 빠뜨리는 원인입니다. `findmnt --verify`는 종료 코드 1과 함께 `required source`라는 문구로 이를 냉정하게 짚어 줍니다. `nofail`이 없으므로 이 줄은 **부팅을 차단하는** 치명적 오류입니다.
+바로 이 메시지가 부팅 과정에서 머신을 긴급 모드(*emergency mode*)로 빠뜨리는 원인입니다. `findmnt --verify`는 종료 코드 1과 함께 `required source`라는 문구로 이를 냉정하게 짚어 줍니다. `nofail`이 없으므로 이 줄은 **부팅을 차단하는** 치명적 오류입니다.
 
 세 번째 사례는 더 교묘합니다. 장치 자체는 존재하지만 선언이 잘못된 경우, 즉 UUID는 맞는데 XFS 파일 시스템에 유형을 `ext4`로 적은 경우입니다.
 

@@ -150,9 +150,9 @@ def test_04_swapfile_active_persistent(srv1):
     # « /swapfile2 » resté d'un autre essai.
     actifs = [x.strip() for x in swap.stdout.splitlines() if x.strip()]
     assert "/swapfile" in actifs, message(
-        en=f"/swapfile이 swapon으로 활성화되지 않았습니다. 활성 스왑: {actifs or 'none'}",
+        en=f"/swapfile이 swapon으로 활성화되지 않았습니다. 활성 스왑: {actifs or '없음'}",
         fr=f"/swapfile pas activé via swapon. Swaps actifs : {actifs or 'aucun'}",
-        ko=f"/swapfile이 swapon으로 활성화되지 않았습니다. 활성 스왑: {actifs or 'none'}",
+        ko=f"/swapfile이 swapon으로 활성화되지 않았습니다. 활성 스왑: {actifs or '없음'}",
     )
     # Persistant
     fstab = srv1.file("/etc/fstab").content_string
@@ -433,9 +433,9 @@ def test_09_srv1_static_ip_hostname_firewall_8080(srv1):
     # marquerait les 6 points sans avoir ouvert le bon port (red team du
     # 2026-09-15, même défaut relevé sur les deux capstones).
     assert "8080/tcp" in fw.stdout.split(), message(
-        en=f"8080/tcp 포트가 영구적으로 열려 있지 않습니다. 확인된 포트: {fw.stdout.strip() or 'none'}",
+        en=f"8080/tcp 포트가 영구적으로 열려 있지 않습니다. 확인된 포트: {fw.stdout.strip() or '없음'}",
         fr=f"Port 8080/tcp pas ouvert permanent. Ports lus : {fw.stdout.strip() or 'aucun'}",
-        ko=f"8080/tcp 포트가 영구적으로 열려 있지 않습니다. 확인된 포트: {fw.stdout.strip() or 'none'}",
+        ko=f"8080/tcp 포트가 영구적으로 열려 있지 않습니다. 확인된 포트: {fw.stdout.strip() or '없음'}",
     )
 
 

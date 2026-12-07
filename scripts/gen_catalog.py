@@ -197,11 +197,23 @@ def _rendered(path: Path, block: str) -> str:
 TARGETS = {"README.md": "en", "README.fr.md": "fr", "README.ko.md": "ko"}
 
 
+def _effective_lang(path: Path, default_lang: str) -> str:
+    """Use 'ko' for README.md when overlaid by ko-standalone (Korean heading)."""
+    if default_lang == "en" and path.name == "README.md" and path.exists():
+        first_line = path.read_text(encoding="utf-8").splitlines()[0]
+        if any("\uac00" <= ch <= "\ud7a3" for ch in first_line):
+            return "ko"
+    return default_lang
+
+
 def _check() -> int:
     stale = []
     for name, lang in TARGETS.items():
         path = ROOT / name
-        if path.read_text(encoding="utf-8") != _rendered(path, _table(lang)):
+        if not path.exists():
+            continue
+        eff = _effective_lang(path, lang)
+        if path.read_text(encoding="utf-8") != _rendered(path, _table(eff)):
             stale.append(name)
     if stale:
         print(
@@ -220,7 +232,8 @@ def _write() -> None:
         path = ROOT / name
         if not path.exists():
             continue
-        path.write_text(_rendered(path, _table(lang)), encoding="utf-8")
+        eff = _effective_lang(path, lang)
+        path.write_text(_rendered(path, _table(eff)), encoding="utf-8")
     print("catalogue régénéré dans README.md, README.fr.md et README.ko.md")
 
 

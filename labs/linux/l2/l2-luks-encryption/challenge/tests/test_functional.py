@@ -88,11 +88,11 @@ def test_crypttab_declared(host):
     assert "coffre" in noms, message(
         en="/etc/crypttab에 볼륨을 등록하세요 "
         "(coffre UUID=… /root/luks.key luks). 등록된 매핑: "
-        f"{sorted(noms) or 'none'}.",
+        f"{sorted(noms) or '없음'}.",
         fr="Déclarez le volume dans /etc/crypttab "
         "(coffre UUID=... /root/luks.key luks). Mappings déclarés : "
         f"{sorted(noms) or 'aucun'}.",
         ko="/etc/crypttab에 볼륨을 등록하세요 "
         "(coffre UUID=… /root/luks.key luks). 등록된 매핑: "
-        f"{sorted(noms) or 'none'}.",
+        f"{sorted(noms) or '없음'}.",
     )

@@ -2,7 +2,7 @@
   "schema_version": 1,
   "glossary_version": "1.0.0",
   "upstream_commit": "4831af9f6de5d757fbf2b82982c7c4f873f94de6",
-  "updated_at": "2026-12-07T13:30:51Z",
+  "updated_at": "2026-12-07T14:28:36Z",
   "files": {
     "meta.ko.yml": {
       "kind": "meta",
@@ -10,6 +10,13 @@
       "en_sha256": "237c6a16da3873bc615910741d59d709b1089ddc1d4ddcf38594afb6c81c26a7",
       "source_fr": "meta.fr.yml",
       "fr_sha256": "5fdada0d7a87de0cc2d121bfb9973ba5eb5449d2bb4be0a810791814a3eaf219"
+    },
+    "README.ko.md": {
+      "kind": "root_readme",
+      "source_en": "README.md",
+      "en_sha256": "b97becd3a7135f7e0ab937e0ad2c4e37757590cc81feec67ddf6d6a3053a250b",
+      "source_fr": "README.fr.md",
+      "fr_sha256": "bf0626a3d594de30d2e41eb8fc2a039838c774f615a84cebcfc11b499d3246b0"
     },
     "labs/linux/capstones/capstone-mise-en-production/lab.ko.yaml": {
       "kind": "lab_meta",
@@ -373,7 +380,7 @@
     "labs/linux/ebpf/ebpf-durcir-sysctl/challenge/hints.yaml#text_ko": {
       "kind": "hints",
       "source_en": "labs/linux/ebpf/ebpf-durcir-sysctl/challenge/hints.yaml",
-      "en_sha256": "e25fb20079c9c1d90f115ce03fa32520817496a401b5a326bb07719146cbfee5"
+      "en_sha256": "b761c3817cb16ed75365546c5d00eda32a52a9955f9c42bc5eb0cdde37519fd1"
     },
     "labs/linux/ebpf/ebpf-durcir-sysctl/challenge/tests/test_functional.py#ko": {
       "kind": "test_messages",
@@ -404,7 +411,7 @@
     "labs/linux/ebpf/ebpf-inventaire-bpftool/challenge/hints.yaml#text_ko": {
       "kind": "hints",
       "source_en": "labs/linux/ebpf/ebpf-inventaire-bpftool/challenge/hints.yaml",
-      "en_sha256": "aad41d9feb719778d7bea47f6f6d3e13ec909e49e4e0ba65fb482eebb4d6c0fb"
+      "en_sha256": "f864889a07fcccea9cd970e11e4087dc30dac333abff357a5ad03d0de9d17a31"
     },
     "labs/linux/ebpf/ebpf-inventaire-bpftool/challenge/tests/test_functional.py#ko": {
       "kind": "test_messages",
@@ -435,7 +442,7 @@
     "labs/linux/ebpf/ebpf-tracer-bcc/challenge/hints.yaml#text_ko": {
       "kind": "hints",
       "source_en": "labs/linux/ebpf/ebpf-tracer-bcc/challenge/hints.yaml",
-      "en_sha256": "3983d74ed674a1a90cdd6533d4ef0c6fa72700a1f5e2d08516eba3649984aacb"
+      "en_sha256": "2ed7153c7ad71dee7ca7a90efa40567091d90ec093cb27cfc2cb82c5e7b73cb4"
     },
     "labs/linux/ebpf/ebpf-tracer-bcc/challenge/tests/test_functional.py#ko": {
       "kind": "test_messages",
@@ -466,7 +473,7 @@
     "labs/linux/l1/l1-bash-script/challenge/hints.yaml#text_ko": {
       "kind": "hints",
       "source_en": "labs/linux/l1/l1-bash-script/challenge/hints.yaml",
-      "en_sha256": "bc7cd3b845b58911a63c056bd5ec2b78b626507d91efd849f580452b98e0d16d"
+      "en_sha256": "16fedd3f489208120f374b8247ae3a0e2c4565f2a4cae3a6a9c952d70fbaf0cd"
     },
     "labs/linux/l1/l1-bash-script/challenge/tests/test_functional.py#ko": {
       "kind": "test_messages",
@@ -497,7 +504,7 @@
     "labs/linux/l1/l1-choose-distro/challenge/hints.yaml#text_ko": {
       "kind": "hints",
       "source_en": "labs/linux/l1/l1-choose-distro/challenge/hints.yaml",
-      "en_sha256": "137c75831927dcc4839f15a2b7ec45e3eff83de29b56c2cdd25c22e83fa66926"
+      "en_sha256": "578a954e32eb7106b1ee5258193b2edd427f1777b25e25cf88f8705148c3edc6"
     },
     "labs/linux/l1/l1-choose-distro/challenge/tests/test_functional.py#ko": {
       "kind": "test_messages",
@@ -528,7 +535,7 @@
     "labs/linux/l1/l1-discover-linux-map/challenge/hints.yaml#text_ko": {
       "kind": "hints",
       "source_en": "labs/linux/l1/l1-discover-linux-map/challenge/hints.yaml",
-      "en_sha256": "4f487b7ca48aba68b7fe9631926d9c79175e277ab36edc312b40b2c1e0e95a14"
+      "en_sha256": "d11da40c0797dfb6acd5bd0b46d70ded151f9e862587d5429aa3dd0d81ce1774"
     },
     "labs/linux/l1/l1-discover-linux-map/challenge/tests/test_functional.py#ko": {
       "kind": "test_messages",
@@ -559,7 +566,7 @@
     "labs/linux/l1/l1-env-profiles/challenge/hints.yaml#text_ko": {
       "kind": "hints",
       "source_en": "labs/linux/l1/l1-env-profiles/challenge/hints.yaml",
-      "en_sha256": "4f2bfd226d1d9360e33ecf526d0ba62cfc25fc1d7ab09eb70d72bee9d835d6e0"
+      "en_sha256": "f8b0d96b514de44cd1ea1d8857583f0244be0d260676573763a0110990093f73"
     },
     "labs/linux/l1/l1-env-profiles/challenge/tests/test_functional.py#ko": {
       "kind": "test_messages",
@@ -590,7 +597,7 @@
     "labs/linux/l1/l1-find-files/challenge/hints.yaml#text_ko": {
       "kind": "hints",
       "source_en": "labs/linux/l1/l1-find-files/challenge/hints.yaml",
-      "en_sha256": "eff21102a27edf6bb70c20389b43ec293d04b177b7ecf668cf6ffe7a93668af2"
+      "en_sha256": "c177dc1eb8aaa7e975e435d7f2045eca531398be4a047a7e497998a9690f91d8"
     },
     "labs/linux/l1/l1-find-files/challenge/tests/test_functional.py#ko": {
       "kind": "test_messages",
@@ -621,7 +628,7 @@
     "labs/linux/l1/l1-first-terminal/challenge/hints.yaml#text_ko": {
       "kind": "hints",
       "source_en": "labs/linux/l1/l1-first-terminal/challenge/hints.yaml",
-      "en_sha256": "65df0d43f47316014fee3ead80021ecd7ab8abf277559bc20033dcd4aa2ba635"
+      "en_sha256": "c13c706f57223b65fa0ce927ac5d502afb7a1a0d0652fb472c2d58fdff1f0f52"
     },
     "labs/linux/l1/l1-first-terminal/challenge/tests/test_functional.py#ko": {
       "kind": "test_messages",
@@ -652,7 +659,7 @@
     "labs/linux/l1/l1-get-help/challenge/hints.yaml#text_ko": {
       "kind": "hints",
       "source_en": "labs/linux/l1/l1-get-help/challenge/hints.yaml",
-      "en_sha256": "af74c31b7040c1b2535827975ecde225e66783e40007409c92b90451e0d7925f"
+      "en_sha256": "26efe254694c787c3c79660d75b7e898ef58da2229a1b1f686aabcf12f7ebe90"
     },
     "labs/linux/l1/l1-get-help/challenge/tests/test_functional.py#ko": {
       "kind": "test_messages",
@@ -683,7 +690,7 @@
     "labs/linux/l1/l1-git-basics/challenge/hints.yaml#text_ko": {
       "kind": "hints",
       "source_en": "labs/linux/l1/l1-git-basics/challenge/hints.yaml",
-      "en_sha256": "380005c0d4c04fb754816751872bc2d26dc86eee523264d15f579fe0acd30d7e"
+      "en_sha256": "96eeab723a5f045c6fc081a508c422649a25f822cc3ac646f2b11d74936283e2"
     },
     "labs/linux/l1/l1-git-basics/challenge/tests/test_functional.py#ko": {
       "kind": "test_messages",
@@ -714,7 +721,7 @@
     "labs/linux/l1/l1-grep-regex/challenge/hints.yaml#text_ko": {
       "kind": "hints",
       "source_en": "labs/linux/l1/l1-grep-regex/challenge/hints.yaml",
-      "en_sha256": "4c712da4df82c2897c1bc4a573b001b532ab676ef7b7376e02367ae98a6058c5"
+      "en_sha256": "b871c3c6ebac8921880b1fe67c0872ace5dab96524447a3411484ad923c87f82"
     },
     "labs/linux/l1/l1-grep-regex/challenge/tests/test_functional.py#ko": {
       "kind": "test_messages",
@@ -745,7 +752,7 @@
     "labs/linux/l1/l1-links-hard-sym/challenge/hints.yaml#text_ko": {
       "kind": "hints",
       "source_en": "labs/linux/l1/l1-links-hard-sym/challenge/hints.yaml",
-      "en_sha256": "b17c36a611e9414acc58451fdd2c36b2d2bb8f8d22d3571d4254bdb935482628"
+      "en_sha256": "b03511885dcf24e7b77bf89e4b3406ac6e87fdd29c0e79821cf174a72e8e14cd"
     },
     "labs/linux/l1/l1-links-hard-sym/challenge/tests/test_functional.py#ko": {
       "kind": "test_messages",
@@ -776,7 +783,7 @@
     "labs/linux/l1/l1-linux-filesystem/challenge/hints.yaml#text_ko": {
       "kind": "hints",
       "source_en": "labs/linux/l1/l1-linux-filesystem/challenge/hints.yaml",
-      "en_sha256": "31dddcc818733b155c1abd949949f45cf84ca8b504ccb0d20960b81a888e0848"
+      "en_sha256": "eecdd6d23820ec4f525867ef57991a3e5348b0f1ba3c0093343d3aeaeceaeb5f"
     },
     "labs/linux/l1/l1-linux-filesystem/challenge/tests/test_functional.py#ko": {
       "kind": "test_messages",
@@ -807,7 +814,7 @@
     "labs/linux/l1/l1-navigate-filesystem/challenge/hints.yaml#text_ko": {
       "kind": "hints",
       "source_en": "labs/linux/l1/l1-navigate-filesystem/challenge/hints.yaml",
-      "en_sha256": "541f43f0731cd9e9c7ad5fdae989331ae5eca8bdadade1c34b59e69e590cf19d"
+      "en_sha256": "23548ee951c7f884ef0ee3ea54d62a7d4ee6fa14b3c22a0a4b497b011b6957de"
     },
     "labs/linux/l1/l1-navigate-filesystem/challenge/tests/test_functional.py#ko": {
       "kind": "test_messages",
@@ -838,7 +845,7 @@
     "labs/linux/l1/l1-paths-absolute-relative/challenge/hints.yaml#text_ko": {
       "kind": "hints",
       "source_en": "labs/linux/l1/l1-paths-absolute-relative/challenge/hints.yaml",
-      "en_sha256": "c6a0806ae35bdaab563768a864b14e78c3e9da47307281f4d0e445653fbf004c"
+      "en_sha256": "22c2e3f97f4c7d4727ce5de919ab3ce9802e482a8cf38ade5ce468ec1c6d989f"
     },
     "labs/linux/l1/l1-paths-absolute-relative/challenge/tests/test_functional.py#ko": {
       "kind": "test_messages",
@@ -869,7 +876,7 @@
     "labs/linux/l1/l1-permissions-ugo/challenge/hints.yaml#text_ko": {
       "kind": "hints",
       "source_en": "labs/linux/l1/l1-permissions-ugo/challenge/hints.yaml",
-      "en_sha256": "9a144b4c50e013a5241e98a7b7aa3509d0b5a7cd88ca47a9d5306fab1c363fbc"
+      "en_sha256": "e9dc4c3d7fe7b486d021e4729122f5135f1ea43f394af5694bba23aec5251b2e"
     },
     "labs/linux/l1/l1-permissions-ugo/challenge/tests/test_functional.py#ko": {
       "kind": "test_messages",
@@ -900,7 +907,7 @@
     "labs/linux/l1/l1-prepare-vm/challenge/hints.yaml#text_ko": {
       "kind": "hints",
       "source_en": "labs/linux/l1/l1-prepare-vm/challenge/hints.yaml",
-      "en_sha256": "895120bf76dfd110328a5888595d0b97fcd169f379a4ffbb734ca8f8a641f9df"
+      "en_sha256": "801f07ee2c0ca3f2dfa9d61735676ad8033e5bb744bf84702dafb545aeabf49e"
     },
     "labs/linux/l1/l1-prepare-vm/challenge/tests/test_functional.py#ko": {
       "kind": "test_messages",
@@ -931,7 +938,7 @@
     "labs/linux/l1/l1-read-a-command/challenge/hints.yaml#text_ko": {
       "kind": "hints",
       "source_en": "labs/linux/l1/l1-read-a-command/challenge/hints.yaml",
-      "en_sha256": "ca02fea9fb8ecfbcb46b930c7662f61760da9b5bc7e3ff0b93a511cc02ab4d72"
+      "en_sha256": "8116c8fc3c3c748b987679eef4ed19e69fed15bb3b41721bec25533544b22975"
     },
     "labs/linux/l1/l1-read-a-command/challenge/tests/test_functional.py#ko": {
       "kind": "test_messages",
@@ -962,7 +969,7 @@
     "labs/linux/l1/l1-redirections-pipes/challenge/hints.yaml#text_ko": {
       "kind": "hints",
       "source_en": "labs/linux/l1/l1-redirections-pipes/challenge/hints.yaml",
-      "en_sha256": "8909fceb66057ec453cf6593d0a6c248cf686aa0a8b26df7b1613872d8c4db8e"
+      "en_sha256": "bc6c503e68140a3df73ce20f5ce07fb2624211e739a3ba0f17eeea5bd5571d82"
     },
     "labs/linux/l1/l1-redirections-pipes/challenge/tests/test_functional.py#ko": {
       "kind": "test_messages",
@@ -993,7 +1000,7 @@
     "labs/linux/l1/l1-ssl-certificates/challenge/hints.yaml#text_ko": {
       "kind": "hints",
       "source_en": "labs/linux/l1/l1-ssl-certificates/challenge/hints.yaml",
-      "en_sha256": "5db02155f7bd9f95d79480e118a464ec2c7fc8a0b42b3d285f654cf576e13671"
+      "en_sha256": "493527adaaf2dff742ad571d1302172fbe7b00d71baf2f4ffcfe9335d750b042"
     },
     "labs/linux/l1/l1-ssl-certificates/challenge/tests/test_functional.py#ko": {
       "kind": "test_messages",
@@ -1024,7 +1031,7 @@
     "labs/linux/l1/l1-tar-archives/challenge/hints.yaml#text_ko": {
       "kind": "hints",
       "source_en": "labs/linux/l1/l1-tar-archives/challenge/hints.yaml",
-      "en_sha256": "b957ca48a3d027c4feafe777391fd9e5b2c08bc392da493601420becf36954f2"
+      "en_sha256": "a0c42dcc11b3e4ed0215429a1aa519a625ec802cba0842b361daea098a724eaa"
     },
     "labs/linux/l1/l1-tar-archives/challenge/tests/test_functional.py#ko": {
       "kind": "test_messages",
@@ -1055,7 +1062,7 @@
     "labs/linux/l1/l1-text-processing/challenge/hints.yaml#text_ko": {
       "kind": "hints",
       "source_en": "labs/linux/l1/l1-text-processing/challenge/hints.yaml",
-      "en_sha256": "b85219cebdf7fc27bf209d8198a3badd16e4de3fd42b137cc9522531e792c46b"
+      "en_sha256": "cf1b93eabb81c48406332afe5f50a15f05eb935d2ba391508e114c3d25dc84c5"
     },
     "labs/linux/l1/l1-text-processing/challenge/tests/test_functional.py#ko": {
       "kind": "test_messages",
@@ -1086,7 +1093,7 @@
     "labs/linux/l2/l2-acl-posix/challenge/hints.yaml#text_ko": {
       "kind": "hints",
       "source_en": "labs/linux/l2/l2-acl-posix/challenge/hints.yaml",
-      "en_sha256": "5fa33649ba3eed60b37c4a94b5b0e431c931deb5bdd2d29e45c6ba03a0ed0ae0"
+      "en_sha256": "e6613d6023b142584c012f3c09367ac724e4a3626edeffb33d95994790fd1806"
     },
     "labs/linux/l2/l2-acl-posix/challenge/tests/test_functional.py#ko": {
       "kind": "test_messages",
@@ -1117,7 +1124,7 @@
     "labs/linux/l2/l2-autofs-ondemand/challenge/hints.yaml#text_ko": {
       "kind": "hints",
       "source_en": "labs/linux/l2/l2-autofs-ondemand/challenge/hints.yaml",
-      "en_sha256": "7c72ae3175370b31ec2c29a0a40da330853bc55a9c453e046bf5fd04c0525dfb"
+      "en_sha256": "466eb37d18dc4266dbcef01d67388098fd4c63fc84cf7a4847b8f3c897bec782"
     },
     "labs/linux/l2/l2-autofs-ondemand/challenge/tests/test_functional.py#ko": {
       "kind": "test_messages",
@@ -1148,7 +1155,7 @@
     "labs/linux/l2/l2-collaborative-setgid/challenge/hints.yaml#text_ko": {
       "kind": "hints",
       "source_en": "labs/linux/l2/l2-collaborative-setgid/challenge/hints.yaml",
-      "en_sha256": "5bfa4a7bc85cf072f2d183d4237d19f4fe66b16e8c5289cbaf2d48dbf2eb7c17"
+      "en_sha256": "98c1c4c04e5f632f26b9eb64748eed6d1ebe3394bd842d90eb2690821dcb7822"
     },
     "labs/linux/l2/l2-collaborative-setgid/challenge/tests/test_functional.py#ko": {
       "kind": "test_messages",
@@ -1179,7 +1186,7 @@
     "labs/linux/l2/l2-disk-space-troubleshoot/challenge/hints.yaml#text_ko": {
       "kind": "hints",
       "source_en": "labs/linux/l2/l2-disk-space-troubleshoot/challenge/hints.yaml",
-      "en_sha256": "934a38fecc450f0808d047319bdd7c69f0110db465ae589297aaab455f8fab03"
+      "en_sha256": "dd7a673bbc58fce68eb9ec0e45a86b7f6bed447c87e09ed3b740c3e7178b131a"
     },
     "labs/linux/l2/l2-disk-space-troubleshoot/challenge/tests/test_functional.py#ko": {
       "kind": "test_messages",
@@ -1210,7 +1217,7 @@
     "labs/linux/l2/l2-filesystem-create-xfs/challenge/hints.yaml#text_ko": {
       "kind": "hints",
       "source_en": "labs/linux/l2/l2-filesystem-create-xfs/challenge/hints.yaml",
-      "en_sha256": "d30afe5e4d39038053b2593f1d0d67a9ebda53b34b22cb6bdb59895931765b81"
+      "en_sha256": "60b265881ee4ba3297a58ae2fa665af951c39d5d98773e5fe0ae77cef10cb594"
     },
     "labs/linux/l2/l2-filesystem-create-xfs/challenge/tests/test_functional.py#ko": {
       "kind": "test_messages",
@@ -1241,7 +1248,7 @@
     "labs/linux/l2/l2-fstab-persist-uuid/challenge/hints.yaml#text_ko": {
       "kind": "hints",
       "source_en": "labs/linux/l2/l2-fstab-persist-uuid/challenge/hints.yaml",
-      "en_sha256": "91e9d62206753d2ffe1283244993f1ecd4337abb929e7d18070de358cd5b5395"
+      "en_sha256": "b7d2522ab61b219db94487bb25b8192d459d63c7a8feb9a937e8e5e749251228"
     },
     "labs/linux/l2/l2-fstab-persist-uuid/challenge/tests/test_functional.py#ko": {
       "kind": "test_messages",
@@ -1272,7 +1279,7 @@
     "labs/linux/l2/l2-luks-encryption/challenge/hints.yaml#text_ko": {
       "kind": "hints",
       "source_en": "labs/linux/l2/l2-luks-encryption/challenge/hints.yaml",
-      "en_sha256": "985ae7aae94fb826e94399001feeeed3bf2860d0027acc3114ef7fe950b7f35b"
+      "en_sha256": "3fc04b8e5d08bd9fb979bc434297e31e03857fde780643d1db82ddf10a1d3938"
     },
     "labs/linux/l2/l2-luks-encryption/challenge/tests/test_functional.py#ko": {
       "kind": "test_messages",
@@ -1303,7 +1310,7 @@
     "labs/linux/l2/l2-lvm-extend-persist/challenge/hints.yaml#text_ko": {
       "kind": "hints",
       "source_en": "labs/linux/l2/l2-lvm-extend-persist/challenge/hints.yaml",
-      "en_sha256": "66cd497d1e1c84b8e7bb48d0b280460b4f536796d9cf42448c899860a9172161"
+      "en_sha256": "0e546fab72da6a67b9792dfc79ae0b35d1c25a175d5aacb3494a9e6afa039353"
     },
     "labs/linux/l2/l2-lvm-extend-persist/challenge/tests/test_functional.py#ko": {
       "kind": "test_messages",
@@ -1334,7 +1341,7 @@
     "labs/linux/l2/l2-nfs-mount-persist/challenge/hints.yaml#text_ko": {
       "kind": "hints",
       "source_en": "labs/linux/l2/l2-nfs-mount-persist/challenge/hints.yaml",
-      "en_sha256": "e6306a641730e9ad9b544646438dbe6fb62aefce35cb293472d5b78a3c25777d"
+      "en_sha256": "e42d4314d3009c4a2abbb1b1681e8a97a321cd2d9b94197efdea086575c36076"
     },
     "labs/linux/l2/l2-nfs-mount-persist/challenge/tests/test_functional.py#ko": {
       "kind": "test_messages",
@@ -1365,7 +1372,7 @@
     "labs/linux/l2/l2-package-management/challenge/hints.yaml#text_ko": {
       "kind": "hints",
       "source_en": "labs/linux/l2/l2-package-management/challenge/hints.yaml",
-      "en_sha256": "253f78f2b43b920820a20543e44b6324f44856aa42c93e2063c70189fec31bde"
+      "en_sha256": "dfb50437c7b7746aaf05d3105f7ac4026914239d39d1e142c482d54af49bde0b"
     },
     "labs/linux/l2/l2-package-management/challenge/tests/test_functional.py#ko": {
       "kind": "test_messages",
@@ -1396,7 +1403,7 @@
     "labs/linux/l2/l2-partition-gpt/challenge/hints.yaml#text_ko": {
       "kind": "hints",
       "source_en": "labs/linux/l2/l2-partition-gpt/challenge/hints.yaml",
-      "en_sha256": "32a3c00717b33f9a632de47f2caa94a656a2451f6b8c9c341c08b24a220b3943"
+      "en_sha256": "b9324ab8c5efc23a76f732bc4c91a5b2cdc78590e69bd671cd3013328b0418ca"
     },
     "labs/linux/l2/l2-partition-gpt/challenge/tests/test_functional.py#ko": {
       "kind": "test_messages",
@@ -1427,7 +1434,7 @@
     "labs/linux/l2/l2-password-policy/challenge/hints.yaml#text_ko": {
       "kind": "hints",
       "source_en": "labs/linux/l2/l2-password-policy/challenge/hints.yaml",
-      "en_sha256": "792ae8e68e641a283059e0b3240c8912ff9de9c63df605415aabfbfb8624ee30"
+      "en_sha256": "cf7fa794f4b4ddf9b2eb52e56579d9372ce7f16b18796a89f4c08b815e4a453b"
     },
     "labs/linux/l2/l2-password-policy/challenge/tests/test_functional.py#ko": {
       "kind": "test_messages",
@@ -1458,7 +1465,7 @@
     "labs/linux/l2/l2-raid-mdadm/challenge/hints.yaml#text_ko": {
       "kind": "hints",
       "source_en": "labs/linux/l2/l2-raid-mdadm/challenge/hints.yaml",
-      "en_sha256": "90796ac0696b98aab6efa578e9e307dd4f17710634427153bb1279d0f4170cbf"
+      "en_sha256": "f039ed32c54bb9a711ca3da0a3ab033dcfc99df17094ac21d9b31359447a8dcf"
     },
     "labs/linux/l2/l2-raid-mdadm/challenge/tests/test_functional.py#ko": {
       "kind": "test_messages",
@@ -1489,7 +1496,7 @@
     "labs/linux/l2/l2-repo-configure/challenge/hints.yaml#text_ko": {
       "kind": "hints",
       "source_en": "labs/linux/l2/l2-repo-configure/challenge/hints.yaml",
-      "en_sha256": "e3c5c2d6b02d770baf08da4dca06a797546aa00c7d78f542518194c390438519"
+      "en_sha256": "418449b194980811910bb05c4f97c05b754788b786dbedf53a17eae4ff5da400"
     },
     "labs/linux/l2/l2-repo-configure/challenge/tests/test_functional.py#ko": {
       "kind": "test_messages",
@@ -1520,7 +1527,7 @@
     "labs/linux/l2/l2-storage-performance/challenge/hints.yaml#text_ko": {
       "kind": "hints",
       "source_en": "labs/linux/l2/l2-storage-performance/challenge/hints.yaml",
-      "en_sha256": "50e26b0d8d2d16fc303874d03048bef27beb86431122f1ad64575b30ed267655"
+      "en_sha256": "4098af3ee80ff759758be5e1edc303f85c0fdf92c689c684df57c95b6a6980e2"
     },
     "labs/linux/l2/l2-storage-performance/challenge/tests/test_functional.py#ko": {
       "kind": "test_messages",
@@ -1551,7 +1558,7 @@
     "labs/linux/l2/l2-sudo-delegation/challenge/hints.yaml#text_ko": {
       "kind": "hints",
       "source_en": "labs/linux/l2/l2-sudo-delegation/challenge/hints.yaml",
-      "en_sha256": "764e3d5255748f3870dcfd5919e71cff38e35e4e4d4de9d82a1e5488826b6015"
+      "en_sha256": "615ead970ad0001e2a750821310fe7bc3c19a0125c3f61fe7f1c185638062256"
     },
     "labs/linux/l2/l2-sudo-delegation/challenge/tests/test_functional.py#ko": {
       "kind": "test_messages",
@@ -1582,7 +1589,7 @@
     "labs/linux/l2/l2-swap-management/challenge/hints.yaml#text_ko": {
       "kind": "hints",
       "source_en": "labs/linux/l2/l2-swap-management/challenge/hints.yaml",
-      "en_sha256": "d3f4d383212fd74c695852fea5a9856ac380b5bebc6336aba1646e8df8604457"
+      "en_sha256": "4097ba30261002e1a74349829abac027d50a908edc6516fc64664ee840afd196"
     },
     "labs/linux/l2/l2-swap-management/challenge/tests/test_functional.py#ko": {
       "kind": "test_messages",
@@ -1613,7 +1620,7 @@
     "labs/linux/l2/l2-user-lifecycle/challenge/hints.yaml#text_ko": {
       "kind": "hints",
       "source_en": "labs/linux/l2/l2-user-lifecycle/challenge/hints.yaml",
-      "en_sha256": "3ed44740c08bfb0da39395d1ac4a65111d918465585c2ada0dfaa7622203a3d0"
+      "en_sha256": "2097d88d263ac044946d0cfac3e8d0220c391f6fa5df3f5559ad1dcc254ee68d"
     },
     "labs/linux/l2/l2-user-lifecycle/challenge/tests/test_functional.py#ko": {
       "kind": "test_messages",
@@ -1644,7 +1651,7 @@
     "labs/linux/l3/l3-app-constraints/challenge/hints.yaml#text_ko": {
       "kind": "hints",
       "source_en": "labs/linux/l3/l3-app-constraints/challenge/hints.yaml",
-      "en_sha256": "c08ddd7e2b79baf0de1906251a335bba4c67b60e0d5a7d772e8b70d57ee6fd26"
+      "en_sha256": "1ac78dd1ba05f7de32f828e5172648324a8ee0fdab34adb416087de2ac5e967f"
     },
     "labs/linux/l3/l3-app-constraints/challenge/tests/test_functional.py#ko": {
       "kind": "test_messages",
@@ -1675,7 +1682,7 @@
     "labs/linux/l3/l3-boot-target/challenge/hints.yaml#text_ko": {
       "kind": "hints",
       "source_en": "labs/linux/l3/l3-boot-target/challenge/hints.yaml",
-      "en_sha256": "eb0ffe1392d60d5e3171ce6a28c6f395c1c04acf2f23c2e29a62af4fdea9b9c3"
+      "en_sha256": "4dc6f3c3a97b568dec1d18e97fe9aa07e6c38bdfb77be2715c1efa713c432bd3"
     },
     "labs/linux/l3/l3-boot-target/challenge/tests/test_functional.py#ko": {
       "kind": "test_messages",
@@ -1706,7 +1713,7 @@
     "labs/linux/l3/l3-fs-readonly-recover/challenge/hints.yaml#text_ko": {
       "kind": "hints",
       "source_en": "labs/linux/l3/l3-fs-readonly-recover/challenge/hints.yaml",
-      "en_sha256": "8bc934cb74a18e20bb79511b479a603ce0c0f886e601fad1899c07664f47bbc5"
+      "en_sha256": "e970491f46e5b6c85bcf23829f7ca3b24e118ac87e346881f912e63cf66cc826"
     },
     "labs/linux/l3/l3-fs-readonly-recover/challenge/tests/test_functional.py#ko": {
       "kind": "test_messages",
@@ -1737,7 +1744,7 @@
     "labs/linux/l3/l3-grub-kernel-args/challenge/hints.yaml#text_ko": {
       "kind": "hints",
       "source_en": "labs/linux/l3/l3-grub-kernel-args/challenge/hints.yaml",
-      "en_sha256": "07fbfda43bba1026ef52b3c6ddf659f9d3ddcb206967b6538ae60a551b539d3f"
+      "en_sha256": "03b8899804cc7bcd02d408e2f3df20827b848e3809a40fd0a953c39624a01d04"
     },
     "labs/linux/l3/l3-grub-kernel-args/challenge/tests/test_functional.py#ko": {
       "kind": "test_messages",
@@ -1768,7 +1775,7 @@
     "labs/linux/l3/l3-journald-persist/challenge/hints.yaml#text_ko": {
       "kind": "hints",
       "source_en": "labs/linux/l3/l3-journald-persist/challenge/hints.yaml",
-      "en_sha256": "d407b7f4a0531fea1d5c33d8df1585fb31f6d5b979987f04baa6c237e15eaad6"
+      "en_sha256": "2f768dfccec62769bd9f1878a6ec4e36244e6438f87283fc80ddb35e0b79e234"
     },
     "labs/linux/l3/l3-journald-persist/challenge/tests/test_functional.py#ko": {
       "kind": "test_messages",
@@ -1799,7 +1806,7 @@
     "labs/linux/l3/l3-process-signals-priority/challenge/hints.yaml#text_ko": {
       "kind": "hints",
       "source_en": "labs/linux/l3/l3-process-signals-priority/challenge/hints.yaml",
-      "en_sha256": "3427d1dfe25d9db96eedbf8b24bb406b5d8cc4e6fe5d37aa4b93b3acfede5795"
+      "en_sha256": "a356638bc91b9105edd13aceb4aa8a88aa38be0fc935535e421b08edfa041f8a"
     },
     "labs/linux/l3/l3-process-signals-priority/challenge/tests/test_functional.py#ko": {
       "kind": "test_messages",
@@ -1830,7 +1837,7 @@
     "labs/linux/l3/l3-scheduling-at/challenge/hints.yaml#text_ko": {
       "kind": "hints",
       "source_en": "labs/linux/l3/l3-scheduling-at/challenge/hints.yaml",
-      "en_sha256": "5d8b1ac03f611d993248b65e8177911c210f9dd2618b0eb567c3b633179bd0ca"
+      "en_sha256": "7193c5cac2c94a2d1343e54476f9d3f78e9cff8c524ad64fe8a466ab8465a7a6"
     },
     "labs/linux/l3/l3-scheduling-at/challenge/tests/test_functional.py#ko": {
       "kind": "test_messages",
@@ -1861,7 +1868,7 @@
     "labs/linux/l3/l3-scheduling-cron/challenge/hints.yaml#text_ko": {
       "kind": "hints",
       "source_en": "labs/linux/l3/l3-scheduling-cron/challenge/hints.yaml",
-      "en_sha256": "ea7889f3df542f6f12162644af2f83399e90d51d535ab125b3d893a832cb44f3"
+      "en_sha256": "3b6346cbfd606dbaa7ba594695e70eca6cc96f60cb2ee2af9d7d0c382195b726"
     },
     "labs/linux/l3/l3-scheduling-cron/challenge/tests/test_functional.py#ko": {
       "kind": "test_messages",
@@ -1892,7 +1899,7 @@
     "labs/linux/l3/l3-scheduling-timers/challenge/hints.yaml#text_ko": {
       "kind": "hints",
       "source_en": "labs/linux/l3/l3-scheduling-timers/challenge/hints.yaml",
-      "en_sha256": "13439fc1a0270e33c2a6f76cb9b9c844869795f148deaa23aed07e37b8c92d1b"
+      "en_sha256": "114fd71f2d031427b2a6d3c50f8a871c4aa8d11c7f40a263135a09bd38f8b3bd"
     },
     "labs/linux/l3/l3-scheduling-timers/challenge/tests/test_functional.py#ko": {
       "kind": "test_messages",
@@ -1923,7 +1930,7 @@
     "labs/linux/l3/l3-service-create-unit/challenge/hints.yaml#text_ko": {
       "kind": "hints",
       "source_en": "labs/linux/l3/l3-service-create-unit/challenge/hints.yaml",
-      "en_sha256": "92995136f5c921e6aa094aa80945c161804c39abb7a3db74d3904244097715f7"
+      "en_sha256": "c240e4b0ad1c11972dc82a9eede6c444d3c482ede364f456f3edd22d18b86411"
     },
     "labs/linux/l3/l3-service-create-unit/challenge/tests/test_functional.py#ko": {
       "kind": "test_messages",
@@ -1954,7 +1961,7 @@
     "labs/linux/l3/l3-service-diagnose/challenge/hints.yaml#text_ko": {
       "kind": "hints",
       "source_en": "labs/linux/l3/l3-service-diagnose/challenge/hints.yaml",
-      "en_sha256": "de3a0cdb7af2644fbdc1b210eeb499023e87767320da78ea34c1f97796433910"
+      "en_sha256": "16fdb4c4959fabc75e4f19cbdfc212ac6e31f1b7e190f7d4e3339c94faecddbb"
     },
     "labs/linux/l3/l3-service-diagnose/challenge/tests/test_functional.py#ko": {
       "kind": "test_messages",
@@ -1985,7 +1992,7 @@
     "labs/linux/l3/l3-ssh-access-recovery/challenge/hints.yaml#text_ko": {
       "kind": "hints",
       "source_en": "labs/linux/l3/l3-ssh-access-recovery/challenge/hints.yaml",
-      "en_sha256": "1ca914332c0597617fa480c124a5226460cae64c4f394145b596b6940ee75c39"
+      "en_sha256": "fc33ec2c9753240742fe8c1c6327db1478c19261b0a6237adaf688a7f22adff9"
     },
     "labs/linux/l3/l3-ssh-access-recovery/challenge/tests/test_functional.py#ko": {
       "kind": "test_messages",
@@ -2016,7 +2023,7 @@
     "labs/linux/l3/l3-sysctl-persist/challenge/hints.yaml#text_ko": {
       "kind": "hints",
       "source_en": "labs/linux/l3/l3-sysctl-persist/challenge/hints.yaml",
-      "en_sha256": "80de449adff69eee0368ceb2ede3ae0160d3aa0d0f8495f93d0690b5a863a8b8"
+      "en_sha256": "913c91c89a17bc92ad05816f8cd61cbb05143f183c0ac663f9f218138665ed03"
     },
     "labs/linux/l3/l3-sysctl-persist/challenge/tests/test_functional.py#ko": {
       "kind": "test_messages",
@@ -2047,7 +2054,7 @@
     "labs/linux/l3/l3-tuned-profile/challenge/hints.yaml#text_ko": {
       "kind": "hints",
       "source_en": "labs/linux/l3/l3-tuned-profile/challenge/hints.yaml",
-      "en_sha256": "84f055be510b68c192523934c387443ab2ed0d01c48ef4884133d1894f6fa824"
+      "en_sha256": "d92d53b2d360c745b0655e89cb9c07dd6c344d6e023b9b774aa24b9ed6739ece"
     },
     "labs/linux/l3/l3-tuned-profile/challenge/tests/test_functional.py#ko": {
       "kind": "test_messages",
@@ -2078,7 +2085,7 @@
     "labs/linux/l4/l4-bridge-bonding/challenge/hints.yaml#text_ko": {
       "kind": "hints",
       "source_en": "labs/linux/l4/l4-bridge-bonding/challenge/hints.yaml",
-      "en_sha256": "22029a719fe7e624037b708133df56d292704ab1f5ab0214f99f3c0570e8f671"
+      "en_sha256": "53a6414d4b0758339ce6be1500a58f91c4aa08357b9d99ff488e16741bb18257"
     },
     "labs/linux/l4/l4-bridge-bonding/challenge/tests/test_functional.py#ko": {
       "kind": "test_messages",
@@ -2109,7 +2116,7 @@
     "labs/linux/l4/l4-firewall-persist/challenge/hints.yaml#text_ko": {
       "kind": "hints",
       "source_en": "labs/linux/l4/l4-firewall-persist/challenge/hints.yaml",
-      "en_sha256": "57bd68087fea2875a78ef9b50cec463bd68c81376046690f24da5fbe44c75fe4"
+      "en_sha256": "8259530521c456b556be57a19d3105e87d98f12fb3f8ba5b4d3794d931609161"
     },
     "labs/linux/l4/l4-firewall-persist/challenge/tests/test_functional.py#ko": {
       "kind": "test_messages",
@@ -2140,7 +2147,7 @@
     "labs/linux/l4/l4-ldap-integration/challenge/hints.yaml#text_ko": {
       "kind": "hints",
       "source_en": "labs/linux/l4/l4-ldap-integration/challenge/hints.yaml",
-      "en_sha256": "9e3689fc8485534bd8c576ec0c8f79f5cd269d051d61a388150d0c37f5ecd774"
+      "en_sha256": "50a9af5e99de84519381bfc2b2316f2e66c0bbb22d921f6057036cc1cf431797"
     },
     "labs/linux/l4/l4-ldap-integration/challenge/tests/test_functional.py#ko": {
       "kind": "test_messages",
@@ -2171,7 +2178,7 @@
     "labs/linux/l4/l4-nat-portforward/challenge/hints.yaml#text_ko": {
       "kind": "hints",
       "source_en": "labs/linux/l4/l4-nat-portforward/challenge/hints.yaml",
-      "en_sha256": "908a8dfcc844000f3dfc18747cf7e4dfc07dbfde9be82fafe16d5d537b4fd1e9"
+      "en_sha256": "729667e01a1153691746cc5aadf53a1b433c6592cb01f1044f57e7a4bd901881"
     },
     "labs/linux/l4/l4-nat-portforward/challenge/tests/test_functional.py#ko": {
       "kind": "test_messages",
@@ -2202,7 +2209,7 @@
     "labs/linux/l4/l4-network-static-persist/challenge/hints.yaml#text_ko": {
       "kind": "hints",
       "source_en": "labs/linux/l4/l4-network-static-persist/challenge/hints.yaml",
-      "en_sha256": "3c0e0ce762dbc60a1e195e51c1e383793987829ef4fd44dbe4330c807f65d721"
+      "en_sha256": "9eb8bc3d77fa905c678d75f0e42f35542e2a79bce0ca1b993ce9c94c586f146e"
     },
     "labs/linux/l4/l4-network-static-persist/challenge/tests/test_functional.py#ko": {
       "kind": "test_messages",
@@ -2233,7 +2240,7 @@
     "labs/linux/l4/l4-network-troubleshoot/challenge/hints.yaml#text_ko": {
       "kind": "hints",
       "source_en": "labs/linux/l4/l4-network-troubleshoot/challenge/hints.yaml",
-      "en_sha256": "2aa5053e4509a9b5025a16e6a1395c38aae98319eaf7a02e83ca9c1eb95d6739"
+      "en_sha256": "961b206a9c6a4568a2b746c33172fed8dbc33871758a14dcc5177053cd8a95e0"
     },
     "labs/linux/l4/l4-network-troubleshoot/challenge/tests/test_functional.py#ko": {
       "kind": "test_messages",
@@ -2264,7 +2271,7 @@
     "labs/linux/l4/l4-ntp-sync/challenge/hints.yaml#text_ko": {
       "kind": "hints",
       "source_en": "labs/linux/l4/l4-ntp-sync/challenge/hints.yaml",
-      "en_sha256": "4f80f34fa910e5b0f550acb8bba64671e289cdad186b6041c347297042bd5c37"
+      "en_sha256": "dbdddf7960fc01b40d9c7ea75db3499e9c4d4d10b28a9641ef0b10e5b44e8cd4"
     },
     "labs/linux/l4/l4-ntp-sync/challenge/tests/test_functional.py#ko": {
       "kind": "test_messages",
@@ -2295,7 +2302,7 @@
     "labs/linux/l4/l4-podman-basic/challenge/hints.yaml#text_ko": {
       "kind": "hints",
       "source_en": "labs/linux/l4/l4-podman-basic/challenge/hints.yaml",
-      "en_sha256": "2c87df7cdfce743f4592809cdec25dc1e7654c525377e8aea20853cce6fd85c0"
+      "en_sha256": "11d1457740a38227ec3babc79a438173d72ab25336f5d430df30de794fcebaed"
     },
     "labs/linux/l4/l4-podman-basic/challenge/tests/test_functional.py#ko": {
       "kind": "test_messages",
@@ -2326,7 +2333,7 @@
     "labs/linux/l4/l4-podman-images/challenge/hints.yaml#text_ko": {
       "kind": "hints",
       "source_en": "labs/linux/l4/l4-podman-images/challenge/hints.yaml",
-      "en_sha256": "3688c61dadb30fdd5f07e2104ed576d6a2f1a7e0829ddb690bed771eeb47d8e8"
+      "en_sha256": "287f36338853ee5dc132e65b135b3d507150a1397cf391beb8dccb688d7818af"
     },
     "labs/linux/l4/l4-podman-images/challenge/tests/test_functional.py#ko": {
       "kind": "test_messages",
@@ -2357,7 +2364,7 @@
     "labs/linux/l4/l4-podman-systemd-persist/challenge/hints.yaml#text_ko": {
       "kind": "hints",
       "source_en": "labs/linux/l4/l4-podman-systemd-persist/challenge/hints.yaml",
-      "en_sha256": "dac0356b36fdb2ed6ea41fdd707233a5580fe04aa5d2d914d11b5c8b903978c3"
+      "en_sha256": "38d64749db7758e2dea9e8cd960ce01092e325ba09f3d699e43cf912edc005c0"
     },
     "labs/linux/l4/l4-podman-systemd-persist/challenge/tests/test_functional.py#ko": {
       "kind": "test_messages",
@@ -2388,7 +2395,7 @@
     "labs/linux/l4/l4-reverse-proxy-lb/challenge/hints.yaml#text_ko": {
       "kind": "hints",
       "source_en": "labs/linux/l4/l4-reverse-proxy-lb/challenge/hints.yaml",
-      "en_sha256": "73dd711d9312da4c87502eee5ca946e3da508d6b5fc081d60ef138089a056ce7"
+      "en_sha256": "9d662a527a2135b4e49cb72585014f2c844911845ea64166d8d540f812a69d83"
     },
     "labs/linux/l4/l4-reverse-proxy-lb/challenge/tests/test_functional.py#ko": {
       "kind": "test_messages",
@@ -2419,7 +2426,7 @@
     "labs/linux/l4/l4-selinux-boolean-port/challenge/hints.yaml#text_ko": {
       "kind": "hints",
       "source_en": "labs/linux/l4/l4-selinux-boolean-port/challenge/hints.yaml",
-      "en_sha256": "ffad212c209f60eca801095b1d444b7e2287e14fb416c28bcfdfddc579f7aaac"
+      "en_sha256": "120ff2daff0cf4e984060fae8fee1bf6b4e2c5bb3a2ec7999a282d35304fe6a9"
     },
     "labs/linux/l4/l4-selinux-boolean-port/challenge/tests/test_functional.py#ko": {
       "kind": "test_messages",
@@ -2450,7 +2457,7 @@
     "labs/linux/l4/l4-selinux-context-fix/challenge/hints.yaml#text_ko": {
       "kind": "hints",
       "source_en": "labs/linux/l4/l4-selinux-context-fix/challenge/hints.yaml",
-      "en_sha256": "d94f4d5acf9896c1589a723793b968b7668e78181b0d76d24f22cc632aac4ad9"
+      "en_sha256": "e9f25a5d0ff3dcf3aaf7b1ffce963c3d159587dfbed80904b24638877898faf7"
     },
     "labs/linux/l4/l4-selinux-context-fix/challenge/tests/test_functional.py#ko": {
       "kind": "test_messages",
@@ -2481,7 +2488,7 @@
     "labs/linux/l4/l4-selinux-diagnose-avc/challenge/hints.yaml#text_ko": {
       "kind": "hints",
       "source_en": "labs/linux/l4/l4-selinux-diagnose-avc/challenge/hints.yaml",
-      "en_sha256": "0395a8d4465306b2fb3b035d7d11b90235c085ab1a7069a139b44a0761139bab"
+      "en_sha256": "fbba8d7a310d209f7d90ac0f26c27467fd988757cbd4da10dd3723a5ec7f93bf"
     },
     "labs/linux/l4/l4-selinux-diagnose-avc/challenge/tests/test_functional.py#ko": {
       "kind": "test_messages",
@@ -2512,7 +2519,7 @@
     "labs/linux/l4/l4-ssh-key-auth-harden/challenge/hints.yaml#text_ko": {
       "kind": "hints",
       "source_en": "labs/linux/l4/l4-ssh-key-auth-harden/challenge/hints.yaml",
-      "en_sha256": "80c96f2a02dd8790037b9dc8a540d7f41fd7278f772535235f1c60757b964c4b"
+      "en_sha256": "9c600ad153b104e64cefb50f6708e6ff26de358a4f1f25e031f1bea23b5d52ae"
     },
     "labs/linux/l4/l4-ssh-key-auth-harden/challenge/tests/test_functional.py#ko": {
       "kind": "test_messages",
@@ -2543,7 +2550,7 @@
     "labs/linux/lfcs/lfcs-apparmor/challenge/hints.yaml#text_ko": {
       "kind": "hints",
       "source_en": "labs/linux/lfcs/lfcs-apparmor/challenge/hints.yaml",
-      "en_sha256": "912781a4542cce02525228b5590ea8b74f42561bd79463eae2a8d5604a7f6291"
+      "en_sha256": "61ba56c093991d61820ce4001f609321538af5609dd091d55b90a85dc7cdadc7"
     },
     "labs/linux/lfcs/lfcs-apparmor/challenge/tests/test_functional.py#ko": {
       "kind": "test_messages",
@@ -2574,7 +2581,7 @@
     "labs/linux/lfcs/lfcs-firewall-ufw/challenge/hints.yaml#text_ko": {
       "kind": "hints",
       "source_en": "labs/linux/lfcs/lfcs-firewall-ufw/challenge/hints.yaml",
-      "en_sha256": "4656528022684007720b096c2f9a7a9b5dbc69f4396e40685a949b6b5df22562"
+      "en_sha256": "ccacb524f72459d28299f5f3fa62d8266e7fe7ba185034f538194035f94ccf80"
     },
     "labs/linux/lfcs/lfcs-firewall-ufw/challenge/tests/test_functional.py#ko": {
       "kind": "test_messages",
@@ -2605,7 +2612,7 @@
     "labs/linux/lfcs/lfcs-mount-cifs/challenge/hints.yaml#text_ko": {
       "kind": "hints",
       "source_en": "labs/linux/lfcs/lfcs-mount-cifs/challenge/hints.yaml",
-      "en_sha256": "a5c0de3387181d45a9c3ff434dabcff9ac24b7cc86e06beac63301e105894945"
+      "en_sha256": "5a39291d853bf01375269211c238e6959be534ab814640f2a8be88af5f77af6d"
     },
     "labs/linux/lfcs/lfcs-mount-cifs/challenge/tests/test_functional.py#ko": {
       "kind": "test_messages",
@@ -2636,7 +2643,7 @@
     "labs/linux/lfcs/lfcs-netplan-static/challenge/hints.yaml#text_ko": {
       "kind": "hints",
       "source_en": "labs/linux/lfcs/lfcs-netplan-static/challenge/hints.yaml",
-      "en_sha256": "1795381de1187777da0e1760e9f1d0e25f9f3f36dcfeeff04668abe0fcdf575a"
+      "en_sha256": "f43a4bfc272997688ddbf881b138bdc50677778329418b92f237ca4ff33b4fa4"
     },
     "labs/linux/lfcs/lfcs-netplan-static/challenge/tests/test_functional.py#ko": {
       "kind": "test_messages",
@@ -2667,7 +2674,7 @@
     "labs/linux/lfcs/lfcs-package-apt/challenge/hints.yaml#text_ko": {
       "kind": "hints",
       "source_en": "labs/linux/lfcs/lfcs-package-apt/challenge/hints.yaml",
-      "en_sha256": "a95bc8667952f59859baf55da2be1cca8c597616cdaec6597f2cab38d688fa15"
+      "en_sha256": "6f9af59f97ca32737ae70ee7caad4a92bb0a7cec8d603f2dc82670467bdcbf04"
     },
     "labs/linux/lfcs/lfcs-package-apt/challenge/tests/test_functional.py#ko": {
       "kind": "test_messages",
@@ -2698,7 +2705,7 @@
     "labs/linux/lfcs/lfcs-storage-quotas/challenge/hints.yaml#text_ko": {
       "kind": "hints",
       "source_en": "labs/linux/lfcs/lfcs-storage-quotas/challenge/hints.yaml",
-      "en_sha256": "6336b3a2112db58ae70692f98558b1f11da3bfd778e944877a197f7375f6e9a6"
+      "en_sha256": "051ed7d5612708ac9273d8111d4a4cac0548e391c927d0f84f999ae0ebcd2b54"
     },
     "labs/linux/lfcs/lfcs-storage-quotas/challenge/tests/test_functional.py#ko": {
       "kind": "test_messages",

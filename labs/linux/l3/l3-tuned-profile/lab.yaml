@@ -1,6 +1,6 @@
 id: l3-tuned-profile
-title: "tuned 성능 프로파일 적용 및 영구화"
-description: "활성 tuned 프로파일을 throughput-performance로 전환하고 재부팅 후에도 유지되도록 설정합니다. tuned 데몬이 보고하는 활성 프로파일과 저장된 설정으로 검증합니다."
+title: "tuned 성능 프로필 적용 및 영구화"
+description: "활성 tuned 프로필을 throughput-performance로 전환하고 재부팅 후에도 유지되도록 설정합니다. tuned 데몬이 보고하는 활성 프로필과 저장된 설정으로 검증합니다."
 section: l3
 lab_type: lab
 level: l3

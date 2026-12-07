@@ -67,11 +67,11 @@ def test_login_defs_max_days(host):
     m = re.search(r"^\s*PASS_MAX_DAYS\s+(\d+)", content, re.MULTILINE)
     assert m and m.group(1) == "60", message(
         en="/etc/login.defs에서 PASS_MAX_DAYS는 60이어야 합니다 "
-        f"(확인된 값: {m.group(1) if m else 'absent'}).",
+        f"(확인된 값: {m.group(1) if m else '없음'}).",
         fr="PASS_MAX_DAYS doit valoir 60 dans /etc/login.defs "
         f"(vu : {m.group(1) if m else 'absent'}).",
         ko="/etc/login.defs에서 PASS_MAX_DAYS는 60이어야 합니다 "
-        f"(확인된 값: {m.group(1) if m else 'absent'}).",
+        f"(확인된 값: {m.group(1) if m else '없음'}).",
     )
 
 
@@ -81,9 +81,9 @@ def test_pwquality_minlen_12(host):
     m = re.search(r"^\s*minlen\s*=\s*(\d+)", content, re.MULTILINE)
     assert m and int(m.group(1)) >= 12, message(
         en="/etc/security/pwquality.conf에서 minlen은 12 이상이어야 합니다 "
-        f"(확인된 값: {m.group(1) if m else 'absent/commented out'}).",
+        f"(확인된 값: {m.group(1) if m else '없음/주석 처리됨'}).",
         fr="minlen doit être >= 12 dans /etc/security/pwquality.conf "
         f"(vu : {m.group(1) if m else 'absent/commenté'}).",
         ko="/etc/security/pwquality.conf에서 minlen은 12 이상이어야 합니다 "
-        f"(확인된 값: {m.group(1) if m else 'absent/commented out'}).",
+        f"(확인된 값: {m.group(1) if m else '없음/주석 처리됨'}).",
     )

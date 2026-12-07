@@ -58,11 +58,11 @@ def test_le_site_repond_depuis_le_client(client, ip_serveur):
     code = r.stdout.strip()
     assert code == "200", message(
         en=f"클라이언트가 http://{ip_serveur}/ 요청에서 200 대신 "
-        f"'{code or 'no answer'}' 응답을 받았습니다. 사이트가 여전히 중단 상태입니다.",
+        f"'{code or '응답 없음'}' 응답을 받았습니다. 사이트가 여전히 중단 상태입니다.",
         fr=f"Le client obtient {code or 'aucune réponse'} au lieu de 200 sur "
         f"http://{ip_serveur}/. Le site est toujours en panne.",
         ko=f"클라이언트가 http://{ip_serveur}/ 요청에서 200 대신 "
-        f"'{code or 'no answer'}' 응답을 받았습니다. 사이트가 여전히 중단 상태입니다.",
+        f"'{code or '응답 없음'}' 응답을 받았습니다. 사이트가 여전히 중단 상태입니다.",
     )
     page = client.check_output("cat /tmp/page.html")
     assert MARQUEUR in page, message(

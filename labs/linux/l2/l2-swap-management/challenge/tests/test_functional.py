@@ -73,11 +73,11 @@ def test_swap_active(host):
     actifs = [x.strip() for x in out.stdout.splitlines() if x.strip()]
     assert SWAPFILE in actifs, message(
         en=f"{SWAPFILE} 스왑이 활성화되어 있어야 합니다. mkswap 실행 후 다음 명령을 실행하세요: sudo swapon {SWAPFILE}. "
-        f"활성 스왑 목록: {actifs or 'none'}.",
+        f"활성 스왑 목록: {actifs or '없음'}.",
         fr=f"{SWAPFILE} doit être actif. Après mkswap : sudo swapon {SWAPFILE}. "
         f"Swaps actifs : {actifs or 'aucun'}.",
         ko=f"{SWAPFILE} 스왑이 활성화되어 있어야 합니다. mkswap 실행 후 다음 명령을 실행하세요: sudo swapon {SWAPFILE}. "
-        f"활성 스왑 목록: {actifs or 'none'}.",
+        f"활성 스왑 목록: {actifs or '없음'}.",
     )
 
 

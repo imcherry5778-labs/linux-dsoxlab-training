@@ -153,134 +153,134 @@ IP는 기존과 동일하게(`10.10.30.11`~`.13`) 재할당되며 `ssh_config`�
 <!-- LABS:START -->
 ### 기초 (l1)
 
-| Lab (id) | Title | Level | Certif | Runtime | Companion guide |
+| 랩 (id) | 제목 | 레벨 | 자격증 | 런타임 | 연계 가이드 |
 |---|---|---|---|---|---|
-| `l1-first-terminal` | 터미널 첫걸음 | l1 | RHCSA · LFCS | shell | [guide](https://www.stephane-robert.info/en/docs/linux/fundamentals/discover-linux/terminal-prompt/) |
-| `l1-discover-linux-map` | Linux 구조 파악: 커널, 배포판, 핵심 디렉터리 | l1 | RHCSA · LFCS | shell | [guide](https://www.stephane-robert.info/en/docs/linux/fundamentals/discover-linux/linux-basics/) |
-| `l1-choose-distro` | 기준 Linux 배포판 선택 | l1 | RHCSA · LFCS | shell | [guide](https://www.stephane-robert.info/en/docs/linux/fundamentals/discover-linux/server-distributions/) |
-| `l1-prepare-vm` | Linux 머신 정보 파악 | l1 | RHCSA · LFCS | shell | [guide](https://www.stephane-robert.info/en/docs/linux/fundamentals/discover-linux/install-vm/) |
-| `l1-read-a-command` | 명령어 구조 읽기와 해독 | l1 | RHCSA · LFCS | shell | [guide](https://www.stephane-robert.info/en/docs/linux/fundamentals/discover-linux/command-anatomy/) |
-| `l1-get-help` | 명령줄에서 도움말 찾기 | l1 | RHCSA · LFCS | shell | [guide](https://www.stephane-robert.info/en/docs/linux/fundamentals/discover-linux/getting-help/) |
-| `l1-linux-filesystem` | Linux 파일 시스템 계층 구조(FHS) | l1 | RHCSA · LFCS | shell | [guide](https://www.stephane-robert.info/en/docs/linux/fundamentals/navigate-filesystem/filesystem-hierarchy/) |
-| `l1-navigate-filesystem` | 파일 시스템 탐색 | l1 | RHCSA · LFCS | shell | [guide](https://www.stephane-robert.info/en/docs/linux/fundamentals/navigate-filesystem/manage-files/) |
-| `l1-paths-absolute-relative` | 절대 경로와 상대 경로 | l1 | RHCSA · LFCS | shell | [guide](https://www.stephane-robert.info/en/docs/linux/fundamentals/navigate-filesystem/absolute-relative-paths/) |
-| `l1-redirections-pipes` | 리다이렉션과 파이프로 명령어 연결 | l1 | RHCSA | shell | [guide](https://www.stephane-robert.info/en/docs/linux/fundamentals/files-and-text/redirections-pipes/) |
-| `l1-grep-regex` | grep과 정규표현식으로 로그 필터링 | l1 | RHCSA · LFCS | shell | [guide (FR)](https://www.stephane-robert.info/docs/admin-serveurs/linux/exploiter/regex-base/) |
-| `l1-text-processing` | cut, sort, uniq, sed, awk로 텍스트 변환·집계 | l1 | RHCSA · LFCS | shell | [guide](https://www.stephane-robert.info/en/docs/linux/fundamentals/files-and-text/filter-text/) |
-| `l1-find-files` | find로 이름·크기·권한별 파일 검색 | l1 | RHCSA · LFCS | shell | [guide](https://www.stephane-robert.info/en/docs/linux/fundamentals/files-and-text/find-files/) |
-| `l1-tar-archives` | tar, gzip, bzip2로 아카이브 생성·압축·선택 추출 | l1 | RHCSA | shell | [guide](https://www.stephane-robert.info/en/docs/linux/fundamentals/files-and-text/archive-compress/) |
-| `l1-permissions-ugo` | chmod로 파일 권한 설정(8진수·기호) | l1 | RHCSA · LFCS | shell | [guide](https://www.stephane-robert.info/en/docs/linux/fundamentals/users-permissions-processes/change-permissions/) |
-| `l1-links-hard-sym` | 하드 링크와 심볼릭 링크 생성 및 구분 | l1 | RHCSA | shell | [guide (FR)](https://www.stephane-robert.info/docs/admin-serveurs/linux/fondamentaux/se-reperer-fichiers/liens-fichiers/) |
-| `l1-bash-script` | 첫 Bash 스크립트 작성: 변수, 반복문, 조건문 | l1 | RHCSA · LFCS | shell | [guide](https://www.stephane-robert.info/en/docs/linux/fundamentals/shell-efficiency/first-script/) |
-| `l1-git-basics` | Git 저장소 초기화: 커밋, 이력과 브랜치 | l1 | LFCS | shell | [guide (FR)](https://www.stephane-robert.info/docs/developper/version/git/bases-git/) |
-| `l1-env-profiles` | 환경 변수: export, PATH와 source 환경 파일 | l1 | LFCS | shell | [guide](https://www.stephane-robert.info/en/docs/linux/fundamentals/shell-efficiency/environment-variables/) |
-| `l1-ssl-certificates` | openssl로 TLS 인증서 검사 | l1 | LFCS | shell | [guide (FR)](https://www.stephane-robert.info/docs/reseaux/fondamentaux/tls-diagnostic/) |
+| `l1-first-terminal` | 터미널 첫걸음 | l1 | RHCSA · LFCS | shell | [가이드 (영문)](https://www.stephane-robert.info/en/docs/linux/fundamentals/discover-linux/terminal-prompt/) |
+| `l1-discover-linux-map` | Linux 구조 파악: 커널, 배포판, 핵심 디렉터리 | l1 | RHCSA · LFCS | shell | [가이드 (영문)](https://www.stephane-robert.info/en/docs/linux/fundamentals/discover-linux/linux-basics/) |
+| `l1-choose-distro` | 기준 Linux 배포판 선택 | l1 | RHCSA · LFCS | shell | [가이드 (영문)](https://www.stephane-robert.info/en/docs/linux/fundamentals/discover-linux/server-distributions/) |
+| `l1-prepare-vm` | Linux 머신 정보 파악 | l1 | RHCSA · LFCS | shell | [가이드 (영문)](https://www.stephane-robert.info/en/docs/linux/fundamentals/discover-linux/install-vm/) |
+| `l1-read-a-command` | 명령어 구조 읽기와 해독 | l1 | RHCSA · LFCS | shell | [가이드 (영문)](https://www.stephane-robert.info/en/docs/linux/fundamentals/discover-linux/command-anatomy/) |
+| `l1-get-help` | 명령줄에서 도움말 찾기 | l1 | RHCSA · LFCS | shell | [가이드 (영문)](https://www.stephane-robert.info/en/docs/linux/fundamentals/discover-linux/getting-help/) |
+| `l1-linux-filesystem` | Linux 파일 시스템 계층 구조(FHS) | l1 | RHCSA · LFCS | shell | [가이드 (영문)](https://www.stephane-robert.info/en/docs/linux/fundamentals/navigate-filesystem/filesystem-hierarchy/) |
+| `l1-navigate-filesystem` | 파일 시스템 탐색 | l1 | RHCSA · LFCS | shell | [가이드 (영문)](https://www.stephane-robert.info/en/docs/linux/fundamentals/navigate-filesystem/manage-files/) |
+| `l1-paths-absolute-relative` | 절대 경로와 상대 경로 | l1 | RHCSA · LFCS | shell | [가이드 (영문)](https://www.stephane-robert.info/en/docs/linux/fundamentals/navigate-filesystem/absolute-relative-paths/) |
+| `l1-redirections-pipes` | 리다이렉션과 파이프로 명령어 연결 | l1 | RHCSA | shell | [가이드 (영문)](https://www.stephane-robert.info/en/docs/linux/fundamentals/files-and-text/redirections-pipes/) |
+| `l1-grep-regex` | grep과 정규표현식으로 로그 필터링 | l1 | RHCSA · LFCS | shell | [가이드 (영문)](https://www.stephane-robert.info/en/docs/linux/operate/regex-basics/) |
+| `l1-text-processing` | cut, sort, uniq, sed, awk로 텍스트 변환·집계 | l1 | RHCSA · LFCS | shell | [가이드 (영문)](https://www.stephane-robert.info/en/docs/linux/fundamentals/files-and-text/filter-text/) |
+| `l1-find-files` | find로 이름·크기·권한별 파일 검색 | l1 | RHCSA · LFCS | shell | [가이드 (영문)](https://www.stephane-robert.info/en/docs/linux/fundamentals/files-and-text/find-files/) |
+| `l1-tar-archives` | tar, gzip, bzip2로 아카이브 생성·압축·선택 추출 | l1 | RHCSA | shell | [가이드 (영문)](https://www.stephane-robert.info/en/docs/linux/fundamentals/files-and-text/archive-compress/) |
+| `l1-permissions-ugo` | chmod로 파일 권한 설정(8진수·기호) | l1 | RHCSA · LFCS | shell | [가이드 (영문)](https://www.stephane-robert.info/en/docs/linux/fundamentals/users-permissions-processes/change-permissions/) |
+| `l1-links-hard-sym` | 하드 링크와 심볼릭 링크 생성 및 구분 | l1 | RHCSA | shell | [가이드 (영문)](https://www.stephane-robert.info/en/docs/linux/fundamentals/navigate-filesystem/hard-symbolic-links/) |
+| `l1-bash-script` | 첫 Bash 스크립트 작성: 변수, 반복문, 조건문 | l1 | RHCSA · LFCS | shell | [가이드 (영문)](https://www.stephane-robert.info/en/docs/linux/fundamentals/shell-efficiency/first-script/) |
+| `l1-git-basics` | Git 저장소 초기화: 커밋, 이력과 브랜치 | l1 | LFCS | shell | [가이드 (프랑스어)](https://www.stephane-robert.info/docs/developper/version/git/bases-git/) |
+| `l1-env-profiles` | 환경 변수: export, PATH와 source 환경 파일 | l1 | LFCS | shell | [가이드 (영문)](https://www.stephane-robert.info/en/docs/linux/fundamentals/shell-efficiency/environment-variables/) |
+| `l1-ssl-certificates` | openssl로 TLS 인증서 검사 | l1 | LFCS | shell | [가이드 (영문)](https://www.stephane-robert.info/en/docs/networks/fundamentals/tls-diagnostics/) |
 
 ### 운영 및 유지보수 (l2)
 
-| Lab (id) | Title | Level | Certif | Runtime | Companion guide |
+| 랩 (id) | 제목 | 레벨 | 자격증 | 런타임 | 연계 가이드 |
 |---|---|---|---|---|---|
-| `l2-swap-management` | 스왑 공간 추가 및 관리 | l2 | RHCSA · LFCS | vm | [guide](https://www.stephane-robert.info/en/docs/linux/storage/swap/) |
-| `l2-fstab-persist-uuid` | /etc/fstab에 UUID로 파일 시스템 영구 마운트 | l2 | RHCSA · LFCS | vm | [guide](https://www.stephane-robert.info/en/docs/linux/storage/mount-persistence/) |
-| `l2-partition-gpt` | parted로 디스크에 GPT 파티션 생성 | l2 | RHCSA · LFCS | vm | [guide](https://www.stephane-robert.info/en/docs/linux/storage/partitions/) |
-| `l2-filesystem-create-xfs` | XFS 파일 시스템 생성, 레이블 지정 및 마운트 | l2 | RHCSA · LFCS | vm | [guide](https://www.stephane-robert.info/en/docs/linux/storage/xfs/) |
-| `l2-disk-space-troubleshoot` | 가득 찬 파일 시스템 진단 및 공간 확보 | l2 | RHCSA · LFCS | vm | [guide](https://www.stephane-robert.info/en/docs/linux/storage/disk-space/) |
-| `l2-storage-performance` | noatime 옵션으로 마운트 성능 최적화 | l2 | LFCS | vm | [guide](https://www.stephane-robert.info/en/docs/linux/storage/disk-performance/) |
-| `l2-lvm-extend-persist` | 논리 볼륨 확장 및 재부팅 후 마운트 유지 확인 | l2 | RHCSA · LFCS | vm | [guide](https://www.stephane-robert.info/en/docs/linux/storage/lvm/) |
-| `l2-nfs-mount-persist` | 원격 서버의 NFS 공유 영구 마운트 | l2 | LFCS | vm | [guide](https://www.stephane-robert.info/en/docs/linux/storage/nfs/) |
-| `l2-autofs-ondemand` | autofs로 온디맨드 파일 시스템 마운트 | l2 | LFCS | vm | [guide](https://www.stephane-robert.info/en/docs/linux/storage/autofs/) |
-| `l2-raid-mdadm` | mdadm으로 소프트웨어 RAID 1 구성 | l2 | LFCS | vm | [guide](https://www.stephane-robert.info/en/docs/linux/storage/raid-mdadm/) |
-| `l2-luks-encryption` | LUKS로 디스크 암호화 | l2 | RHCSA | vm | [guide](https://www.stephane-robert.info/en/docs/linux/storage/luks-encryption/) |
-| `l2-user-lifecycle` | 지정된 UID·셸·그룹으로 로컬 계정 생성 | l2 | RHCSA · LFCS | vm | [guide](https://www.stephane-robert.info/en/docs/linux/secure/users-groups/) |
-| `l2-password-policy` | 비밀번호 만료 기간 및 복잡성 정책 적용 | l2 | RHCSA · LFCS | vm | [guide](https://www.stephane-robert.info/en/docs/linux/secure/users-groups/) |
-| `l2-sudo-delegation` | sudoers 드롭인으로 제한된 sudo 권한 위임 | l2 | RHCSA · LFCS | vm | [guide](https://www.stephane-robert.info/en/docs/linux/secure/sudo/) |
-| `l2-acl-posix` | POSIX ACL로 세밀한 접근 권한 부여 | l2 | RHCSA · LFCS | vm | [guide](https://www.stephane-robert.info/en/docs/linux/secure/acl/) |
-| `l2-collaborative-setgid` | set-GID 비트로 협업 디렉터리 구성 | l2 | RHCSA · LFCS | vm | [guide](https://www.stephane-robert.info/en/docs/linux/secure/permissions-ownership/) |
-| `l2-package-management` | dnf로 패키지 설치, 제거 및 조회 | l2 | RHCSA | vm | [guide](https://www.stephane-robert.info/en/docs/linux/maintain/packages/dnf/) |
-| `l2-repo-configure` | .repo 파일로 dnf 리포지토리 구성 | l2 | RHCSA | vm | [guide](https://www.stephane-robert.info/en/docs/linux/maintain/packages/dnf/) |
+| `l2-swap-management` | 스왑 공간 추가 및 관리 | l2 | RHCSA · LFCS | vm | [가이드 (영문)](https://www.stephane-robert.info/en/docs/linux/storage/swap/) |
+| `l2-fstab-persist-uuid` | /etc/fstab에 UUID로 파일 시스템 영구 마운트 | l2 | RHCSA · LFCS | vm | [가이드 (영문)](https://www.stephane-robert.info/en/docs/linux/storage/mount-persistence/) |
+| `l2-partition-gpt` | parted로 디스크에 GPT 파티션 생성 | l2 | RHCSA · LFCS | vm | [가이드 (영문)](https://www.stephane-robert.info/en/docs/linux/storage/partitions/) |
+| `l2-filesystem-create-xfs` | XFS 파일 시스템 생성, 레이블 지정 및 마운트 | l2 | RHCSA · LFCS | vm | [가이드 (영문)](https://www.stephane-robert.info/en/docs/linux/storage/xfs/) |
+| `l2-disk-space-troubleshoot` | 가득 찬 파일 시스템 진단 및 공간 확보 | l2 | RHCSA · LFCS | vm | [가이드 (영문)](https://www.stephane-robert.info/en/docs/linux/storage/disk-space/) |
+| `l2-storage-performance` | noatime 옵션으로 마운트 성능 최적화 | l2 | LFCS | vm | [가이드 (영문)](https://www.stephane-robert.info/en/docs/linux/storage/disk-performance/) |
+| `l2-lvm-extend-persist` | 논리 볼륨 확장 및 재부팅 후 마운트 유지 확인 | l2 | RHCSA · LFCS | vm | [가이드 (영문)](https://www.stephane-robert.info/en/docs/linux/storage/lvm/) |
+| `l2-nfs-mount-persist` | 원격 서버의 NFS 공유 영구 마운트 | l2 | LFCS | vm | [가이드 (영문)](https://www.stephane-robert.info/en/docs/linux/storage/nfs/) |
+| `l2-autofs-ondemand` | autofs로 온디맨드 파일 시스템 마운트 | l2 | LFCS | vm | [가이드 (영문)](https://www.stephane-robert.info/en/docs/linux/storage/autofs/) |
+| `l2-raid-mdadm` | mdadm으로 소프트웨어 RAID 1 구성 | l2 | LFCS | vm | [가이드 (영문)](https://www.stephane-robert.info/en/docs/linux/storage/raid-mdadm/) |
+| `l2-luks-encryption` | LUKS로 디스크 암호화 | l2 | RHCSA | vm | [가이드 (영문)](https://www.stephane-robert.info/en/docs/linux/storage/luks-encryption/) |
+| `l2-user-lifecycle` | 지정된 UID·셸·그룹으로 로컬 계정 생성 | l2 | RHCSA · LFCS | vm | [가이드 (영문)](https://www.stephane-robert.info/en/docs/linux/secure/users-groups/) |
+| `l2-password-policy` | 비밀번호 만료 기간 및 복잡성 정책 적용 | l2 | RHCSA · LFCS | vm | [가이드 (영문)](https://www.stephane-robert.info/en/docs/linux/secure/users-groups/) |
+| `l2-sudo-delegation` | sudoers 드롭인으로 제한된 sudo 권한 위임 | l2 | RHCSA · LFCS | vm | [가이드 (영문)](https://www.stephane-robert.info/en/docs/linux/secure/sudo/) |
+| `l2-acl-posix` | POSIX ACL로 세밀한 접근 권한 부여 | l2 | RHCSA · LFCS | vm | [가이드 (영문)](https://www.stephane-robert.info/en/docs/linux/secure/acl/) |
+| `l2-collaborative-setgid` | set-GID 비트로 협업 디렉터리 구성 | l2 | RHCSA · LFCS | vm | [가이드 (영문)](https://www.stephane-robert.info/en/docs/linux/secure/permissions-ownership/) |
+| `l2-package-management` | dnf로 패키지 설치, 제거 및 조회 | l2 | RHCSA | vm | [가이드 (영문)](https://www.stephane-robert.info/en/docs/linux/maintain/packages/dnf/) |
+| `l2-repo-configure` | .repo 파일로 dnf 리포지토리 구성 | l2 | RHCSA | vm | [가이드 (영문)](https://www.stephane-robert.info/en/docs/linux/maintain/packages/dnf/) |
 
 ### 서비스 및 트러블슈팅 (l3)
 
-| Lab (id) | Title | Level | Certif | Runtime | Companion guide |
+| 랩 (id) | 제목 | 레벨 | 자격증 | 런타임 | 연계 가이드 |
 |---|---|---|---|---|---|
-| `l3-boot-target` | 기본 systemd 부팅 타깃 설정 | l3 | RHCSA · LFCS | vm | [guide](https://www.stephane-robert.info/en/docs/linux/operate/reboot-shutdown/) |
-| `l3-grub-kernel-args` | 영구적인 부팅 커널 매개변수 추가 | l3 | RHCSA | vm | [guide](https://www.stephane-robert.info/en/docs/linux/secure/grub/) |
-| `l3-service-create-unit` | systemd 서비스 유닛 생성 및 활성화 | l3 | RHCSA · LFCS | vm | [guide](https://www.stephane-robert.info/en/docs/linux/operate/systemd/services/) |
-| `l3-service-diagnose` | 크래시 루프에 빠진 systemd 서비스 진단 및 복구 | l3 | RHCSA · LFCS | vm | [guide](https://www.stephane-robert.info/en/docs/linux/troubleshoot/service-wont-start/) |
-| `l3-journald-persist` | 재부팅 후 유지되는 systemd 저널 설정 | l3 | RHCSA · LFCS | vm | [guide](https://www.stephane-robert.info/en/docs/linux/operate/systemd/journald/) |
-| `l3-scheduling-cron` | cron으로 반복 예약 작업 등록 | l3 | RHCSA · LFCS | vm | [guide](https://www.stephane-robert.info/en/docs/linux/operate/scheduling/cron/) |
-| `l3-scheduling-at` | at으로 일회성 예약 작업 등록 | l3 | RHCSA · LFCS | vm | [guide](https://www.stephane-robert.info/en/docs/linux/operate/scheduling/at/) |
-| `l3-scheduling-timers` | systemd 타이머로 반복 작업 예약 | l3 | RHCSA · LFCS | vm | [guide](https://www.stephane-robert.info/en/docs/linux/operate/scheduling/timers/) |
-| `l3-app-constraints` | limits.d로 사용자별 열린 파일 수 제한 설정 | l3 | LFCS | vm | [guide](https://www.stephane-robert.info/en/docs/linux/operate/processes/resource-limits/) |
-| `l3-sysctl-persist` | sysctl.d로 커널 매개변수 영구 보안 강화 | l3 | RHCSA | vm | [guide](https://www.stephane-robert.info/en/docs/linux/secure/sysctl/) |
-| `l3-process-signals-priority` | Nice로 서비스 스케줄링 우선순위 낮추기 | l3 | LFCS | vm | [guide](https://www.stephane-robert.info/en/docs/linux/operate/processes/) |
-| `l3-tuned-profile` | tuned 성능 프로파일 적용 및 영구화 | l3 | RHCSA | vm | [guide](https://www.stephane-robert.info/en/docs/linux/operate/tuned/) |
-| `l3-fs-readonly-recover` | fstab 오류로 인한 읽기 전용 마운트 복구 | l3 | RHCSA · LFCS | vm | [guide](https://www.stephane-robert.info/en/docs/linux/troubleshoot/read-only-filesystem/) |
-| `l3-ssh-access-recovery` | 손상된 sshd 설정 복구 및 접속 차단 방지 | l3 | RHCSA · LFCS | vm | [guide](https://www.stephane-robert.info/en/docs/linux/troubleshoot/lost-ssh-access/) |
+| `l3-boot-target` | 기본 systemd 부팅 타깃 설정 | l3 | RHCSA · LFCS | vm | [가이드 (영문)](https://www.stephane-robert.info/en/docs/linux/operate/reboot-shutdown/) |
+| `l3-grub-kernel-args` | 영구적인 부팅 커널 매개변수 추가 | l3 | RHCSA | vm | [가이드 (영문)](https://www.stephane-robert.info/en/docs/linux/secure/grub/) |
+| `l3-service-create-unit` | systemd 서비스 유닛 생성 및 활성화 | l3 | RHCSA · LFCS | vm | [가이드 (영문)](https://www.stephane-robert.info/en/docs/linux/operate/systemd/services/) |
+| `l3-service-diagnose` | 크래시 루프에 빠진 systemd 서비스 진단 및 복구 | l3 | RHCSA · LFCS | vm | [가이드 (영문)](https://www.stephane-robert.info/en/docs/linux/troubleshoot/service-wont-start/) |
+| `l3-journald-persist` | 재부팅 후 유지되는 systemd 저널 설정 | l3 | RHCSA · LFCS | vm | [가이드 (영문)](https://www.stephane-robert.info/en/docs/linux/operate/systemd/journald/) |
+| `l3-scheduling-cron` | cron으로 반복 예약 작업 등록 | l3 | RHCSA · LFCS | vm | [가이드 (영문)](https://www.stephane-robert.info/en/docs/linux/operate/scheduling/cron/) |
+| `l3-scheduling-at` | at으로 일회성 예약 작업 등록 | l3 | RHCSA · LFCS | vm | [가이드 (영문)](https://www.stephane-robert.info/en/docs/linux/operate/scheduling/at/) |
+| `l3-scheduling-timers` | systemd 타이머로 반복 작업 예약 | l3 | RHCSA · LFCS | vm | [가이드 (영문)](https://www.stephane-robert.info/en/docs/linux/operate/scheduling/timers/) |
+| `l3-app-constraints` | limits.d로 사용자별 열린 파일 수 제한 설정 | l3 | LFCS | vm | [가이드 (영문)](https://www.stephane-robert.info/en/docs/linux/operate/processes/resource-limits/) |
+| `l3-sysctl-persist` | sysctl.d로 커널 매개변수 영구 보안 강화 | l3 | RHCSA | vm | [가이드 (영문)](https://www.stephane-robert.info/en/docs/linux/secure/sysctl/) |
+| `l3-process-signals-priority` | Nice로 서비스 스케줄링 우선순위 낮추기 | l3 | LFCS | vm | [가이드 (영문)](https://www.stephane-robert.info/en/docs/linux/operate/processes/) |
+| `l3-tuned-profile` | tuned 성능 프로필 적용 및 영구화 | l3 | RHCSA | vm | [가이드 (영문)](https://www.stephane-robert.info/en/docs/linux/operate/tuned/) |
+| `l3-fs-readonly-recover` | fstab 오류로 인한 읽기 전용 마운트 복구 | l3 | RHCSA · LFCS | vm | [가이드 (영문)](https://www.stephane-robert.info/en/docs/linux/troubleshoot/read-only-filesystem/) |
+| `l3-ssh-access-recovery` | 손상된 sshd 설정 복구 및 접속 차단 방지 | l3 | RHCSA · LFCS | vm | [가이드 (영문)](https://www.stephane-robert.info/en/docs/linux/troubleshoot/lost-ssh-access/) |
 
 ### 네트워크, 보안 및 컨테이너 (l4)
 
-| Lab (id) | Title | Level | Certif | Runtime | Companion guide |
+| 랩 (id) | 제목 | 레벨 | 자격증 | 런타임 | 연계 가이드 |
 |---|---|---|---|---|---|
-| `l4-ntp-sync` | chrony 시간 동기화 및 시간대 영구 설정 | l4 | RHCSA | vm | [guide](https://www.stephane-robert.info/en/docs/linux/networking/chrony/) |
-| `l4-network-static-persist` | NetworkManager 영구 정적 IPv4 구성 | l4 | RHCSA | vm | [guide](https://www.stephane-robert.info/en/docs/linux/networking/networkmanager/) |
-| `l4-network-troubleshoot` | 중단된 네트워크 연결 진단 및 복구 | l4 | RHCSA | vm | [guide](https://www.stephane-robert.info/en/docs/linux/networking/diagnostics/) |
-| `l4-firewall-persist` | firewalld 서비스 영구 허용 | l4 | RHCSA | vm | [guide](https://www.stephane-robert.info/en/docs/linux/secure/firewalld/) |
-| `l4-ssh-key-auth-harden` | 서비스 사용자 SSH 키 인증 보안 강화 | l4 | RHCSA | vm | [guide](https://www.stephane-robert.info/en/docs/linux/operate/ssh/ssh-keys/) |
-| `l4-podman-basic` | Podman 백그라운드 컨테이너 실행 | l4 | RHCSA | vm | [guide (FR)](https://www.stephane-robert.info/docs/conteneurs/moteurs-conteneurs/podman/) |
-| `l4-podman-systemd-persist` | Quadlet으로 컨테이너 systemd 서비스 영구 실행 | l4 | RHCSA | vm | [guide (FR)](https://www.stephane-robert.info/docs/conteneurs/moteurs-conteneurs/podman/quadlet/) |
-| `l4-podman-images` | 컨테이너 이미지 관리: pull, tag, save 및 검사 | l4 | RHCSA | vm | [guide (FR)](https://www.stephane-robert.info/docs/conteneurs/images-conteneurs/) |
-| `l4-selinux-boolean-port` | SELinux 서비스 허용: 영구 불리언과 포트 레이블 지정 | l4 | RHCSA | vm | [guide](https://www.stephane-robert.info/en/docs/linux/secure/selinux/) |
-| `l4-selinux-context-fix` | 파일 SELinux 컨텍스트 영구 수정 | l4 | RHCSA | vm | [guide](https://www.stephane-robert.info/en/docs/linux/secure/selinux/) |
-| `l4-selinux-diagnose-avc` | SELinux 거부(AVC) 진단 및 컨텍스트 복구 | l4 | RHCSA | vm | [guide](https://www.stephane-robert.info/en/docs/linux/secure/selinux/) |
-| `l4-nat-portforward` | nftables로 영구 NAT 포트 포워딩 구성 | l4 | RHCSA | vm | [guide](https://www.stephane-robert.info/en/docs/linux/secure/nat-port-forwarding/) |
-| `l4-ldap-integration` | SSSD로 Linux LDAP 디렉터리 인증 연동 | l4 | RHCSA | vm | [guide](https://www.stephane-robert.info/en/docs/linux/secure/ldap-sssd/) |
-| `l4-reverse-proxy-lb` | HAProxy로 웹 백엔드 부하 분산 구성 | l4 | LFCS | vm | [guide](https://www.stephane-robert.info/en/docs/linux/networking/haproxy/) |
-| `l4-bridge-bonding` | nmcli로 active-backup 본드와 브리지 구성 | l4 | LFCS | vm | [guide](https://www.stephane-robert.info/en/docs/linux/networking/bond-bridge/) |
+| `l4-ntp-sync` | chrony 시간 동기화 및 시간대 영구 설정 | l4 | RHCSA | vm | [가이드 (영문)](https://www.stephane-robert.info/en/docs/linux/networking/chrony/) |
+| `l4-network-static-persist` | NetworkManager 영구 정적 IPv4 구성 | l4 | RHCSA | vm | [가이드 (영문)](https://www.stephane-robert.info/en/docs/linux/networking/networkmanager/) |
+| `l4-network-troubleshoot` | 중단된 네트워크 연결 진단 및 복구 | l4 | RHCSA | vm | [가이드 (영문)](https://www.stephane-robert.info/en/docs/linux/networking/diagnostics/) |
+| `l4-firewall-persist` | firewalld 서비스 영구 허용 | l4 | RHCSA | vm | [가이드 (영문)](https://www.stephane-robert.info/en/docs/linux/secure/firewalld/) |
+| `l4-ssh-key-auth-harden` | 서비스 사용자 SSH 키 인증 보안 강화 | l4 | RHCSA | vm | [가이드 (영문)](https://www.stephane-robert.info/en/docs/linux/operate/ssh/ssh-keys/) |
+| `l4-podman-basic` | Podman 백그라운드 컨테이너 실행 | l4 | RHCSA | vm | [가이드 (프랑스어)](https://www.stephane-robert.info/docs/conteneurs/moteurs-conteneurs/podman/) |
+| `l4-podman-systemd-persist` | Quadlet으로 컨테이너 systemd 서비스 영구 실행 | l4 | RHCSA | vm | [가이드 (프랑스어)](https://www.stephane-robert.info/docs/conteneurs/moteurs-conteneurs/podman/quadlet/) |
+| `l4-podman-images` | 컨테이너 이미지 관리: pull, tag, save 및 검사 | l4 | RHCSA | vm | [가이드 (프랑스어)](https://www.stephane-robert.info/docs/conteneurs/images-conteneurs/) |
+| `l4-selinux-boolean-port` | SELinux 서비스 허용: 영구 불리언과 포트 레이블 지정 | l4 | RHCSA | vm | [가이드 (영문)](https://www.stephane-robert.info/en/docs/linux/secure/selinux/) |
+| `l4-selinux-context-fix` | 파일 SELinux 컨텍스트 영구 수정 | l4 | RHCSA | vm | [가이드 (영문)](https://www.stephane-robert.info/en/docs/linux/secure/selinux/) |
+| `l4-selinux-diagnose-avc` | SELinux 거부(AVC) 진단 및 컨텍스트 복구 | l4 | RHCSA | vm | [가이드 (영문)](https://www.stephane-robert.info/en/docs/linux/secure/selinux/) |
+| `l4-nat-portforward` | nftables로 영구 NAT 포트 포워딩 구성 | l4 | RHCSA | vm | [가이드 (영문)](https://www.stephane-robert.info/en/docs/linux/secure/nat-port-forwarding/) |
+| `l4-ldap-integration` | SSSD로 Linux LDAP 디렉터리 인증 연동 | l4 | RHCSA | vm | [가이드 (영문)](https://www.stephane-robert.info/en/docs/linux/secure/ldap-sssd/) |
+| `l4-reverse-proxy-lb` | HAProxy로 웹 백엔드 부하 분산 구성 | l4 | LFCS | vm | [가이드 (영문)](https://www.stephane-robert.info/en/docs/linux/networking/haproxy/) |
+| `l4-bridge-bonding` | nmcli로 active-backup 본드와 브리지 구성 | l4 | LFCS | vm | [가이드 (영문)](https://www.stephane-robert.info/en/docs/linux/networking/bond-bridge/) |
 
 ### eBPF: 추적 및 보안 강화 (심화)
 
-| Lab (id) | Title | Level | Certif | Runtime | Companion guide |
+| 랩 (id) | 제목 | 레벨 | 자격증 | 런타임 | 연계 가이드 |
 |---|---|---|---|---|---|
-| `ebpf-tracer-bcc` | eBPF 추적 도구로 숨은 프로세스 규명 | l4 | - | vm | [guide (FR)](https://www.stephane-robert.info/docs/admin-serveurs/linux/ebpf/tracer/bpftrace/) |
-| `ebpf-durcir-sysctl` | sysctl로 eBPF 보안 강화: 비특권 접근 차단과 영구 적용 | l4 | - | vm | [guide (FR)](https://www.stephane-robert.info/docs/admin-serveurs/linux/ebpf/durcissement/durcir-ebpf/) |
-| `ebpf-inventaire-bpftool` | bpftool로 eBPF 프로그램 점검 및 미인가 서비스 중지 | l4 | - | vm | [guide (FR)](https://www.stephane-robert.info/docs/admin-serveurs/linux/ebpf/durcissement/surface-attaque-bpf/) |
+| `ebpf-tracer-bcc` | eBPF 추적 도구로 숨은 프로세스 규명 | l4 | - | vm | [가이드 (영문)](https://www.stephane-robert.info/en/docs/linux/going-deeper/ebpf/trace/bpftrace/) |
+| `ebpf-durcir-sysctl` | sysctl로 eBPF 보안 강화: 비특권 접근 차단과 영구 적용 | l4 | - | vm | [가이드 (영문)](https://www.stephane-robert.info/en/docs/linux/going-deeper/ebpf/hardening/harden-ebpf/) |
+| `ebpf-inventaire-bpftool` | bpftool로 eBPF 프로그램 점검 및 미인가 서비스 중지 | l4 | - | vm | [가이드 (영문)](https://www.stephane-robert.info/en/docs/linux/going-deeper/ebpf/hardening/attack-surface-bpf/) |
 
 ### Debian 및 Ubuntu 변형 (lfcs)
 
-| Lab (id) | Title | Level | Certif | Runtime | Companion guide |
+| 랩 (id) | 제목 | 레벨 | 자격증 | 런타임 | 연계 가이드 |
 |---|---|---|---|---|---|
-| `lfcs-package-apt` | apt와 dpkg로 Debian 패키지 관리 | l2 | LFCS | vm | [guide](https://www.stephane-robert.info/en/docs/linux/maintain/packages/apt/) |
-| `lfcs-firewall-ufw` | ufw 방화벽으로 서비스 포트 개방 | l4 | LFCS | vm | [guide](https://www.stephane-robert.info/en/docs/linux/secure/ufw/) |
-| `lfcs-apparmor` | AppArmor 프로필 관리: complain 모드 전환 | l4 | LFCS | vm | [guide](https://www.stephane-robert.info/en/docs/linux/secure/apparmor/) |
-| `lfcs-netplan-static` | netplan으로 정적 IP와 라우팅 구성 | l4 | LFCS | vm | [guide](https://www.stephane-robert.info/en/docs/linux/networking/netplan/) |
-| `lfcs-storage-quotas` | XFS 사용자 쿼터 활성화 및 용량 제한 | l2 | LFCS | vm | [guide](https://www.stephane-robert.info/en/docs/linux/storage/quotas/) |
-| `lfcs-mount-cifs` | SMB/CIFS 공유 영구·안전 마운트 | l2 | LFCS | vm | [guide](https://www.stephane-robert.info/en/docs/linux/storage/smb/) |
+| `lfcs-package-apt` | apt와 dpkg로 Debian 패키지 관리 | l2 | LFCS | vm | [가이드 (영문)](https://www.stephane-robert.info/en/docs/linux/maintain/packages/apt/) |
+| `lfcs-firewall-ufw` | ufw 방화벽으로 서비스 포트 개방 | l4 | LFCS | vm | [가이드 (영문)](https://www.stephane-robert.info/en/docs/linux/secure/ufw/) |
+| `lfcs-apparmor` | AppArmor 프로필 관리: complain 모드 전환 | l4 | LFCS | vm | [가이드 (영문)](https://www.stephane-robert.info/en/docs/linux/secure/apparmor/) |
+| `lfcs-netplan-static` | netplan으로 정적 IP와 라우팅 구성 | l4 | LFCS | vm | [가이드 (영문)](https://www.stephane-robert.info/en/docs/linux/networking/netplan/) |
+| `lfcs-storage-quotas` | XFS 사용자 쿼터 활성화 및 용량 제한 | l2 | LFCS | vm | [가이드 (영문)](https://www.stephane-robert.info/en/docs/linux/storage/quotas/) |
+| `lfcs-mount-cifs` | SMB/CIFS 공유 영구·안전 마운트 | l2 | LFCS | vm | [가이드 (영문)](https://www.stephane-robert.info/en/docs/linux/storage/smb/) |
 
 ### 드릴: 실전 시험 조건
 
-| Lab (id) | Title | Level | Certif | Runtime | Companion guide |
+| 랩 (id) | 제목 | 레벨 | 자격증 | 런타임 | 연계 가이드 |
 |---|---|---|---|---|---|
-| `drill-essential-commands` | 드릴 — 필수 명령어 실전 (시험 조건) | l1 | RHCSA · LFCS | vm | [guide (FR)](https://www.stephane-robert.info/docs/admin-serveurs/linux/validation/) |
-| `drill-users-groups` | 드릴 — 사용자·그룹·권한 위임 실전 (시험 조건) | l2 | RHCSA · LFCS | vm | [guide](https://www.stephane-robert.info/en/docs/linux/secure/users-groups/) |
-| `drill-systemd` | 드릴 — systemd·타이머·스케줄링 실전 (시험 조건) | l3 | RHCSA · LFCS | vm | [guide](https://www.stephane-robert.info/en/docs/linux/operate/systemd/) |
-| `drill-storage` | 드릴 — 파티션·LVM·스왑 실전 (시험 조건) | l2 | RHCSA · LFCS | vm | [guide](https://www.stephane-robert.info/en/docs/linux/storage/lvm/) |
-| `drill-packages` | 드릴 — 패키지 관리 실전 (시험 조건) | l2 | RHCSA · LFCS | vm | [guide](https://www.stephane-robert.info/en/docs/linux/maintain/packages/) |
-| `drill-firewall` | 드릴 — 방화벽 실전 (시험 조건) | l4 | RHCSA · LFCS | vm | [guide](https://www.stephane-robert.info/en/docs/linux/secure/firewalls/) |
-| `drill-selinux` | 드릴 — SELinux 실전 (시험 조건) | l4 | RHCSA | vm | [guide](https://www.stephane-robert.info/en/docs/linux/secure/selinux/) |
-| `drill-apparmor` | 드릴 — AppArmor 실전 (시험 조건) | l4 | LFCS | vm | [guide](https://www.stephane-robert.info/en/docs/linux/secure/apparmor/) |
-| `drill-network` | 드릴 — 정적 네트워크 실전 (시험 조건) | l4 | RHCSA · LFCS | vm | [guide](https://www.stephane-robert.info/en/docs/linux/networking/netplan/) |
+| `drill-essential-commands` | 드릴 — 필수 명령어 실전 (시험 조건) | l1 | RHCSA · LFCS | vm | [가이드 (프랑스어)](https://www.stephane-robert.info/docs/admin-serveurs/linux/validation/) |
+| `drill-users-groups` | 드릴 — 사용자·그룹·권한 위임 실전 (시험 조건) | l2 | RHCSA · LFCS | vm | [가이드 (영문)](https://www.stephane-robert.info/en/docs/linux/secure/users-groups/) |
+| `drill-systemd` | 드릴 — systemd·타이머·스케줄링 실전 (시험 조건) | l3 | RHCSA · LFCS | vm | [가이드 (영문)](https://www.stephane-robert.info/en/docs/linux/operate/systemd/) |
+| `drill-storage` | 드릴 — 파티션·LVM·스왑 실전 (시험 조건) | l2 | RHCSA · LFCS | vm | [가이드 (영문)](https://www.stephane-robert.info/en/docs/linux/storage/lvm/) |
+| `drill-packages` | 드릴 — 패키지 관리 실전 (시험 조건) | l2 | RHCSA · LFCS | vm | [가이드 (영문)](https://www.stephane-robert.info/en/docs/linux/maintain/packages/) |
+| `drill-firewall` | 드릴 — 방화벽 실전 (시험 조건) | l4 | RHCSA · LFCS | vm | [가이드 (영문)](https://www.stephane-robert.info/en/docs/linux/secure/firewalls/) |
+| `drill-selinux` | 드릴 — SELinux 실전 (시험 조건) | l4 | RHCSA | vm | [가이드 (영문)](https://www.stephane-robert.info/en/docs/linux/secure/selinux/) |
+| `drill-apparmor` | 드릴 — AppArmor 실전 (시험 조건) | l4 | LFCS | vm | [가이드 (영문)](https://www.stephane-robert.info/en/docs/linux/secure/apparmor/) |
+| `drill-network` | 드릴 — 정적 네트워크 실전 (시험 조건) | l4 | RHCSA · LFCS | vm | [가이드 (영문)](https://www.stephane-robert.info/en/docs/linux/networking/netplan/) |
 
 ### 캡스톤 (종합 프로젝트)
 
-| Lab (id) | Title | Level | Certif | Runtime | Companion guide |
+| 랩 (id) | 제목 | 레벨 | 자격증 | 런타임 | 연계 가이드 |
 |---|---|---|---|---|---|
-| `capstone-mise-en-production` | 서버 프로덕션 배포: 1개 미션, 9개 산출물, 1회 재부팅 | l2 | RHCSA · LFCS | vm | [guide (FR)](https://www.stephane-robert.info/docs/admin-serveurs/linux/validation/) |
-| `capstone-serveur-casse` | 장애 서버 복구: 응답 없는 사이트, 단서 없는 증상 | l3 | RHCSA | vm | [guide](https://www.stephane-robert.info/en/docs/linux/troubleshoot/) |
-| `rhcsa-mock-exam` | RHCSA EX200 모의시험 — VM 2대, 20개 과제 | l2 | RHCSA | vm | [guide](https://www.stephane-robert.info/en/docs/linux/certifications/rhcsa/) |
-| `lfcs-mock-exam` | LFCS 모의시험 — Ubuntu 24.04, 17개 과제 | l2 | LFCS | vm | [guide](https://www.stephane-robert.info/en/docs/linux/certifications/lfcs/) |
+| `capstone-mise-en-production` | 서버 프로덕션 배포: 1개 미션, 9개 산출물, 1회 재부팅 | l2 | RHCSA · LFCS | vm | [가이드 (프랑스어)](https://www.stephane-robert.info/docs/admin-serveurs/linux/validation/) |
+| `capstone-serveur-casse` | 장애 서버 복구: 응답 없는 사이트, 단서 없는 증상 | l3 | RHCSA | vm | [가이드 (영문)](https://www.stephane-robert.info/en/docs/linux/troubleshoot/) |
+| `rhcsa-mock-exam` | RHCSA EX200 모의시험 — VM 2대, 20개 과제 | l2 | RHCSA | vm | [가이드 (영문)](https://www.stephane-robert.info/en/docs/linux/certifications/rhcsa/) |
+| `lfcs-mock-exam` | LFCS 모의시험 — Ubuntu 24.04, 17개 과제 | l2 | LFCS | vm | [가이드 (영문)](https://www.stephane-robert.info/en/docs/linux/certifications/lfcs/) |
 
-_89 labs, table generated by `scripts/gen_catalog.py`._
+_89개 랩, `scripts/gen_catalog.py`로 자동 생성됨._
 <!-- LABS:END -->
 
 ## 기여 및 라이선스

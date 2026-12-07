@@ -204,7 +204,7 @@ $ echo $?
 
 따라서 설정 파일 검증을 `sysctl --system`에만 의존하지 말고, 파일을 작성한 뒤에는 반드시 `sysctl -p <file>`로 개별 파일을 다시 읽어 검증하세요.
 
-**다른 도구가 값을 설정했을 수도 있습니다.** 이 VM에서 `vm.swappiness`는 `30`이지만 어떤 sysctl 파일에도 언급되어 있지 않습니다. AlmaLinux에서 기본으로 활성화된 `tuned`가 프로파일을 통해 이 값을 적용하고 있기 때문입니다.
+**다른 도구가 값을 설정했을 수도 있습니다.** 이 VM에서 `vm.swappiness`는 `30`이지만 어떤 sysctl 파일에도 언급되어 있지 않습니다. AlmaLinux에서 기본으로 활성화된 `tuned`가 프로필을 통해 이 값을 적용하고 있기 때문입니다.
 
 ```console
 $ sysctl -n vm.swappiness

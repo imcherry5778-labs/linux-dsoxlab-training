@@ -164,6 +164,10 @@ terms:
   - en: "troubleshooting"
     ko: "트러블슈팅"
     avoid: []
+  - en: "profile"
+    ko: "프로필"
+    avoid: ["프로파일"]
+    note: "국립국어원 외래어 표기법 준수 (AppArmor/tuned/네트워크/셸 프로필 통일)"
 
   # Networking, Security, SELinux, AppArmor, Containers, eBPF
   - en: "firewall"

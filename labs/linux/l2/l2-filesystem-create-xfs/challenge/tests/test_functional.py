@@ -76,7 +76,7 @@ def test_mount_type_is_xfs(host):
     """Le montage sur /srv/xfs doit être de type xfs."""
     mp = host.mount_point(MOUNT)
     assert mp.exists and mp.filesystem == "xfs", message(
-        en=f"{MOUNT} 경로는 XFS로 마운트되어 있어야 합니다 (확인된 값: {mp.filesystem if mp.exists else 'not mounted'}).",
+        en=f"{MOUNT} 경로는 XFS로 마운트되어 있어야 합니다 (확인된 값: {mp.filesystem if mp.exists else '마운트되지 않음'}).",
         fr=f"{MOUNT} doit être un montage XFS (vu : {mp.filesystem if mp.exists else 'non monté'}).",
-        ko=f"{MOUNT} 경로는 XFS로 마운트되어 있어야 합니다 (확인된 값: {mp.filesystem if mp.exists else 'not mounted'}).",
+        ko=f"{MOUNT} 경로는 XFS로 마운트되어 있어야 합니다 (확인된 값: {mp.filesystem if mp.exists else '마운트되지 않음'}).",
     )

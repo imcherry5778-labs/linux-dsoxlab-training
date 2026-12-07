@@ -42,9 +42,9 @@ def test_task1_apparmor_is_up(host, profils):
         "기능이 복원되지 않습니다.",
     )
     assert len(profils) > 0, message(
-        en="로드된 AppArmor 프로파일이 없습니다. MAC가 아무것도 보호하지 못하고 있습니다.",
+        en="로드된 AppArmor 프로필이 없습니다. MAC가 아무것도 보호하지 못하고 있습니다.",
         fr="Aucun profil AppArmor n'est chargé : le MAC ne protège rien.",
-        ko="로드된 AppArmor 프로파일이 없습니다. MAC가 아무것도 보호하지 못하고 있습니다.",
+        ko="로드된 AppArmor 프로필이 없습니다. MAC가 아무것도 보호하지 못하고 있습니다.",
     )
 
 
@@ -53,16 +53,16 @@ def test_task2_ping_in_complain(host, profils):
     """ping doit être en mode PLAINTE (journalise sans bloquer)."""
     mode = profils.get("ping")
     assert mode is not None, message(
-        en=f"ping 프로파일이 로드되어 있지 않습니다. 확인된 프로파일 수: {len(profils)}.",
+        en=f"ping 프로필이 로드되어 있지 않습니다. 확인된 프로필 수: {len(profils)}.",
         fr=f"Le profil ping n'est pas chargé. Profils vus : {len(profils)}.",
-        ko=f"ping 프로파일이 로드되어 있지 않습니다. 확인된 프로파일 수: {len(profils)}.",
+        ko=f"ping 프로필이 로드되어 있지 않습니다. 확인된 프로필 수: {len(profils)}.",
     )
     assert mode == "complain", message(
-        en="ping 프로파일은 complain 모드(경고 기록)여야 합니다. 위반 사항을 차단하지 "
+        en="ping 프로필은 complain 모드(경고 기록)여야 합니다. 위반 사항을 차단하지 "
         f"않고 로그에만 기록합니다. 확인된 값: {mode!r}.",
         fr="Le profil ping doit être en mode complain : il journalise les "
         f"violations sans les bloquer. Vu : {mode!r}.",
-        ko="ping 프로파일은 complain 모드(경고 기록)여야 합니다. 위반 사항을 차단하지 "
+        ko="ping 프로필은 complain 모드(경고 기록)여야 합니다. 위반 사항을 차단하지 "
         f"않고 로그에만 기록합니다. 확인된 값: {mode!r}.",
     )
 
@@ -72,16 +72,16 @@ def test_task3_man_in_enforce(host, profils):
     """man doit être en mode APPLICATION (bloque réellement)."""
     mode = profils.get("/usr/bin/man")
     assert mode is not None, message(
-        en="/usr/bin/man 프로파일이 로드되어 있지 않습니다.",
+        en="/usr/bin/man 프로필이 로드되어 있지 않습니다.",
         fr="Le profil /usr/bin/man n'est pas chargé.",
-        ko="/usr/bin/man 프로파일이 로드되어 있지 않습니다.",
+        ko="/usr/bin/man 프로필이 로드되어 있지 않습니다.",
     )
     assert mode == "enforce", message(
-        en="/usr/bin/man 프로파일은 enforce 모드(강제)여야 합니다. complain 모드에서는 "
+        en="/usr/bin/man 프로필은 enforce 모드(강제)여야 합니다. complain 모드에서는 "
         f"기록만 남길 뿐 차단하지 않습니다. 확인된 값: {mode!r}.",
         fr="Le profil /usr/bin/man doit être en mode enforce : en complain il "
         f"journalise mais ne bloque rien. Vu : {mode!r}.",
-        ko="/usr/bin/man 프로파일은 enforce 모드(강제)여야 합니다. complain 모드에서는 "
+        ko="/usr/bin/man 프로필은 enforce 모드(강제)여야 합니다. complain 모드에서는 "
         f"기록만 남길 뿐 차단하지 않습니다. 확인된 값: {mode!r}.",
     )
 
@@ -91,12 +91,12 @@ def test_task4_tcpdump_in_enforce(host, profils):
     """tcpdump doit être en mode APPLICATION."""
     mode = profils.get("tcpdump")
     assert mode is not None, message(
-        en="tcpdump 프로파일이 로드되어 있지 않습니다.",
+        en="tcpdump 프로필이 로드되어 있지 않습니다.",
         fr="Le profil tcpdump n'est pas chargé.",
-        ko="tcpdump 프로파일이 로드되어 있지 않습니다.",
+        ko="tcpdump 프로필이 로드되어 있지 않습니다.",
     )
     assert mode == "enforce", message(
-        en=f"tcpdump 프로파일은 enforce 모드(강제)여야 합니다. 확인된 값: {mode!r}.",
+        en=f"tcpdump 프로필은 enforce 모드(강제)여야 합니다. 확인된 값: {mode!r}.",
         fr=f"Le profil tcpdump doit être en mode enforce. Vu : {mode!r}.",
-        ko=f"tcpdump 프로파일은 enforce 모드(강제)여야 합니다. 확인된 값: {mode!r}.",
+        ko=f"tcpdump 프로필은 enforce 모드(강제)여야 합니다. 확인된 값: {mode!r}.",
     )
