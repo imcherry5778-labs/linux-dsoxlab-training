@@ -1,0 +1,4 @@
+id: l1-linux-filesystem
+title: "Linux 파일 시스템 계층 구조(FHS)"
+description: "표준 Linux 디렉터리의 역할을 연결하고 위치별로 파일을 분류합니다."
+doc_url: "https://www.stephane-robert.info/en/docs/linux/fundamentals/navigate-filesystem/filesystem-hierarchy/"

@@ -1,0 +1,4 @@
+id: l2-password-policy
+title: "비밀번호 만료 기간 및 복잡성 정책 적용"
+description: "chage로 계정별 비밀번호 만료 정책을 설정하고, login.defs에서 시스템 기본 최대 사용 기간을 지정하며, pwquality로 최소 비밀번호 길이를 구성합니다."
+doc_url: "https://www.stephane-robert.info/en/docs/linux/secure/users-groups/"

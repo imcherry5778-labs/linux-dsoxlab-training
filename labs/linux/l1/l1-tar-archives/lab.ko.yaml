@@ -1,0 +1,4 @@
+id: l1-tar-archives
+title: "tar, gzip, bzip2로 아카이브 생성·압축·선택 추출"
+description: "gzip 및 bzip2 압축 tar 아카이브를 생성하고 내부 목록을 조회한 뒤, 특정 파일 하나만 지정된 디렉터리로 선택 추출합니다."
+doc_url: "https://www.stephane-robert.info/en/docs/linux/fundamentals/files-and-text/archive-compress/"

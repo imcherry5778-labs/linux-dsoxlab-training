@@ -1,0 +1,4 @@
+id: l2-partition-gpt
+title: "parted로 디스크에 GPT 파티션 생성"
+description: "추가 디스크에 GPT 파티션 테이블을 생성하고 두 개의 파티션(512 MiB, 1 GiB)을 분할한 뒤 커널이 테이블을 다시 읽도록 합니다."
+doc_url: "https://www.stephane-robert.info/en/docs/linux/storage/partitions/"

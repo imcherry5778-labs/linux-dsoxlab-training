@@ -1,0 +1,4 @@
+id: lfcs-netplan-static
+title: "netplan으로 정적 IP와 라우팅 구성"
+description: "netplan 설정 파일에 정적 IPv4 주소와 정적 경로를 선언하고 전용 인터페이스에 적용합니다. Debian/Ubuntu 네트워크 구성을 활성 IP 주소와 라우팅 테이블로 검증합니다."
+doc_url: "https://www.stephane-robert.info/en/docs/linux/networking/netplan/"

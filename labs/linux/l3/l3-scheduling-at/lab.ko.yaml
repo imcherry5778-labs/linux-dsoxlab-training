@@ -1,0 +1,4 @@
+id: l3-scheduling-at
+title: "at으로 일회성 예약 작업 등록"
+description: "cron과 달리 한 번만 실행되는 예약 작업을 at으로 대기열에 등록하고, 작업이 정상적으로 예약되었는지 확인합니다."
+doc_url: "https://www.stephane-robert.info/en/docs/linux/operate/scheduling/at/"

@@ -27,11 +27,13 @@ def test_quadlet_unit_on_disk(host):
     assert unit.exists, message(
         en="/etc/containers/systemd/weblab.container must exist (the Quadlet source).",
         fr="/etc/containers/systemd/weblab.container doit exister (source Quadlet).",
+        ko="/etc/containers/systemd/weblab.container 파일(Quadlet 원본 유닛)이 존재해야 합니다.",
     )
     content = unit.content_string
     assert "WantedBy" in content, message(
         en="The unit must have an [Install] section with WantedBy= to start at boot.",
         fr="L'unité doit avoir une section [Install] WantedBy= pour démarrer au boot.",
+        ko="부팅 시 시작되도록 유닛에 WantedBy=가 포함된 [Install] 섹션이 있어야 합니다.",
     )
 
 
@@ -43,6 +45,8 @@ def test_service_active(host):
         "systemctl daemon-reload then systemctl start weblab.service",
         fr=f"weblab.service doit être actif (vu : {state!r}). "
         "systemctl daemon-reload puis systemctl start weblab.service",
+        ko=f"weblab.service가 활성(active) 상태여야 합니다(확인된 상태: {state!r}). "
+        "systemctl daemon-reload 후 systemctl start weblab.service를 실행하세요.",
     )
 
 
@@ -54,4 +58,5 @@ def test_container_running(host):
     assert state == "true", message(
         en=f"The weblab container must be running (State.Running seen: {state!r}).",
         fr=f"Le conteneur weblab doit tourner (State.Running vu : {state!r}).",
+        ko=f"weblab 컨테이너가 실행 중이어야 합니다(확인된 State.Running: {state!r}).",
     )

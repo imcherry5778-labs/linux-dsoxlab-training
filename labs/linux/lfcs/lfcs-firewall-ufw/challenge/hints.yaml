@@ -2,13 +2,17 @@ points: 100
 hints:
   - text_en: "dWZ3IGlzIHRoZSBEZWJpYW4gZmlyZXdhbGwgZnJvbnQtZW5kOiB1ZncgYWxsb3cgPHNlcnZpY2U+LCB1ZncgZW5hYmxlLCB1Zncgc3RhdHVzLg=="
     text_fr: "dWZ3IGVzdCBsYSBmYcOnYWRlIGR1IHBhcmUtZmV1IERlYmlhbiA6IHVmdyBhbGxvdyA8c2VydmljZT4sIHVmdyBlbmFibGUsIHVmdyBzdGF0dXMu"
+    text_ko: "dWZ364qUIERlYmlhbiDqs4Tsl7TsnZgg67Cp7ZmU67K9IO2UhOufsO2KuOyXlOuTnCDrj4TqtazsnoXri4jri6QuIOyjvOyalCDrqoXroLnslrTripQgdWZ3IGFsbG93IDxzZXJ2aWNlPiwgdWZ3IGVuYWJsZSwgdWZ3IHN0YXR1c+yeheuLiOuLpC4="
     cost: 10
   - text_en: "T3BlbiB0aGUgd2ViIHNlcnZpY2U6IHN1ZG8gdWZ3IGFsbG93IGh0dHAgKG9yIHVmdyBhbGxvdyA4MC90Y3ApLg=="
     text_fr: "T3V2cmUgbGUgc2VydmljZSB3ZWIgOiBzdWRvIHVmdyBhbGxvdyBodHRwIChvdSB1ZncgYWxsb3cgODAvdGNwKS4="
+    text_ko: "7Ju5IOyEnOu5hOyKpOulvCDqsJzrsKntlZjshLjsmpQ6IHN1ZG8gdWZ3IGFsbG93IGh0dHAgKOuYkOuKlCBzdWRvIHVmdyBhbGxvdyA4MC90Y3Ap"
     cost: 10
   - text_en: "VHVybiB0aGUgZmlyZXdhbGwgb246IHN1ZG8gdWZ3IGVuYWJsZSAoaXQgcGVyc2lzdHMgYXQgYm9vdCkuIEtlZXAgT3BlblNTSCBhbGxvd2VkLg=="
     text_fr: "QWN0aXZlIGxlIHBhcmUtZmV1IDogc3VkbyB1ZncgZW5hYmxlIChwZXJzaXN0ZSBhdSBib290KS4gR2FyZGUgT3BlblNTSCBhdXRvcmlzw6ku"
+    text_ko: "67Cp7ZmU67K97J2EIO2ZnOyEse2ZlO2VmOyEuOyalDogc3VkbyB1ZncgZW5hYmxlICjrtoDtjIUg7Iuc7JeQ64+EIOyekOuPmSDsnKDsp4DrkKnri4jri6QpLiBPcGVuU1NIIO2XiOyaqSDqt5zsuZnsnYAg6re464yA66GcIOycoOyngO2VmOyEuOyalC4="
     cost: 15
   - text_en: "Q2hlY2s6IHN1ZG8gdWZ3IHN0YXR1cyDihpIgU3RhdHVzOiBhY3RpdmUsIGF2ZWMgaHR0cCBldCBPcGVuU1NIIGF1dG9yaXPDqXMu"
     text_fr: "VsOpcmlmaWUgOiBzdWRvIHVmdyBzdGF0dXMg4oaSIFN0YXR1czogYWN0aXZlLCBhdmVjIGh0dHAgZXQgT3BlblNTSCBhdXRvcmlzw6lzLg=="
+    text_ko: "7ZmV7J24OiBzdWRvIHVmdyBzdGF0dXMg7Iuk7ZaJIOyLnCAnU3RhdHVzOiBhY3RpdmUn7JmAIO2VqOq7mCBodHRwIOuwjyBPcGVuU1NIIO2XiOyaqSDqt5zsuZnsnbQg7ZGc7Iuc65CY7Ja07JW8IO2VqeuLiOuLpC4="
     cost: 20

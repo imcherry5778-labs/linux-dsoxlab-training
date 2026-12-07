@@ -1,0 +1,4 @@
+id: l4-reverse-proxy-lb
+title: "HAProxy로 웹 백엔드 부하 분산 구성"
+description: "프런트 호스트에 HAProxy를 구성해 백엔드 웹 서버로 리버스 프록시 및 부하 분산을 영구적으로 적용합니다. 프록시를 경유한 요청이 백엔드 페이지를 반환하는지 확인해 검증합니다."
+doc_url: "https://www.stephane-robert.info/en/docs/linux/networking/haproxy/"

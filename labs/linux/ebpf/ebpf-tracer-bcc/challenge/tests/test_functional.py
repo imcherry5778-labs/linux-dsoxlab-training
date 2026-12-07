@@ -50,6 +50,7 @@ def _verite(host) -> dict[str, str]:
     assert fichier.exists, message(
         en=f"{VERITE} is missing: run the lab setup again (dsoxlab reset).",
         fr=f"{VERITE} est absent : rejoue le setup du lab (dsoxlab reset).",
+        ko=f"기준 파일이 없습니다({VERITE}). 랩 초기 설정을 다시 실행하세요(dsoxlab reset).",
     )
     return _cles_valeurs(fichier.content_string)
 
@@ -61,6 +62,8 @@ def _reponse(host) -> dict[str, str]:
         "key=value line for 'binaire' and one for 'fichier'.",
         fr=f"{REPONSE} n'existe pas. Écris ta réponse dedans, une ligne "
         "cle=valeur pour « binaire » et une pour « fichier ».",
+        ko=f"답안 파일이 존재하지 않습니다({REPONSE}). 이 파일에 'binaire'와 'fichier'를 "
+        "각각 한 줄씩 key=value 형식으로 작성하세요.",
     )
     return _cles_valeurs(fichier.content_string)
 
@@ -94,6 +97,9 @@ def test_outils_de_tracage_operationnels(host):
         "(bcc-tools sur AlmaLinux, bpfcc-tools sur Ubuntu) ou bpftrace, puis "
         "vérifie que l'un d'eux tourne vraiment : charger un programme eBPF "
         "demande root.",
+        ko="정상 동작하는 추적 도구가 없습니다. BCC 도구(AlmaLinux의 bcc-tools, "
+        "Ubuntu의 bpfcc-tools) 또는 bpftrace를 설치한 뒤 실제로 실행되는지 "
+        "확인하세요. eBPF 프로그램을 적재하려면 root 권한이 필요합니다.",
     )
 
 
@@ -104,6 +110,7 @@ def test_programme_mystere_identifie(host):
     assert donne, message(
         en=f"No 'binaire=' line in {REPONSE}.",
         fr=f"Aucune ligne « binaire= » dans {REPONSE}.",
+        ko=f"{REPONSE} 파일에 'binaire=' 줄이 없습니다.",
     )
     assert posixpath.basename(donne) == attendu, message(
         en=f"'{donne}' is not the program that writes the hidden file. "
@@ -112,6 +119,8 @@ def test_programme_mystere_identifie(host):
         fr=f"« {donne} » n'est pas le programme qui écrit dans le fichier caché. "
         "Regarde la colonne COMM de la trace des open(), puis confronte le nom "
         "au processus lui-même.",
+        ko=f"입력한 '{donne}' 항목은 숨겨진 파일에 기록하는 프로그램이 아닙니다. "
+        "open() 추적 출력의 COMM 열을 확인한 뒤 실제 프로세스 이름과 대조해 보세요.",
     )
 
 
@@ -122,12 +131,15 @@ def test_fichier_cache_identifie(host):
     assert donne, message(
         en=f"No 'fichier=' line in {REPONSE}.",
         fr=f"Aucune ligne « fichier= » dans {REPONSE}.",
+        ko=f"{REPONSE} 파일에 'fichier=' 줄이 없습니다.",
     )
     assert donne == attendu, message(
         en=f"'{donne}' is not the hidden file the program writes to. The "
         "complete path is expected, exactly as the PATH column shows it.",
         fr=f"« {donne} » n'est pas le fichier caché où le programme écrit. "
         "Le chemin complet est attendu, tel que la colonne PATH l'affiche.",
+        ko=f"입력한 '{donne}' 항목은 프로그램이 기록하는 숨겨진 파일이 아닙니다. "
+        "PATH 열에 표시되는 그대로 전체 경로를 작성해야 합니다.",
     )
 
 
@@ -142,6 +154,8 @@ def test_service_mystere_intact(host):
         "does not kill. Run the lab again (dsoxlab reset).",
         fr="Le service lab-mystere ne tourne plus : le traçage observe, il ne "
         "tue pas. Rejoue le lab (dsoxlab reset).",
+        ko="lab-mystere 서비스가 더 이상 실행 중이지 않습니다. 추적은 프로세스를 "
+        "종료하지 않고 관찰하는 작업입니다. 랩을 초기화해 다시 진행하세요(dsoxlab reset).",
     )
     demarrage = host.check_output(
         "systemctl show lab-mystere -p ActiveEnterTimestampMonotonic --value"
@@ -151,10 +165,13 @@ def test_service_mystere_intact(host):
         "restarting it (dsoxlab reset to start over).",
         fr="Le service lab-mystere a été redémarré. Observe-le sans le "
         "redémarrer (dsoxlab reset pour repartir).",
+        ko="lab-mystere 서비스가 재시작되었습니다. 서비스를 재시작하지 않고 관찰해야 "
+        "합니다(처음부터 다시 시작하려면 dsoxlab reset).",
     )
     programme = f"/usr/local/sbin/{verite['binaire']}"
     empreinte = host.check_output(f"sha256sum {programme}").split()[0]
     assert empreinte == etat["empreinte"], message(
         en="The mystery program was modified.",
         fr="Le programme mystère a été modifié.",
+        ko="숨은 프로그램이 수정되었습니다.",
     )

@@ -1,0 +1,4 @@
+id: l1-env-profiles
+title: "환경 변수: export, PATH와 source 환경 파일"
+description: "source로 불러왔을 때 변수를 내보내고(export), 기존 변수를 다른 변수에 재사용하며, bin 디렉터리를 PATH 앞에 추가하는 env.sh 파일을 작성합니다."
+doc_url: "https://www.stephane-robert.info/en/docs/linux/fundamentals/shell-efficiency/environment-variables/"

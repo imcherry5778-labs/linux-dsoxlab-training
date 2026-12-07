@@ -1,0 +1,4 @@
+id: drill-storage
+title: "드릴 — 파티션·LVM·스왑 실전 (시험 조건)"
+description: "5개 과제, 100점, 25분, 힌트 없음: 디스크를 GPT로 파티셔닝하고, LVM 스택을 구성하며, UUID로 영구 마운트하고, 스왑을 추가한 뒤 논리 볼륨(LV)을 온라인 확장합니다. RHEL과 Debian 모두에서 parted, LVM, XFS가 동일하게 동작합니다."
+doc_url: "https://www.stephane-robert.info/en/docs/linux/storage/lvm/"

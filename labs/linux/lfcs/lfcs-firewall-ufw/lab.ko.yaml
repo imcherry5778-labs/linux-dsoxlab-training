@@ -1,0 +1,4 @@
+id: lfcs-firewall-ufw
+title: "ufw 방화벽으로 서비스 포트 개방"
+description: "SSH 접속을 유지한 채 http 서비스를 허용하고 부팅 시에도 필터링이 적용되도록 ufw 방화벽을 활성화합니다. firewalld에 대응하는 Debian 계열 방화벽 구성을 ufw status로 검증합니다."
+doc_url: "https://www.stephane-robert.info/en/docs/linux/secure/ufw/"

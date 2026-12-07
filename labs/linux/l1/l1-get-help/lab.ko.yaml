@@ -1,0 +1,4 @@
+id: l1-get-help
+title: "명령줄에서 도움말 찾기"
+description: "웹 검색 없이 man, --help, apropos 명령으로 필요한 명령어와 옵션을 찾는 방법을 익힙니다."
+doc_url: "https://www.stephane-robert.info/en/docs/linux/fundamentals/discover-linux/getting-help/"

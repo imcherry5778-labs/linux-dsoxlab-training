@@ -1,0 +1,4 @@
+id: l4-ssh-key-auth-harden
+title: "서비스 사용자 SSH 키 인증 보안 강화"
+description: "deploy 사용자에게 올바른 소유권과 권한(.ssh 700, authorized_keys 600, 해당 사용자 소유)으로 키 기반 SSH 로그인을 구성합니다. 키 인증이 조용히 실패하는 대표적인 함정을 해결합니다."
+doc_url: "https://www.stephane-robert.info/en/docs/linux/operate/ssh/ssh-keys/"

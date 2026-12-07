@@ -1,0 +1,4 @@
+id: l2-luks-encryption
+title: "LUKS로 디스크 암호화"
+description: "블록 장치를 LUKS2로 암호화하여 열고 파일 시스템을 생성해 마운트한 뒤, crypttab을 통해 부팅 시 자동 잠금 해제되도록 구성합니다."
+doc_url: "https://www.stephane-robert.info/en/docs/linux/storage/luks-encryption/"

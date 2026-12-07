@@ -1,0 +1,4 @@
+id: drill-packages
+title: "드릴 — 패키지 관리 실전 (시험 조건)"
+description: "5개 과제, 100점, 20분, 힌트 없음: 패키지를 설치하고, 업그레이드되지 않도록 버전을 고정하며, 특정 파일을 제공하는 패키지를 찾고, 패키지가 설치한 파일 목록을 추출한 뒤 패키지를 제거합니다. 목표는 RHCSA와 LFCS가 같으며 사용 중인 배포판의 도구(dnf 또는 apt)를 사용합니다."
+doc_url: "https://www.stephane-robert.info/en/docs/linux/maintain/packages/"

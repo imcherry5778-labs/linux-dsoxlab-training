@@ -27,6 +27,7 @@ def test_ip_forward_live(host):
     assert val == "1", message(
         en=f"net.ipv4.ip_forward must be 1 (seen: {val!r}), a prerequisite for NAT.",
         fr=f"net.ipv4.ip_forward doit valoir 1 (vu : {val!r}) — préalable au NAT.",
+        ko=f"NAT의 전제 조건인 net.ipv4.ip_forward 값이 1이어야 합니다 (현재 값: {val!r}).",
     )
 
 
@@ -40,6 +41,8 @@ def test_ip_forward_persistent(host):
         f"reboot). Seen:\n{out}",
         fr="net.ipv4.ip_forward=1 doit être dans /etc/sysctl.d/ (sinon perdu au "
         f"reboot). Vu :\n{out}",
+        ko="재부팅 후에도 유지되도록 /etc/sysctl.d/에 net.ipv4.ip_forward=1을 선언해야 합니다. "
+        f"현재 내용:\n{out}",
     )
 
 
@@ -49,6 +52,7 @@ def test_dnat_rule(host):
     assert "dport 8080 dnat to 192.0.2.20:80" in ruleset, message(
         en="The prerouting rule 'tcp dport 8080 dnat to 192.0.2.20:80' must exist.",
         fr="La règle prerouting 'tcp dport 8080 dnat to 192.0.2.20:80' doit exister.",
+        ko="prerouting 규칙 'tcp dport 8080 dnat to 192.0.2.20:80'이 존재해야 합니다.",
     )
 
 
@@ -58,6 +62,7 @@ def test_masquerade_rule(host):
     assert "192.0.2.20 masquerade" in ruleset, message(
         en="The postrouting rule '192.0.2.20 masquerade' must exist.",
         fr="La règle postrouting '192.0.2.20 masquerade' doit exister.",
+        ko="postrouting 규칙 '192.0.2.20 masquerade'가 존재해야 합니다.",
     )
 
 
@@ -68,6 +73,8 @@ def test_ruleset_persistent(host):
         "reboot). systemctl enable nftables",
         fr="nftables.service doit être enabled (sinon les règles disparaissent au "
         "reboot). systemctl enable nftables",
+        ko="재부팅 시 규칙이 사라지지 않도록 nftables.service가 활성화(enabled)되어 있어야 합니다. "
+        "systemctl enable nftables",
     )
     conf = host.file("/etc/sysconfig/nftables.conf")
     assert conf.exists and "lab-nat.nft" in conf.content_string, message(
@@ -75,4 +82,5 @@ def test_ruleset_persistent(host):
         "(persistence).",
         fr="Le ruleset de lab doit être inclus dans /etc/sysconfig/nftables.conf "
         "(persistance).",
+        ko="영구 적용을 위해 /etc/sysconfig/nftables.conf에 실습용 규칙 집합이 포함되어야 합니다.",
     )

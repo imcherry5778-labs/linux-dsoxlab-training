@@ -30,6 +30,8 @@ def test_selinux_enforcing(host):
         "make the test pass without the context ever being fixed.",
         fr=f"SELinux doit rester Enforcing (vu : {mode!r}). Le désactiver ferait "
         "passer le test sans que le contexte ait été corrigé.",
+        ko=f"SELinux는 Enforcing 모드로 유지되어야 합니다(확인된 상태: {mode!r}). "
+        "SELinux를 비활성화하면 컨텍스트가 수정되지 않아도 테스트가 통과할 수 있으므로 허용되지 않습니다.",
     )
 
 
@@ -41,6 +43,8 @@ def test_live_context(host):
         "restorecon -Rv /srv/labweb after the fcontext rule",
         fr=f"/srv/labweb/index.html doit être httpd_sys_content_t (vu : {ctx!r}). "
         "restorecon -Rv /srv/labweb après la règle fcontext",
+        ko=f"/srv/labweb/index.html의 타입이 httpd_sys_content_t여야 합니다(확인된 값: {ctx!r}). "
+        "fcontext 규칙을 추가한 뒤 restorecon -Rv /srv/labweb을 실행하세요.",
     )
 
 
@@ -53,4 +57,6 @@ def test_fcontext_rule_persistent(host):
         "exist (otherwise lost at relabel). chcon alone is not enough.",
         fr="Une règle semanage fcontext /srv/labweb → httpd_sys_content_t doit "
         "exister (sinon perdu au relabel). chcon seul ne suffit pas.",
+        ko="/srv/labweb → httpd_sys_content_t 매핑을 위한 semanage fcontext 규칙이 "
+        "존재해야 합니다(그렇지 않으면 재레이블링 시 사라집니다). chcon만으로는 충분하지 않습니다.",
     )

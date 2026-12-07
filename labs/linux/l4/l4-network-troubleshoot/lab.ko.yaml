@@ -1,0 +1,4 @@
+id: l4-network-troubleshoot
+title: "중단된 네트워크 연결 진단 및 복구"
+description: "구성은 되어 있지만 비활성 상태이고 자동 시작되지 않는 NetworkManager 연결을 진단해 활성화하고 자동 연결되도록 복구한 뒤, 활성 상태와 autoconnect 설정으로 검증합니다."
+doc_url: "https://www.stephane-robert.info/en/docs/linux/networking/diagnostics/"

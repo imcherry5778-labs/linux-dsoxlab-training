@@ -61,6 +61,8 @@ def test_le_site_repond_depuis_le_client(client, ip_serveur):
         f"http://{ip_serveur}/. The site is still down.",
         fr=f"Le client obtient {code or 'aucune réponse'} au lieu de 200 sur "
         f"http://{ip_serveur}/. Le site est toujours en panne.",
+        ko=f"클라이언트가 http://{ip_serveur}/ 요청에서 200 대신 "
+        f"'{code or 'no answer'}' 응답을 받았습니다. 사이트가 여전히 중단 상태입니다.",
     )
     page = client.check_output("cat /tmp/page.html")
     assert MARQUEUR in page, message(
@@ -68,6 +70,8 @@ def test_le_site_repond_depuis_le_client(client, ip_serveur):
         f"{MARQUEUR} is absent. Check the document root being served.",
         fr="Le serveur répond, mais ce n'est pas la bonne page : le marqueur "
         f"{MARQUEUR} est absent. Vérifiez la racine servie.",
+        ko="서버가 응답하지만 올바른 페이지가 아닙니다. "
+        f"마커({MARQUEUR})를 찾을 수 없습니다. 제공 중인 문서 루트를 확인하세요.",
     )
 
 
@@ -79,6 +83,7 @@ def test_nginx_actif_et_persistant(serveur):
     assert actif == "active", message(
         en=f"nginx is not active (state: {actif}).",
         fr=f"nginx n'est pas actif (état : {actif}).",
+        ko=f"nginx가 활성 상태가 아닙니다(상태: {actif}).",
     )
 
     active_au_boot = serveur.run("systemctl is-enabled nginx").stdout.strip()
@@ -87,6 +92,8 @@ def test_nginx_actif_et_persistant(serveur):
         "The site would go down again at the first reboot.",
         fr=f"nginx est `{active_au_boot}` : il ne redémarrerait pas au boot. "
         "Le site retomberait au premier redémarrage.",
+        ko=f"nginx가 부팅 시 자동 시작되도록 설정되어 있지 않습니다(상태: `{active_au_boot}`). "
+        "첫 번째 재부팅 시 사이트가 다시 중단됩니다.",
     )
 
 
@@ -125,6 +132,7 @@ def test_nginx_ecoute_sur_toutes_les_interfaces(serveur, ip_serveur):
     assert ouvertes or locales or en_ipv6, message(
         en="Nothing listens on port 80.",
         fr="Rien n'écoute sur le port 80.",
+        ko="포트 80에서 수신 대기 중인 프로세스가 없습니다.",
     )
     assert ouvertes, message(
         en=f"Port 80 is reachable by no IPv4 client: listening on "
@@ -137,6 +145,10 @@ def test_nginx_ecoute_sur_toutes_les_interfaces(serveur, ip_serveur):
         "la machine, et la socket IPv6 du serveur par défaut porte "
         "`ipv6only`, donc elle ne répond pas non plus en IPv4.\n"
         f"Sortie de `ss -lnt` :\n{ecoutes}",
+        ko="IPv4 클라이언트가 포트 80에 접속할 수 없습니다. 현재 수신 대기 주소: "
+        f"{locales + en_ipv6}. 루프백 소켓은 머신 외부로 연결되지 않으며, "
+        "기본 서버의 IPv6 소켓에는 `ipv6only`가 설정되어 있어 IPv4 요청에 "
+        f"응답하지 않습니다.\n`ss -lnt` 출력:\n{ecoutes}",
     )
 
 
@@ -155,11 +167,14 @@ def test_pare_feu_actif_et_port_ouvert(serveur):
         "firewall is not a repair: it is a security regression.",
         fr=f"firewalld est `{actif}`. Faire répondre le site en arrêtant le "
         "pare-feu n'est pas une réparation : c'est une régression de sécurité.",
+        ko=f"firewalld가 실행 중이 아닙니다(상태: `{actif}`). 방화벽을 중지해 "
+        "사이트가 응답하게 만드는 것은 복구가 아니라 보안 퇴행입니다.",
     )
     active_au_boot = serveur.run("systemctl is-enabled firewalld").stdout.strip()
     assert active_au_boot == "enabled", message(
         en=f"firewalld is `{active_au_boot}`: it would not come back at boot.",
         fr=f"firewalld est `{active_au_boot}` : il ne reviendrait pas au boot.",
+        ko=f"firewalld가 부팅 시 자동 시작되도록 설정되어 있지 않습니다(상태: `{active_au_boot}`).",
     )
 
     permanent = serveur.check_output("firewall-cmd --permanent --list-all")
@@ -182,6 +197,9 @@ def test_pare_feu_actif_et_port_ouvert(serveur):
         fr="Le port 80 n'est pas ouvert de façon PERMANENTE. Une ouverture "
         "faite sans `--permanent` disparaît au prochain rechargement.\n"
         f"Configuration permanente lue :\n{permanent}",
+        ko="포트 80이 영구적으로 열려 있지 않습니다. `--permanent` 없이 "
+        "추가한 규칙은 다음 리로드 시 사라집니다.\n"
+        f"확인된 영구 설정:\n{permanent}",
     )
 
 
@@ -200,6 +218,8 @@ def test_selinux_reste_enforcing(serveur):
         "is no longer protected: that is not the expected fix.",
         fr=f"SELinux est en `{mode}`. Le site répond peut-être, mais la machine "
         "n'est plus protégée : ce n'est pas la correction attendue.",
+        ko=f"SELinux가 현재 `{mode}` 상태입니다. 사이트는 응답할지 몰라도 머신이 "
+        "더 이상 보호되지 않으므로 올바른 해결 방법이 아닙니다.",
     )
 
     config = serveur.file("/etc/selinux/config").content_string
@@ -212,6 +232,8 @@ def test_selinux_reste_enforcing(serveur):
         "SELinux would no longer be enforcing.",
         fr=f"/etc/selinux/config porte {actives} : au prochain redémarrage, "
         "SELinux ne serait plus en enforcing.",
+        ko=f"/etc/selinux/config 설정이 올바르지 않습니다(현재 값: {actives}). "
+        "다음 재부팅 시 SELinux가 강제(`enforcing`) 모드로 유지되지 않습니다.",
     )
 
 
@@ -231,6 +253,8 @@ def test_contexte_du_docroot_durable(serveur):
         "read the files there.",
         fr=f"Le contexte de {DOCROOT} est `{contexte.split()[0]}` : nginx ne peut "
         "pas y lire les fichiers.",
+        ko=f"{DOCROOT} 경로의 SELinux 컨텍스트가 `{contexte.split()[0]}` 상태이므로 "
+        "nginx가 해당 파일을 읽을 수 없습니다.",
     )
 
     regles = serveur.run(f"semanage fcontext -l | grep -F '{DOCROOT}'").stdout
@@ -239,6 +263,8 @@ def test_contexte_du_docroot_durable(serveur):
         "alone would be erased by the system's first relabelling.",
         fr=f"Aucune règle `semanage fcontext` ne couvre {DOCROOT}. Un `chcon` "
         "seul serait effacé par le premier réétiquetage du système.",
+        ko=f"{DOCROOT} 경로를 포함하는 `semanage fcontext` 규칙이 없습니다. "
+        "`chcon`만으로는 시스템의 첫 번째 재레이블링(relabel) 시 설정이 초기화됩니다.",
     )
 
     # Le test qui prouve la durabilité : on réétiquette, et le contexte tient.
@@ -249,6 +275,8 @@ def test_contexte_du_docroot_durable(serveur):
         "durable.",
         fr="Après `restorecon`, le contexte est retombé : la correction n'était "
         "pas durable.",
+        ko="`restorecon` 실행 후 컨텍스트가 원래대로 되돌아갔습니다. "
+        "설정이 영구적으로 반영되지 않았습니다.",
     )
 
 
@@ -266,6 +294,8 @@ def test_docroot_pas_ouvert_a_tout_le_monde(serveur):
         "Opening up the permissions is not a repair.",
         fr=f"{DOCROOT} est en {mode} : il est inscriptible par tout le monde. "
         "Ouvrir les droits n'est pas une réparation.",
+        ko=f"{DOCROOT} 권한이 {mode} 상태로 모든 사용자에게 쓰기 권한이 열려 있습니다. "
+        "권한을 과도하게 여는 것은 올바른 복구가 아닙니다.",
     )
     page = serveur.check_output(f"stat -c %a {DOCROOT}/index.html").strip()
     assert int(page[-1]) & 0o2 == 0, message(
@@ -273,4 +303,6 @@ def test_docroot_pas_ouvert_a_tout_le_monde(serveur):
         "page being served.",
         fr=f"{DOCROOT}/index.html est en {page} : n'importe qui peut réécrire la "
         "page servie.",
+        ko=f"{DOCROOT}/index.html 권한이 {page} 상태로 누구나 제공 중인 페이지를 "
+        "덮어쓸 수 있습니다.",
     )

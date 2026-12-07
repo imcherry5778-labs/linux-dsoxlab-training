@@ -55,6 +55,9 @@ def test_task1_static_address(host):
         fr=f"{IFACE} ne porte pas 203.0.113.20 après un rechargement du réseau : "
         "l'adresse n'a pas été déclarée de façon persistante (un ip addr add "
         f"ne survit pas). Vu :\n{out}",
+        ko=f"네트워크를 다시 불러온 뒤 {IFACE} 인터페이스에 203.0.113.20 주소가 "
+        "없습니다. 주소가 영구적으로 선언되지 않았습니다(ip addr add는 유지되지 "
+        f"않습니다). 확인된 상태:\n{out}",
     )
 
 
@@ -70,10 +73,13 @@ def test_task2_static_route(host):
         f"Seen:\n{routes}",
         fr=f"La route vers 192.0.2.0/24 est absente après un rechargement. "
         f"Vu :\n{routes}",
+        ko="네트워크를 다시 불러온 뒤 192.0.2.0/24 경로가 없습니다. "
+        f"확인된 라우트:\n{routes}",
     )
     assert "203.0.113.1" in ligne, message(
         en=f"The route must go via 203.0.113.1. Seen: {ligne!r}",
         fr=f"La route doit passer via 203.0.113.1. Vu : {ligne!r}",
+        ko=f"라우트는 203.0.113.1을 경유해야 합니다. 확인된 경로: {ligne!r}",
     )
 
 
@@ -86,6 +92,8 @@ def test_task3_mtu(host):
         f"Seen:\n{out}",
         fr=f"{IFACE} doit porter un MTU de 1400, déclaré de façon persistante. "
         f"Vu :\n{out}",
+        ko=f"{IFACE} 인터페이스에 MTU 1400이 영구적으로 선언되어 있어야 합니다. "
+        f"확인된 상태:\n{out}",
     )
 
 
@@ -98,4 +106,6 @@ def test_task4_name_resolution(host):
         f"available: /etc/hosts is what must declare it. Seen: {out!r}",
         fr="Le nom lab-net.lab ne résout pas vers 203.0.113.20. Aucun DNS n'est "
         f"disponible : c'est /etc/hosts qui doit le déclarer. Vu : {out!r}",
+        ko="lab-net.lab 이름이 203.0.113.20으로 해석되지 않습니다. 사용할 수 있는 "
+        f"DNS가 없으므로 /etc/hosts에 선언해야 합니다. 확인된 값: {out!r}",
     )

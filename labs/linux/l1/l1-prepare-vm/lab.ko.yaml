@@ -1,0 +1,4 @@
+id: l1-prepare-vm
+title: "Linux 머신 정보 파악"
+description: "명령어를 실행해 시스템의 호스트 이름, 배포판, 커널 버전, IP 주소를 수집하고 vm-info.txt에 머신 정보 카드를 작성합니다."
+doc_url: "https://www.stephane-robert.info/en/docs/linux/fundamentals/discover-linux/install-vm/"

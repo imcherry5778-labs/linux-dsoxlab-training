@@ -1,0 +1,4 @@
+id: l2-user-lifecycle
+title: "지정된 UID·셸·그룹으로 로컬 계정 생성"
+description: "지정된 UID, 홈 디렉터리, 로그인 셸, 기본 그룹, 보조 그룹을 정확히 설정하여 로컬 사용자 계정을 생성합니다."
+doc_url: "https://www.stephane-robert.info/en/docs/linux/secure/users-groups/"

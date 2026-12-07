@@ -1,0 +1,4 @@
+id: l1-choose-distro
+title: "기준 Linux 배포판 선택"
+description: "Debian/Ubuntu 계열과 RHEL 계열 배포판을 비교해 선택 기준을 이해하고, 세 가지 실무 시나리오에 맞는 배포판 선택을 문서화합니다."
+doc_url: "https://www.stephane-robert.info/en/docs/linux/fundamentals/discover-linux/server-distributions/"

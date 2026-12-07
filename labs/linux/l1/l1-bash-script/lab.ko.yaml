@@ -1,0 +1,4 @@
+id: l1-bash-script
+title: "첫 Bash 스크립트 작성: 변수, 반복문, 조건문"
+description: "인수로 전달된 상태 파일을 읽어 반복문으로 UP/DOWN 수를 집계·출력하고, 중단된 호스트가 있으면 0이 아닌 종료 코드로 종료하는 rapport.sh 스크립트를 작성합니다."
+doc_url: "https://www.stephane-robert.info/en/docs/linux/fundamentals/shell-efficiency/first-script/"

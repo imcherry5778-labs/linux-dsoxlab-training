@@ -1,0 +1,4 @@
+id: l4-bridge-bonding
+title: "nmcli로 active-backup 본드와 브리지 구성"
+description: "NetworkManager로 두 슬레이브 인터페이스 위에 active-backup 본드와 브리지를 영구 구성하고, 본딩 상태와 브리지 포트로 검증합니다."
+doc_url: "https://www.stephane-robert.info/en/docs/linux/networking/bond-bridge/"

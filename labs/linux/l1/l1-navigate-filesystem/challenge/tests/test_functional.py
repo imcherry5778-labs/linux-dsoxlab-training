@@ -36,6 +36,7 @@ def test_projet_dir_exists():
     assert BASE.is_dir(), message(
             en="projet/ directory not found. Run: mkdir -p projet/src …",
             fr="Le répertoire projet/ est introuvable. Lance : mkdir -p projet/src …",
+            ko="projet/ 디렉터리를 찾을 수 없습니다. 다음 명령을 실행하세요: mkdir -p projet/src …",
         )
 
 
@@ -47,6 +48,7 @@ def test_required_directory(dirpath):
     assert dirpath.is_dir(), message(
             en=f"Directory missing: {dirpath.relative_to(WORK)}",
             fr=f"Répertoire manquant : {dirpath.relative_to(WORK)}",
+            ko=f"디렉터리가 없습니다: {dirpath.relative_to(WORK)}",
         )
 
 
@@ -62,4 +64,5 @@ def test_required_file(filepath):
     assert filepath.exists(), message(
             en=f"File missing: {filepath.relative_to(WORK)}",
             fr=f"Fichier manquant : {filepath.relative_to(WORK)}",
+            ko=f"파일이 없습니다: {filepath.relative_to(WORK)}",
         )

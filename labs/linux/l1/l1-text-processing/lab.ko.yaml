@@ -1,0 +1,4 @@
+id: l1-text-processing
+title: "cut, sort, uniq, sed, awk로 텍스트 변환·집계"
+description: "열 추출, 중복 제거, 빈도 집계, 필드 합산, 구분자 변환을 수행해 원시 레코드 파일에서 정확한 데이터를 뽑아냅니다."
+doc_url: "https://www.stephane-robert.info/en/docs/linux/fundamentals/files-and-text/filter-text/"

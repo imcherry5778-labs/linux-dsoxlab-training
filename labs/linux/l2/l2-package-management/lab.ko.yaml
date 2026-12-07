@@ -1,0 +1,4 @@
+id: l2-package-management
+title: "dnf로 패키지 설치, 제거 및 조회"
+description: "필요한 패키지를 설치하고 불필요한 패키지를 제거해 시스템을 목표 소프트웨어 상태로 맞춘 뒤, dnf 및 rpm 조회 명령으로 검증합니다."
+doc_url: "https://www.stephane-robert.info/en/docs/linux/maintain/packages/dnf/"

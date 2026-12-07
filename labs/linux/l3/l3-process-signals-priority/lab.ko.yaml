@@ -1,0 +1,4 @@
+id: l3-process-signals-priority
+title: "Nice로 서비스 스케줄링 우선순위 낮추기"
+description: "CPU를 점유하는 배치 워커 서비스에 nice 값 10을 설정해 대화형 작업에 자원을 양보하도록 만들고, 실행 중인 프로세스 우선순위와 유닛 설정으로 적용 여부를 확인합니다."
+doc_url: "https://www.stephane-robert.info/en/docs/linux/operate/processes/"

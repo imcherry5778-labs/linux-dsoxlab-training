@@ -1,0 +1,4 @@
+id: drill-firewall
+title: "드릴 — 방화벽 실전 (시험 조건)"
+description: "5개 과제, 100점, 20분, 힌트 없음: 방화벽을 활성화하고, 다시 불러온 뒤에도 유지되도록 두 포트를 개방하며, SSH 접속을 유지하고, 특정 포트를 명시적으로 거부합니다. 목표는 RHCSA와 LFCS가 같으며 도구만 다릅니다(firewalld 또는 ufw)."
+doc_url: "https://www.stephane-robert.info/en/docs/linux/secure/firewalls/"

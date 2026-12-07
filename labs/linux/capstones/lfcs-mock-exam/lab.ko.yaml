@@ -1,0 +1,4 @@
+id: lfcs-mock-exam
+title: "LFCS 모의시험 — Ubuntu 24.04, 17개 과제"
+description: "LFCS 공식 5개 영역의 출제 목표에 과제별로 대응하는 실기 기반 LFCS 모의시험입니다. 필수 명령(Essential Commands, 20%: Git, 서비스 트러블슈팅, 디스크 공간, SSL), 운영 배포(Operations Deployment, 25%), 사용자 및 그룹(Users and Groups, 10%: 계정 및 ACL), 네트워킹(Networking, 25%), 스토리지(Storage, 20%: LVM, 자동 마운트, 스왑)를 다룹니다. 단일 Ubuntu VM에서 17개 과제(100점 만점)를 수행하며, 합격 기준은 70/100점이고 힌트는 제공되지 않습니다."
+doc_url: "https://www.stephane-robert.info/en/docs/linux/certifications/lfcs/"

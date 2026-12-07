@@ -1,0 +1,4 @@
+id: l2-collaborative-setgid
+title: "set-GID 비트로 협업 디렉터리 구성"
+description: "공유 디렉터리에 devteam 그룹과 set-GID 비트를 설정하여 내부에 생성되는 파일이 해당 그룹을 상속받도록 구성하고, 디렉터리 모드와 구성원의 새 파일로 검증합니다."
+doc_url: "https://www.stephane-robert.info/en/docs/linux/secure/permissions-ownership/"

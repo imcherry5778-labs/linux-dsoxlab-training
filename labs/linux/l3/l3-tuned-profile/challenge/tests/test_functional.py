@@ -28,6 +28,8 @@ def test_tuned_running(host):
     assert host.service("tuned").is_running, message(
         en="tuned must be active: systemctl enable --now tuned",
         fr="tuned doit être actif : systemctl enable --now tuned",
+        ko="tuned 서비스가 실행 중(active)이어야 합니다: "
+        "systemctl enable --now tuned",
     )
 
 
@@ -39,6 +41,8 @@ def test_active_profile(host):
         f"tuned-adm profile {PROFILE}",
         fr=f"Le profil tuned actif doit être {PROFILE} (vu : {out!r}). "
         f"tuned-adm profile {PROFILE}",
+        ko=f"활성 tuned 프로파일이 일치하지 않습니다(기대: {PROFILE}, "
+        f"현재: {out!r}). 실행 명령: tuned-adm profile {PROFILE}",
     )
 
 
@@ -50,4 +54,6 @@ def test_profile_persisted(host):
         "to survive a reboot.",
         fr=f"/etc/tuned/active_profile doit contenir {PROFILE} (vu : {content!r}) "
         "pour survivre au reboot.",
+        ko="/etc/tuned/active_profile 파일에 재부팅 후 유지를 위해 "
+        f"{PROFILE} 값이 기록되어 있어야 합니다(현재: {content!r}).",
     )

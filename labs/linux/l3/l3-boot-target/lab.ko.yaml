@@ -1,0 +1,4 @@
+id: l3-boot-target
+title: "기본 systemd 부팅 타깃 설정"
+description: "서버는 그래픽 타깃으로 부팅할 필요가 없습니다. 기본 부팅 타깃을 multi-user.target으로 변경하고 적용 상태를 확인합니다."
+doc_url: "https://www.stephane-robert.info/en/docs/linux/operate/reboot-shutdown/"

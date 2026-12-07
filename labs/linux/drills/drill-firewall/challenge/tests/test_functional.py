@@ -51,18 +51,22 @@ def test_task1_firewall_is_up(host):
         assert "Status: active" in statut, message(
             en=f"ufw is not active. Seen:\n{statut}",
             fr=f"ufw n'est pas actif. Vu :\n{statut}",
+            ko=f"ufw가 활성화되어 있지 않습니다. 확인된 상태:\n{statut}",
         )
     else:
         svc = host.service("firewalld")
         assert svc.is_running, message(
             en="firewalld is not started.",
             fr="firewalld n'est pas démarré.",
+            ko="firewalld가 실행 중이 아닙니다.",
         )
         assert svc.is_enabled, message(
             en="firewalld is not enabled: the firewall would not come back at "
             "reboot, and the machine would restart unprotected.",
             fr="firewalld n'est pas enabled : le pare-feu ne reviendrait pas au "
             "reboot, la machine redémarrerait sans protection.",
+            ko="firewalld가 활성화(enabled)되어 있지 않습니다. 재부팅 시 방화벽이 "
+            "다시 시작되지 않아 머신이 보호 없이 부팅됩니다.",
         )
 
 
@@ -74,6 +78,7 @@ def test_task2_http_port_open(host):
         assert "80/tcp" in statut, message(
             en=f"Port 80/tcp is not allowed. Seen:\n{statut}",
             fr=f"Le port 80/tcp n'est pas autorisé. Vu :\n{statut}",
+            ko=f"포트 80/tcp가 허용되어 있지 않습니다. 확인된 상태:\n{statut}",
         )
     else:
         ports = host.check_output("firewall-cmd --list-all")
@@ -84,6 +89,9 @@ def test_task2_http_port_open(host):
             fr="Le port 80/tcp n'est pas ouvert APRÈS un rechargement : la règle "
             "a été posée sans --permanent, elle n'a pas survécu. "
             f"Vu :\n{ports}",
+            ko="방화벽을 다시 불러온 뒤 포트 80/tcp가 열려 있지 않습니다. "
+            "--permanent 옵션 없이 추가한 규칙은 유지되지 않습니다. "
+            f"확인된 규칙:\n{ports}",
         )
 
 
@@ -95,6 +103,7 @@ def test_task3_app_port_open(host):
         assert "8443/tcp" in statut, message(
             en=f"Port 8443/tcp is not allowed. Seen:\n{statut}",
             fr=f"Le port 8443/tcp n'est pas autorisé. Vu :\n{statut}",
+            ko=f"포트 8443/tcp가 허용되어 있지 않습니다. 확인된 상태:\n{statut}",
         )
     else:
         ports = host.check_output("firewall-cmd --list-all")
@@ -103,6 +112,8 @@ def test_task3_app_port_open(host):
             f"rule. Seen:\n{ports}",
             fr="Le port 8443/tcp n'est pas ouvert APRÈS un rechargement : règle "
             f"non permanente. Vu :\n{ports}",
+            ko="방화벽을 다시 불러온 뒤 포트 8443/tcp가 열려 있지 않습니다. "
+            f"영구적이지 않은 규칙입니다. 확인된 규칙:\n{ports}",
         )
 
 
@@ -116,12 +127,15 @@ def test_task4_ssh_still_allowed(host):
             f"the firewall's next restart. Seen:\n{statut}",
             fr=f"SSH n'est plus autorisé : la machine deviendrait injoignable au "
             f"prochain redémarrage du pare-feu. Vu :\n{statut}",
+            ko="SSH가 더 이상 허용되어 있지 않습니다. 다음 방화벽 재시작 시 머신에 "
+            f"접속할 수 없게 됩니다. 확인된 상태:\n{statut}",
         )
     else:
         regles = host.check_output("firewall-cmd --list-all")
         assert "ssh" in regles or "22/tcp" in regles, message(
             en=f"SSH is no longer allowed. Seen:\n{regles}",
             fr=f"SSH n'est plus autorisé. Vu :\n{regles}",
+            ko=f"SSH가 더 이상 허용되어 있지 않습니다. 확인된 규칙:\n{regles}",
         )
 
 
@@ -136,10 +150,12 @@ def test_task5_telnet_rejected(host):
         assert ligne, message(
             en=f"No rule targets 23/tcp. Seen:\n{statut}",
             fr=f"Aucune règle ne vise 23/tcp. Vu :\n{statut}",
+            ko=f"23/tcp를 대상으로 하는 규칙이 없습니다. 확인된 상태:\n{statut}",
         )
         assert "DENY" in ligne.upper() or "REJECT" in ligne.upper(), message(
             en=f"23/tcp must be explicitly refused, not allowed. Seen: {ligne!r}",
             fr=f"23/tcp doit être explicitement refusé, pas autorisé. Vu : {ligne!r}",
+            ko=f"23/tcp는 허용이 아니라 명시적으로 거부되어야 합니다. 확인된 규칙: {ligne!r}",
         )
     else:
         regles = host.check_output("firewall-cmd --list-all")
@@ -156,6 +172,8 @@ def test_task5_telnet_rejected(host):
             f"is expected. Seen:\n{regles}",
             fr="Aucune règle riche ne vise le port 23. Une règle riche de rejet "
             f"est attendue. Vu :\n{regles}",
+            ko="포트 23을 대상으로 하는 리치 규칙(rich rule)이 없습니다. "
+            f"거부(reject) 리치 규칙이 필요합니다. 확인된 규칙:\n{regles}",
         )
         # Viser le port ne suffit pas : il faut le REJETER. Sans ce contrôle,
         # une règle riche « accept » sur le port 23 marquait les 20 points de
@@ -168,8 +186,12 @@ def test_task5_telnet_rejected(host):
             fr="La règle riche vise bien 23/tcp mais ne le rejette pas. "
             "L'énoncé demande un rejet explicite, pas une simple mention du "
             f"port. Vu : {ligne!r}",
+            ko="리치 규칙이 23/tcp를 대상으로 하고 있지만 거부하지 않습니다. "
+            "단순히 포트를 지정하는 것이 아니라 명시적으로 거부해야 합니다. "
+            f"확인된 규칙: {ligne!r}",
         )
         assert "reject" in regles or "drop" in regles, message(
             en=f"Port 23 must be rejected, not allowed. Seen:\n{regles}",
             fr=f"Le port 23 doit être rejeté, pas autorisé. Vu :\n{regles}",
+            ko=f"포트 23은 허용이 아니라 거부되어야 합니다. 확인된 규칙:\n{regles}",
         )

@@ -1,0 +1,4 @@
+id: ebpf-tracer-bcc
+title: "eBPF 추적 도구로 숨은 프로세스 규명"
+description: "숨은 프로세스가 수 초마다 숨겨진 파일에 데이터를 기록하고 있습니다. BCC(또는 bpftrace) 추적 도구를 설치해 커널의 openat 및 execve 호출을 관찰하고, 해당 프로그램과 파일 경로를 식별해 호스트의 실제 상태와 대조 검증합니다."
+doc_url: "https://www.stephane-robert.info/en/docs/linux/going-deeper/ebpf/trace/bpftrace/"

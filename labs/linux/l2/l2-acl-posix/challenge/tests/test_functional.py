@@ -37,6 +37,8 @@ def test_user_acl_on_file(host):
         f"setfacl -m u:carol:rw {FILE}\ngetfacl: {entries}",
         fr="Il manque l'ACL utilisateur carol:rw- sur report.txt. "
         f"setfacl -m u:carol:rw {FILE}\ngetfacl : {entries}",
+        ko="report.txt에 사용자 ACL carol:rw- 항목이 없습니다. "
+        f"setfacl -m u:carol:rw {FILE}\ngetfacl: {entries}",
     )
 
 
@@ -48,6 +50,8 @@ def test_group_acl_on_dir(host):
         f"setfacl -m g:auditors:rx {DIR}\ngetfacl: {entries}",
         fr="Il manque l'ACL groupe auditors:r-x sur le répertoire. "
         f"setfacl -m g:auditors:rx {DIR}\ngetfacl : {entries}",
+        ko="디렉터리에 그룹 ACL auditors:r-x 항목이 없습니다. "
+        f"setfacl -m g:auditors:rx {DIR}\ngetfacl: {entries}",
     )
 
 
@@ -63,4 +67,6 @@ def test_default_acl_on_dir(host):
         f"directory is missing (inheritance). setfacl -m d:g:auditors:r {DIR}\ngetfacl: {entries}",
         fr="Il manque l'ACL par défaut default:group:auditors:r-- sur le "
         f"répertoire (héritage). setfacl -m d:g:auditors:r {DIR}\ngetfacl : {entries}",
+        ko="디렉터리에 기본 ACL default:group:auditors:r-- 항목(상속)이 없습니다. "
+        f"setfacl -m d:g:auditors:r {DIR}\ngetfacl: {entries}",
     )

@@ -1,0 +1,4 @@
+id: l1-read-a-command
+title: "명령어 구조 읽기와 해독"
+description: "5개의 Linux 명령어를 명령·옵션·인자로 분해하고 오류가 있는 3개의 명령어를 수정합니다."
+doc_url: "https://www.stephane-robert.info/en/docs/linux/fundamentals/discover-linux/command-anatomy/"

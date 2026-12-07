@@ -1,0 +1,4 @@
+id: l2-nfs-mount-persist
+title: "원격 서버의 NFS 공유 영구 마운트"
+description: "다른 호스트에서 내보낸 NFS 공유를 클라이언트의 /mnt/nfs에 마운트하고, 재부팅 후에도 유지되도록 _netdev 옵션과 함께 /etc/fstab에 등록합니다."
+doc_url: "https://www.stephane-robert.info/en/docs/linux/storage/nfs/"

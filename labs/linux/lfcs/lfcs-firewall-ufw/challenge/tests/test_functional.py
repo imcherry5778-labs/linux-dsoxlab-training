@@ -27,6 +27,7 @@ def test_ufw_active(host):
     assert status.splitlines()[0].strip() == "Status: active", message(
         en=f"ufw must be active (seen: {status.splitlines()[0]!r}). sudo ufw enable",
         fr=f"ufw doit être actif (vu : {status.splitlines()[0]!r}). sudo ufw enable",
+        ko=f"ufw가 활성화되어 있어야 합니다(현재 상태: {status.splitlines()[0]!r}). sudo ufw enable",
     )
 
 
@@ -36,6 +37,7 @@ def test_http_allowed(host):
     assert "80/tcp" in status or "http" in status.lower(), message(
         en="http (80/tcp) must be allowed: sudo ufw allow http",
         fr="http (80/tcp) doit être autorisé : sudo ufw allow http",
+        ko="http (80/tcp)가 허용되어 있어야 합니다: sudo ufw allow http",
     )
 
 
@@ -45,4 +47,5 @@ def test_ssh_still_allowed(host):
     assert "OpenSSH" in status or "22/tcp" in status, message(
         en="OpenSSH must stay allowed. Never remove it.",
         fr="OpenSSH doit rester autorisé — ne le retire jamais.",
+        ko="OpenSSH는 계속 허용되어 있어야 합니다. 절대 삭제하지 마세요.",
     )

@@ -1,0 +1,4 @@
+id: l2-repo-configure
+title: ".repo 파일로 dnf 리포지토리 구성"
+description: "/etc/yum.repos.d 아래에 ID, baseurl, 활성화 및 GPG 검증을 갖춘 소프트웨어 리포지토리를 추가하고 dnf가 인식하는지 확인합니다."
+doc_url: "https://www.stephane-robert.info/en/docs/linux/maintain/packages/dnf/"

@@ -1,0 +1,4 @@
+id: l3-scheduling-timers
+title: "systemd 타이머로 반복 작업 예약"
+description: ".service와 OnCalendar 기반 .timer 유닛을 생성하고 활성화하여 실행 상태와 영속성을 검증합니다. systemd 방식으로 반복 작업을 예약하는 실습입니다."
+doc_url: "https://www.stephane-robert.info/en/docs/linux/operate/scheduling/timers/"

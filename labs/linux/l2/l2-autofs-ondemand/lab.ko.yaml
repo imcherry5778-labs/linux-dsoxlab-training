@@ -1,0 +1,4 @@
+id: l2-autofs-ondemand
+title: "autofs로 온디맨드 파일 시스템 마운트"
+description: "마스터 맵과 마운트 맵을 구성하여 /autofs/data에 접근할 때 추가 디스크가 자동으로 마운트되고 유휴 시간 후 마운트 해제되도록 autofs를 설정합니다."
+doc_url: "https://www.stephane-robert.info/en/docs/linux/storage/autofs/"

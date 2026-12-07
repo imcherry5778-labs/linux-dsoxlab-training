@@ -1,0 +1,4 @@
+id: l4-ldap-integration
+title: "SSSD로 Linux LDAP 디렉터리 인증 연동"
+description: "389 Directory Server와 연동하도록 클라이언트에 SSSD를 구성해 디렉터리 사용자(alice)를 조회·인증할 수 있게 하고, getent, id 및 활성 authselect 프로필로 검증합니다."
+doc_url: "https://www.stephane-robert.info/en/docs/linux/secure/ldap-sssd/"

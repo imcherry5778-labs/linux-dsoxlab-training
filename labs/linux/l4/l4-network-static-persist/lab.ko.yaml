@@ -1,0 +1,4 @@
+id: l4-network-static-persist
+title: "NetworkManager 영구 정적 IPv4 구성"
+description: "재부팅 후에도 유지되는 정적 IPv4(manual 방식) NetworkManager 연결을 생성하고, 디스크에 저장된 프로필과 활성 IP 주소로 검증합니다."
+doc_url: "https://www.stephane-robert.info/en/docs/linux/networking/networkmanager/"

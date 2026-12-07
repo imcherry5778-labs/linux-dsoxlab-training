@@ -1,0 +1,4 @@
+id: l2-storage-performance
+title: "noatime 옵션으로 마운트 성능 최적화"
+description: "읽기 작업이 많은 파일 시스템의 불필요한 접근 시간 기록 I/O를 줄이기 위해 noatime 마운트 옵션을 적용하고 /etc/fstab에 영구 등록합니다."
+doc_url: "https://www.stephane-robert.info/en/docs/linux/storage/disk-performance/"

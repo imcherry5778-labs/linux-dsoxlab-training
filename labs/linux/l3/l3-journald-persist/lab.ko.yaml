@@ -1,0 +1,4 @@
+id: l3-journald-persist
+title: "재부팅 후 유지되는 systemd 저널 설정"
+description: "기본 설정에서는 재부팅 시 로그가 사라집니다. journald의 영구 저장소를 활성화해 /var/log/journal에 이력이 남도록 구성하고, 설정·디렉터리·실제 저널 파일로 적용 여부를 확인합니다."
+doc_url: "https://www.stephane-robert.info/en/docs/linux/operate/systemd/journald/"

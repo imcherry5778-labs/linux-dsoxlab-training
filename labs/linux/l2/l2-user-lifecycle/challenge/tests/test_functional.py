@@ -28,18 +28,22 @@ def test_user_exists_shell_home(host):
     assert u.exists, message(
         en=f"User {USER} must exist (useradd).",
         fr=f"L'utilisateur {USER} doit exister (useradd).",
+        ko=f"사용자 '{USER}' 계정이 존재해야 합니다 (useradd).",
     )
     assert u.shell == "/bin/bash", message(
         en=f"{USER}'s shell must be /bin/bash (seen: {u.shell}).",
         fr=f"Le shell de {USER} doit être /bin/bash (vu : {u.shell}).",
+        ko=f"사용자 '{USER}'의 로그인 셸은 /bin/bash여야 합니다 (확인된 값: {u.shell}).",
     )
     assert u.home == "/home/alice", message(
         en=f"{USER}'s home must be /home/alice (seen: {u.home}).",
         fr=f"Le home de {USER} doit être /home/alice (vu : {u.home}).",
+        ko=f"사용자 '{USER}'의 홈 디렉터리는 /home/alice여야 합니다 (확인된 값: {u.home}).",
     )
     assert host.file("/home/alice").is_directory, message(
         en="The /home/alice directory must exist (useradd -m).",
         fr="Le répertoire /home/alice doit exister (useradd -m).",
+        ko="/home/alice 디렉터리가 존재해야 합니다 (useradd -m).",
     )
 
 
@@ -50,6 +54,8 @@ def test_uid_is_1500(host):
         "useradd -u 1500 …",
         fr=f"L'UID de {USER} doit être 1500 (vu : {host.user(USER).uid}). "
         "useradd -u 1500 ...",
+        ko=f"사용자 '{USER}'의 UID는 1500이어야 합니다 (확인된 값: {host.user(USER).uid}). "
+        "useradd -u 1500 …",
     )
 
 
@@ -60,6 +66,8 @@ def test_primary_group_staff(host):
         f"(seen: {host.user(USER).group}). useradd -g staff …",
         fr=f"Le groupe primaire de {USER} doit être 'staff' "
         f"(vu : {host.user(USER).group}). useradd -g staff ...",
+        ko=f"사용자 '{USER}'의 기본 그룹은 'staff'여야 합니다 "
+        f"(확인된 값: {host.user(USER).group}). useradd -g staff …",
     )
 
 
@@ -71,4 +79,6 @@ def test_supplementary_group_developers(host):
         f"(groups seen: {groups}). useradd -G developers … (or usermod -aG).",
         fr=f"{USER} doit appartenir au groupe secondaire 'developers' "
         f"(groupes vus : {groups}). useradd -G developers ... (ou usermod -aG).",
+        ko=f"사용자 '{USER}' 계정은 보조 그룹 'developers'에 속해 있어야 합니다 "
+        f"(확인된 그룹: {groups}). useradd -G developers … (또는 usermod -aG).",
     )

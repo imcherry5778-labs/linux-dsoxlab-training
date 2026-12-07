@@ -28,6 +28,7 @@ def test_deploy_user_exists(host):
     assert host.user("deploy").exists, message(
         en="User deploy must exist.",
         fr="L'utilisateur deploy doit exister.",
+        ko="deploy 사용자가 존재해야 합니다.",
     )
 
 
@@ -37,14 +38,17 @@ def test_ssh_dir_perms(host):
     assert d.is_directory, message(
         en="~deploy/.ssh must be a directory.",
         fr="~deploy/.ssh doit être un répertoire.",
+        ko="~deploy/.ssh는 디렉터리여야 합니다.",
     )
     assert d.mode == 0o700, message(
         en=f"~deploy/.ssh must be 0700 (seen: {oct(d.mode)}).",
         fr=f"~deploy/.ssh doit être 0700 (vu : {oct(d.mode)}).",
+        ko=f"~deploy/.ssh 권한은 0700이어야 합니다(확인된 권한: {oct(d.mode)}).",
     )
     assert d.user == "deploy" and d.group == "deploy", message(
         en=f"~deploy/.ssh must belong to deploy:deploy (seen: {d.user}:{d.group}).",
         fr=f"~deploy/.ssh doit appartenir à deploy:deploy (vu : {d.user}:{d.group}).",
+        ko=f"~deploy/.ssh 소유권은 deploy:deploy여야 합니다(확인된 소유권: {d.user}:{d.group}).",
     )
 
 
@@ -54,16 +58,20 @@ def test_authorized_keys(host):
     assert f.exists, message(
         en="authorized_keys must exist.",
         fr="authorized_keys doit exister.",
+        ko="authorized_keys 파일이 존재해야 합니다.",
     )
     assert f.mode == 0o600, message(
         en=f"authorized_keys must be 0600 (seen: {oct(f.mode)}).",
         fr=f"authorized_keys doit être 0600 (vu : {oct(f.mode)}).",
+        ko=f"authorized_keys 권한은 0600이어야 합니다(확인된 권한: {oct(f.mode)}).",
     )
     assert f.user == "deploy" and f.group == "deploy", message(
         en=f"authorized_keys must belong to deploy:deploy (seen: {f.user}:{f.group}).",
         fr=f"authorized_keys doit appartenir à deploy:deploy (vu : {f.user}:{f.group}).",
+        ko=f"authorized_keys 소유권은 deploy:deploy여야 합니다(확인된 소유권: {f.user}:{f.group}).",
     )
     assert KEY_FINGERPRINT in f.content_string, message(
         en="The lab's public key must stay present in authorized_keys.",
         fr="La clé publique du lab doit rester présente dans authorized_keys.",
+        ko="실습용 공개 키가 authorized_keys 파일에 그대로 유지되어야 합니다.",
     )

@@ -1,0 +1,4 @@
+id: l1-find-files
+title: "find로 이름·크기·권한별 파일 검색"
+description: "프로젝트 디렉터리 아카이브를 압축 해제하고 find 명령으로 이름 패턴, 크기, 정확한 권한 조건에 맞는 파일을 찾아 결과 파일로 저장합니다."
+doc_url: "https://www.stephane-robert.info/en/docs/linux/fundamentals/files-and-text/find-files/"
