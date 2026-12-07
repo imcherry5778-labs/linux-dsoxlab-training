@@ -154,7 +154,7 @@ def test_le_service_tourne_sous_un_compte_dedie(serveur):
             fr=f"Le service tourne sous `{nom}`, dont le shell est "
             f"`{shell_worker or 'inconnu'}` : ce n'est pas un compte de "
             "service, c'est un compte de connexion.",
-            ko=f"서비스가 `{nom}` 계정(셸: `{shell_worker or 'unknown'}`)으로 "
+            ko=f"서비스가 `{nom}` 계정(셸: `{shell_worker or '알 수 없음'}`)으로 "
             "실행되고 있습니다. 이는 서비스 계정이 아니라 로그인 계정입니다.",
         )
 
@@ -309,7 +309,7 @@ def test_le_client_obtient_la_page(client, ip_serveur):
         fr=f"Le client obtient {code or 'aucune réponse'} sur "
         f"http://{ip_serveur}:{PORT}/ au lieu de 200.",
         ko=f"클라이언트가 http://{ip_serveur}:{PORT}/ 요청에서 200 대신 "
-        f"'{code or 'no answer'}' 응답을 받았습니다.",
+        f"'{code or '응답 없음'}' 응답을 받았습니다.",
     )
     assert MARQUEUR in corps, message(
         en=f"The server answers but does not serve the delivery: marker "
@@ -445,7 +445,7 @@ def test_tout_revient_apres_un_redemarrage(client, ip_serveur):
         f"{code or 'aucune réponse'}. Quelque chose n'a pas été rendu "
         "persistant : montage, service, pare-feu ou étiquette SELinux.",
         ko="재부팅 후 2분이 지났지만 클라이언트가 여전히 "
-        f"'{code or 'no answer'}' 응답을 받고 있습니다. 마운트, 서비스, "
+        f"'{code or '응답 없음'}' 응답을 받고 있습니다. 마운트, 서비스, "
         "방화벽 또는 SELinux 레이블 중 하나가 영구적으로 설정되지 않았습니다.",
     )
     )

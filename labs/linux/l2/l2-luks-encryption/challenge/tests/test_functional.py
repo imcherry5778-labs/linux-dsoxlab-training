@@ -95,5 +95,5 @@ def test_crypttab_declared(host):
         f"{sorted(noms) or 'aucun'}.",
         ko="/etc/crypttab에 볼륨을 등록하세요 "
         "(coffre UUID=… /root/luks.key luks). 등록된 매핑: "
-        f"{sorted(noms) or 'none'}.",
+        f"{sorted(noms) or '없음'}.",
     )

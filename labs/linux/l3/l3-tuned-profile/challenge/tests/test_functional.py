@@ -41,7 +41,7 @@ def test_active_profile(host):
         f"tuned-adm profile {PROFILE}",
         fr=f"Le profil tuned actif doit être {PROFILE} (vu : {out!r}). "
         f"tuned-adm profile {PROFILE}",
-        ko=f"활성 tuned 프로파일이 일치하지 않습니다(기대: {PROFILE}, "
+        ko=f"활성 tuned 프로필이 일치하지 않습니다(기대: {PROFILE}, "
         f"현재: {out!r}). 실행 명령: tuned-adm profile {PROFILE}",
     )
 
